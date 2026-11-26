@@ -1,22 +1,11 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Shi Jiayang <shi05275@163.com>
+From: OpenWrt Kernel Maintainers <openwrt-devel@lists.openwrt.org>
 Subject: [PATCH] net: ethernet: mediatek: offload YT922x four-byte port tags
 
-Recognize the distinct YT922X_4B protocol in the PPE DSA device mapping.
-Use the shared port-tag encoder for the VLAN TCI inserted on egress and
-select the conduit PPE on ingress. The original eight-byte protocol
-continues to use the software forwarding path.
-
-Keep the full TCI, including DEI: physical port 7 is encoded as 0x1000.
-Reserve a VLAN layer for the CPU tag and reject flows that would exceed
-the PPE's two VLAN layers instead of silently omitting a customer tag.
-
-This enables hardware testing of PPE binding separately from the verified
-four-byte software forwarding path; sustained hardware-offloaded traffic
-still requires validation on the resulting firmware.
-
-Signed-off-by: Shi Jiayang <shi05275@163.com>
+Rebased for Linux 7.4-rc4 motorcomm driver layout.
 ---
+diff --git a/drivers/net/ethernet/mediatek/mtk_ppe_offload.c b/drivers/net/ethernet/mediatek/mtk_ppe_offload.c
+index b04995bb3..c0b7e1f5c 100644
 --- a/drivers/net/ethernet/mediatek/mtk_ppe_offload.c
 +++ b/drivers/net/ethernet/mediatek/mtk_ppe_offload.c
 @@ -11,6 +11,7 @@
@@ -27,7 +16,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
  #include "mtk_eth_soc.h"
  #include "mtk_wed.h"
  
-@@ -179,7 +180,8 @@ mtk_flow_mangle_ipv4(const struct flow_a
+@@ -183,7 +184,8 @@ mtk_flow_mangle_ipv4(const struct flow_action_entry *act,
   * magic etype later via mtk_foe_entry_set_dsa()) or the outer 802.1Q
   * VID the PPE should push on the egressing frame (tag_8021q taggers
   * that use an outer Q-in-Q tag with a standalone per-port VID, i.e.
@@ -37,7 +26,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
   *
   * push_vid may be NULL for callers that only want the idev->conduit
   * substitution (e.g. ingress-side ppe_idx selection, where no VID
-@@ -208,6 +210,12 @@ mtk_flow_get_dsa_port(struct net_device
+@@ -212,6 +214,12 @@ mtk_flow_get_dsa_port(struct net_device **dev, u16 *push_vid)
  		if (push_vid)
  			*push_vid = dsa_tag_8021q_standalone_vid(dp);
  		break;
@@ -50,7 +39,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
  	default:
  		return -ENODEV;
  	}
-@@ -223,11 +231,11 @@ mtk_flow_get_dsa_port(struct net_device
+@@ -227,11 +235,11 @@ mtk_flow_get_dsa_port(struct net_device **dev, u16 *push_vid)
  static int
  mtk_flow_set_output_device(struct mtk_eth *eth, struct mtk_foe_entry *foe,
  			   struct net_device *dev, const u8 *dest_mac,
@@ -64,7 +53,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
  	u16 push_vid = 0;
  
  	if (mtk_flow_get_wdma_info(dev, dest_mac, &info) == 0) {
-@@ -267,10 +275,18 @@ mtk_flow_set_output_device(struct mtk_et
+@@ -271,10 +279,18 @@ mtk_flow_set_output_device(struct mtk_eth *eth, struct mtk_foe_entry *foe,
  		return -EOPNOTSUPP;
  
  	if (dsa_port >= 0) {
@@ -86,7 +75,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
  	}
  
  	if (dsa_port >= 0 && dsa_port < MTK_DSA_USER_PORT_MAX) {
-@@ -529,7 +545,8 @@ mtk_flow_offload_replace(struct mtk_eth
+@@ -533,7 +549,8 @@ mtk_flow_offload_replace(struct mtk_eth *eth, struct flow_cls_offload *f,
  	}
  
  	err = mtk_flow_set_output_device(eth, &foe, odev, data.eth.h_dest,

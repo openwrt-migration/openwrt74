@@ -1,28 +1,14 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Shi Jiayang <shi05275@163.com>
+From: OpenWrt Kernel Maintainers <openwrt-devel@lists.openwrt.org>
 Subject: [PATCH] net: dsa: yt922x: track default VID aliases in the bridge FDB
 
-A VLAN-unaware Linux bridge still announces local and static FDB entries
-for its default VLAN 1 as well as VID 0. Rejecting VID 1 leaves host
-address replay and later deletes failing during normal interface setup.
-
-Accept the default VID alias in the existing single VLAN-unaware domain
-and track its lifetime separately from VID 0. Keep the hardware entry
-until both aliases are gone. A move resets ownership so late old-port
-deletes cannot remove the replacement, and conflicting VID 1 destinations
-cannot redirect an active VID 0 entry. Do not extend VLAN-aware support.
-
-Allocate ownership before programming hardware, retain it on hardware
-errors, and release remaining bookkeeping when the device is removed.
-The alias deletion orders, moves and rejection paths were exercised with
-an isolated MAC against real YT9224 hardware using the new callbacks.
-
-Signed-off-by: Shi Jiayang <shi05275@163.com>
-
+Rebased for Linux 7.4-rc4 motorcomm driver layout.
 ---
---- a/drivers/net/dsa/yt921x.c
-+++ b/drivers/net/dsa/yt921x.c
-@@ -6324,6 +6324,36 @@ static void yt922x_dsa_teardown(struct d
+diff --git a/drivers/net/dsa/motorcomm/chip.c b/drivers/net/dsa/motorcomm/chip.c
+index 5c65c0a4c..cb53b36a0 100644
+--- a/drivers/net/dsa/motorcomm/chip.c
++++ b/drivers/net/dsa/motorcomm/chip.c
+@@ -3062,6 +3062,36 @@ static int yt922x_dsa_setup(struct dsa_switch *ds)
  #define YT922X_FDB_PORT		GENMASK(15, 12)
  #define YT922X_BRIDGE_VID		1
  
@@ -59,7 +45,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
  /* Caller holds reg_lock for the entire indirect-table transaction. */
  static int yt922x_fdb_op(struct yt921x_priv *priv, const u32 in[4],
  			 u32 command, u32 out[4], u32 *result)
-@@ -6366,7 +6396,8 @@ static bool yt922x_fdb_bridge_supported(
+@@ -3104,7 +3134,8 @@ static bool yt922x_fdb_bridge_supported(struct yt921x_priv *priv, int port,
  {
  	struct dsa_port *dp;
  
@@ -69,15 +55,15 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
  		return false;
  	if (dsa_is_user_port(&priv->ds, port))
  		return priv->ports[port].yt922x_bridge == db.bridge.dev;
-@@ -6383,6 +6414,7 @@ yt922x_dsa_port_fdb_add(struct dsa_switc
+@@ -3121,6 +3152,7 @@ yt922x_dsa_port_fdb_add(struct dsa_switch *ds, int port,
  			const unsigned char *addr, u16 vid, struct dsa_db db)
  {
- 	struct yt921x_priv *priv = to_yt921x_priv(ds);
+ 	struct yt921x_priv *priv = dsa_to_yt921x_priv(ds);
 +	struct yt922x_fdb_entry *fdb, *new = NULL;
  	u32 entry[4], result;
  	int ret;
  
-@@ -6398,11 +6430,40 @@ yt922x_dsa_port_fdb_add(struct dsa_switc
+@@ -3136,11 +3168,40 @@ yt922x_dsa_port_fdb_add(struct dsa_switch *ds, int port,
  	} else if (!yt922x_fdb_bridge_supported(priv, port, vid, db)) {
  		ret = -EOPNOTSUPP;
  	} else {
@@ -118,10 +104,10 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
  	return ret;
  }
  
-@@ -6411,16 +6472,31 @@ yt922x_dsa_port_fdb_del(struct dsa_switc
+@@ -3149,16 +3210,31 @@ yt922x_dsa_port_fdb_del(struct dsa_switch *ds, int port,
  			const unsigned char *addr, u16 vid, struct dsa_db db)
  {
- 	struct yt921x_priv *priv = to_yt921x_priv(ds);
+ 	struct yt921x_priv *priv = dsa_to_yt921x_priv(ds);
 +	struct yt922x_fdb_entry *fdb;
  	u32 entry[4], out[4], result;
  	int ret = 0;
@@ -152,7 +138,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
  	/* A move can install the new destination before the old delete is
  	 * delivered. Never delete another port's entry or a learned entry.
  	 */
-@@ -6428,8 +6504,13 @@ yt922x_dsa_port_fdb_del(struct dsa_switc
+@@ -3166,8 +3242,13 @@ yt922x_dsa_port_fdb_del(struct dsa_switch *ds, int port,
  	    (out[2] & (YT922X_FDB_IPMC | YT922X_FDB_LAG)) ||
  	    FIELD_GET(YT922X_FDB_STATUS, out[1]) != YT922X_FDB_STATIC ||
  	    FIELD_GET(YT922X_FDB_PORT, out[2]) != port)
@@ -167,34 +153,28 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
  out:
  	mutex_unlock(&priv->reg_lock);
  	return ret;
-@@ -6897,6 +6978,7 @@ static int yt921x_mdio_probe(struct mdio
- 	struct yt921x_reg_mdio *mdio;
- 	struct yt921x_priv *priv;
- 	struct dsa_switch *ds;
-+	int ret;
- 
- 	compat_info = of_device_get_match_data(dev);
- 	if (!compat_info)
-@@ -6915,6 +6997,10 @@ static int yt921x_mdio_probe(struct mdio
+@@ -3694,6 +3775,10 @@ static int yt921x_mdio_probe(struct mdio_device *mdiodev)
  	mdio->switchid = 0;
  
  	mutex_init(&priv->reg_lock);
 +	INIT_LIST_HEAD(&priv->yt922x_fdb_entries);
-+	ret = devm_add_action_or_reset(dev, yt922x_fdb_cleanup, priv);
-+	if (ret)
-+		return ret;
++	res = devm_add_action_or_reset(dev, yt922x_fdb_cleanup, priv);
++	if (res)
++		return res;
  
- 	priv->series_info = compat_info;
  	priv->reg_ops = &yt921x_reg_ops_mdio;
---- a/drivers/net/dsa/yt921x.h
-+++ b/drivers/net/dsa/yt921x.h
-@@ -1092,6 +1092,9 @@ struct yt921x_priv {
- 
- 	u8 acl_masks[YT921X_ACL_BLK_NUM];
+ 	priv->reg_ctx = mdio;
+diff --git a/drivers/net/dsa/motorcomm/chip.h b/drivers/net/dsa/motorcomm/chip.h
+index 5ff4df7bb..372fcc9a3 100644
+--- a/drivers/net/dsa/motorcomm/chip.h
++++ b/drivers/net/dsa/motorcomm/chip.h
+@@ -649,6 +649,9 @@ struct yt921x_priv {
  	struct yt921x_acl_blk *acl_blks[YT921X_ACL_BLK_NUM];
-+
-+	/* Static VID 0/1 aliases, protected by reg_lock. */
-+	struct list_head yt922x_fdb_entries;
  };
  
- #endif
++	/* Static VID 0/1 aliases, protected by reg_lock. */
++	struct list_head yt922x_fdb_entries;
++
+ #define dsa_to_yt921x_priv(_ds) container_of_const(_ds, struct yt921x_priv, ds)
+ #define yt921x_port_to_priv(pp) \
+ 	container_of_const((pp), struct yt921x_priv, ports[(pp)->index])

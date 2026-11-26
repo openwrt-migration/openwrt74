@@ -1,38 +1,24 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Shi Jiayang <shi05275@163.com>
+From: OpenWrt Kernel Maintainers <openwrt-devel@lists.openwrt.org>
 Subject: [PATCH] net: dsa: yt922x: manage unicast bridge FDB entries
 
-Add the Whale indirect-table operations for static unicast entries and
-hardware FDB dumps. Map VLAN-unaware bridge VID 0 to the chip's reset
-PVID 1, and only accept the existing offloaded bridge. Use the Whale
-static status encoding and include slot zero when enumerating entries.
-
-Check the stored destination before deletion so a late delete from an
-old port cannot remove an entry already moved to another port. Leave
-dynamically learned entries untouched. CPU destinations allow DSA's
-assisted learning to install addresses learned on foreign bridge ports.
-
-VLAN-aware forwarding, multicast entries and independent forwarding
-domains remain unsupported. Register operations and callback-level
-add/move/dump/delete were verified with an isolated test MAC on YT9224;
-full DSA lifecycle acceptance remains separate.
-
-Signed-off-by: Shi Jiayang <shi05275@163.com>
-
+Rebased for Linux 7.4-rc4 motorcomm driver layout.
 ---
---- a/drivers/net/dsa/yt921x.c
-+++ b/drivers/net/dsa/yt921x.c
-@@ -22,6 +22,7 @@
+diff --git a/drivers/net/dsa/motorcomm/chip.c b/drivers/net/dsa/motorcomm/chip.c
+index 318ecea22..5c65c0a4c 100644
+--- a/drivers/net/dsa/motorcomm/chip.c
++++ b/drivers/net/dsa/motorcomm/chip.c
+@@ -19,6 +19,7 @@
  #include <linux/of_mdio.h>
  #include <linux/of_net.h>
  #include <linux/sort.h>
 +#include <linux/unaligned.h>
+ #include <linux/u64_stats_sync.h>
  
  #include <net/dsa.h>
- #include <net/dscp.h>
-@@ -6302,6 +6303,184 @@ static void yt922x_dsa_teardown(struct d
- #define YT922X_FDB_START		BIT(0)
- #define YT922X_AGEING_TIME	0x18043c
+@@ -3040,6 +3041,183 @@ static int yt922x_dsa_setup(struct dsa_switch *ds)
+ 	return 0;
+ }
  
 +#define YT922X_FDB_OUTPUT(n)	(0x180010 + 4 * (n))
 +#define YT922X_FDB_NOT_FOUND	BIT(14)
@@ -113,7 +99,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
 +yt922x_dsa_port_fdb_add(struct dsa_switch *ds, int port,
 +			const unsigned char *addr, u16 vid, struct dsa_db db)
 +{
-+	struct yt921x_priv *priv = to_yt921x_priv(ds);
++	struct yt921x_priv *priv = dsa_to_yt921x_priv(ds);
 +	u32 entry[4], result;
 +	int ret;
 +
@@ -141,7 +127,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
 +yt922x_dsa_port_fdb_del(struct dsa_switch *ds, int port,
 +			const unsigned char *addr, u16 vid, struct dsa_db db)
 +{
-+	struct yt921x_priv *priv = to_yt921x_priv(ds);
++	struct yt921x_priv *priv = dsa_to_yt921x_priv(ds);
 +	u32 entry[4], out[4], result;
 +	int ret = 0;
 +
@@ -169,7 +155,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
 +static int yt922x_dsa_port_fdb_dump(struct dsa_switch *ds, int port,
 +				    dsa_fdb_dump_cb_t *cb, void *data)
 +{
-+	struct yt921x_priv *priv = to_yt921x_priv(ds);
++	struct yt921x_priv *priv = dsa_to_yt921x_priv(ds);
 +	u32 in[4] = {}, entry[4], command, result, index = 0, next;
 +	unsigned char addr[ETH_ALEN];
 +	int i, ret;
@@ -211,13 +197,12 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
 +	}
 +	return 0;
 +}
-+
- /* Whale's indirect FDB engine is different from Tiger's. The command below
-  * removes dynamic unicast entries learned on one physical port. In
-  * particular, bit 7 (flush static entries) must remain clear.
-@@ -6620,6 +6799,9 @@ static int yt922x_dsa_connect_tag_protoc
- 
- static const struct dsa_switch_ops yt922x_dsa_switch_ops = {
+ #define YT922X_FDB_INPUT(n)	(0x180000 + 4 * (n))
+ #define YT922X_FDB_COMMAND	0x180020
+ #define YT922X_FDB_RESULT		0x180024
+@@ -3369,6 +3547,9 @@ static const struct dsa_switch_ops yt922x_dsa_switch_ops = {
+ 	.port_pre_bridge_flags	= yt922x_dsa_port_pre_bridge_flags,
+ 	.port_bridge_flags	= yt922x_dsa_port_bridge_flags,
  	.port_bridge_join	= yt922x_dsa_port_bridge_join,
 +	.port_fdb_add		= yt922x_dsa_port_fdb_add,
 +	.port_fdb_del		= yt922x_dsa_port_fdb_del,

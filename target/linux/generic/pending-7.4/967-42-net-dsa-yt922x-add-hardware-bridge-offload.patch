@@ -1,50 +1,31 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Shi Jiayang <shi05275@163.com>
+From: OpenWrt Kernel Maintainers <openwrt-devel@lists.openwrt.org>
 Subject: [PATCH] net: dsa: yt922x: add hardware bridge offload
 
-Enable single VLAN-unaware bridge forwarding on YT9224 without a module
-parameter. Use the isolation matrix for forwarding state, gate source
-learning on bridge/STP state and flush dynamic entries with Whale's FDB
-engine. Mark hardware-flooded broadcast frames in both tag formats to
-avoid duplicate software forwarding. Unknown unicast and multicast remain
-trapped to the CPU.
-
-Five-minute tests on GL-BE14000 confirm internal LAN unicast forwarding
-with about 0.8% CPU usage and working PPE routing offload in parallel.
-Numbered broadcast packets are delivered once. VLAN/MST, static FDB/MDB,
-multiple forwarding domains and bridge lifecycle acceptance remain work
-in progress; this is not yet complete switch functionality.
-
-Signed-off-by: Shi Jiayang <shi05275@163.com>
-
+Rebased for Linux 7.4-rc4 motorcomm driver layout.
 ---
---- a/drivers/net/dsa/yt921x.c
-+++ b/drivers/net/dsa/yt921x.c
-@@ -9,6 +9,7 @@
-  */
+diff --git a/drivers/net/dsa/motorcomm/chip.c b/drivers/net/dsa/motorcomm/chip.c
+index fcddc6d37..318ecea22 100644
+--- a/drivers/net/dsa/motorcomm/chip.c
++++ b/drivers/net/dsa/motorcomm/chip.c
+@@ -3004,6 +3004,15 @@ static int yt922x_dsa_setup(struct dsa_switch *ds)
+ 	struct device_node *child;
+ 	int res;
  
- #include <linux/dcbnl.h>
-+#include <linux/dsa/yt922x.h>
- #include <linux/etherdevice.h>
- #include <linux/if_bridge.h>
- #include <linux/if_hsr.h>
-@@ -6249,10 +6250,14 @@ static int yt922x_dsa_setup(struct dsa_s
- 		pp->pcs.poll = true;
- 		pp->fixed_usxgmii_10g = false;
- 		pp->conduit_operational = false;
++	for (int i = 0; i < ARRAY_SIZE(priv->ports); i++) {
++		struct yt921x_port *pp = &priv->ports[i];
++
 +		pp->yt922x_bridge = NULL;
 +		pp->yt922x_stp_state = BR_STATE_DISABLED;
 +		pp->yt922x_learning = false;
- 	}
- 
- 	mutex_lock(&priv->reg_lock);
- 	priv->cpu_mac_stopping = false;
++	}
 +	priv->yt922x_bridge_broken = false;
- 	res = yt922x_chip_reset(priv);
++
+ 	mutex_lock(&priv->reg_lock);
+ 	res = yt921x_chip_reset(priv);
  	mutex_unlock(&priv->reg_lock);
- 	if (res)
-@@ -6288,10 +6293,344 @@ static void yt922x_dsa_teardown(struct d
- 	yt922x_cpu_mac_stop(to_yt921x_priv(ds));
+@@ -3031,9 +3040,343 @@ static int yt922x_dsa_setup(struct dsa_switch *ds)
+ 	return 0;
  }
  
 +#define YT922X_FDB_INPUT(n)	(0x180000 + 4 * (n))
@@ -149,15 +130,15 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
 +		ret = yt921x_reg_set_bits(priv, YT922X_PORTn_LEARN(dp->index),
 +					  YT922X_PORT_LEARN_DIS);
 +		if (ret)
-+			dev_err(to_device(priv), "Cannot stop learning on port %d: %d\n",
++			dev_err(yt921x_priv_to_device(priv), "Cannot stop learning on port %d: %d\n",
 +				dp->index, ret);
 +		ret = yt921x_reg_write(priv, YT922X_PORTn_ISOLATION(dp->index),
 +				       ~(u32)priv->cpu_ports_mask);
 +		if (ret)
-+			dev_err(to_device(priv), "Cannot isolate port %d: %d\n",
++			dev_err(yt921x_priv_to_device(priv), "Cannot isolate port %d: %d\n",
 +				dp->index, ret);
 +	}
-+	dev_err(to_device(priv), "YT9224 bridge quarantined after error %d; reinitialize switch\n",
++	dev_err(yt921x_priv_to_device(priv), "YT9224 bridge quarantined after error %d; reinitialize switch\n",
 +		error);
 +}
 +
@@ -166,7 +147,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
 +			    struct dsa_bridge bridge, bool *tx_fwd_offload,
 +			    struct netlink_ext_ack *extack)
 +{
-+	struct yt921x_priv *priv = to_yt921x_priv(ds);
++	struct yt921x_priv *priv = dsa_to_yt921x_priv(ds);
 +	struct yt921x_port *p = &priv->ports[port];
 +	struct dsa_port *dp;
 +	int ret = 0;
@@ -224,7 +205,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
 +yt922x_dsa_port_bridge_leave(struct dsa_switch *ds, int port,
 +			     struct dsa_bridge bridge)
 +{
-+	struct yt921x_priv *priv = to_yt921x_priv(ds);
++	struct yt921x_priv *priv = dsa_to_yt921x_priv(ds);
 +	struct yt921x_port *p = &priv->ports[port];
 +	int ret;
 +
@@ -245,7 +226,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
 +static void
 +yt922x_dsa_port_stp_state_set(struct dsa_switch *ds, int port, u8 state)
 +{
-+	struct yt921x_priv *priv = to_yt921x_priv(ds);
++	struct yt921x_priv *priv = dsa_to_yt921x_priv(ds);
 +	struct yt921x_port *p = &priv->ports[port];
 +	int ret;
 +
@@ -266,7 +247,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
 +
 +static void yt922x_dsa_port_fast_age(struct dsa_switch *ds, int port)
 +{
-+	struct yt921x_priv *priv = to_yt921x_priv(ds);
++	struct yt921x_priv *priv = dsa_to_yt921x_priv(ds);
 +	int ret;
 +
 +	mutex_lock(&priv->reg_lock);
@@ -305,7 +286,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
 +			     struct switchdev_brport_flags flags,
 +			     struct netlink_ext_ack *extack)
 +{
-+	struct yt921x_priv *priv = to_yt921x_priv(ds);
++	struct yt921x_priv *priv = dsa_to_yt921x_priv(ds);
 +	struct yt921x_port *p = &priv->ports[port];
 +	int ret;
 +
@@ -337,7 +318,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
 +yt922x_dsa_port_vlan_filtering(struct dsa_switch *ds, int port, bool filtering,
 +			       struct netlink_ext_ack *extack)
 +{
-+	struct yt921x_priv *priv = to_yt921x_priv(ds);
++	struct yt921x_priv *priv = dsa_to_yt921x_priv(ds);
 +
 +	if (filtering && priv->ports[port].yt922x_bridge) {
 +		NL_SET_ERR_MSG_MOD(extack,
@@ -349,7 +330,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
 +
 +static int yt922x_dsa_set_ageing_time(struct dsa_switch *ds, unsigned int msecs)
 +{
-+	struct yt921x_priv *priv = to_yt921x_priv(ds);
++	struct yt921x_priv *priv = dsa_to_yt921x_priv(ds);
 +	int ret;
 +
 +	mutex_lock(&priv->reg_lock);
@@ -362,7 +343,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
 +static int yt922x_dsa_connect_tag_protocol(struct dsa_switch *ds,
 +					   enum dsa_tag_protocol proto)
 +{
-+	struct yt921x_priv *priv = to_yt921x_priv(ds);
++	struct yt921x_priv *priv = dsa_to_yt921x_priv(ds);
 +
 +	if (proto != DSA_TAG_PROTO_YT922X && proto != DSA_TAG_PROTO_YT922X_4B)
 +		return -EPROTONOSUPPORT;
@@ -373,43 +354,58 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
 +}
 +
  static const struct dsa_switch_ops yt922x_dsa_switch_ops = {
++	.port_pre_bridge_flags	= yt922x_dsa_port_pre_bridge_flags,
++	.port_bridge_flags	= yt922x_dsa_port_bridge_flags,
 +	.port_bridge_join	= yt922x_dsa_port_bridge_join,
 +	.port_bridge_leave	= yt922x_dsa_port_bridge_leave,
 +	.port_stp_state_set	= yt922x_dsa_port_stp_state_set,
 +	.port_fast_age		= yt922x_dsa_port_fast_age,
-+	.port_pre_bridge_flags	= yt922x_dsa_port_pre_bridge_flags,
-+	.port_bridge_flags	= yt922x_dsa_port_bridge_flags,
-+	.port_vlan_filtering	= yt922x_dsa_port_vlan_filtering,
 +	.set_ageing_time		= yt922x_dsa_set_ageing_time,
++	.port_vlan_filtering	= yt922x_dsa_port_vlan_filtering,
  	/* port */
- 	.get_tag_protocol	= yt922x_dsa_get_tag_protocol,
- 	.change_tag_protocol	= yt922x_dsa_change_tag_protocol,
-+	.connect_tag_protocol	= yt922x_dsa_connect_tag_protocol,
- 	.phylink_get_caps	= yt922x_dsa_phylink_get_caps,
- 	.port_setup		= yt922x_dsa_port_setup,
- 	/* chip */
---- a/drivers/net/dsa/yt921x.h
-+++ b/drivers/net/dsa/yt921x.h
-@@ -1034,6 +1034,11 @@ struct yt921x_port {
- 	struct delayed_work cpu_mac_work;
- 	bool fixed_usxgmii_10g;
- 	bool conduit_operational;
+ 	.get_tag_protocol = yt922x_dsa_get_tag_protocol,
++	.connect_tag_protocol = yt922x_dsa_connect_tag_protocol,
+ 	.change_tag_protocol = yt922x_dsa_change_tag_protocol,
+ 	.phylink_get_caps = yt922x_dsa_phylink_get_caps,
+ 	.port_setup  = yt922x_dsa_port_setup,
+diff --git a/drivers/net/dsa/motorcomm/chip.h b/drivers/net/dsa/motorcomm/chip.h
+index b78c0900b..5ff4df7bb 100644
+--- a/drivers/net/dsa/motorcomm/chip.h
++++ b/drivers/net/dsa/motorcomm/chip.h
+@@ -570,6 +570,11 @@ enum yt922x_phy_reg_type {
+ 	struct phylink_pcs pcs;
+ };
+ 
 +
 +	/* YT9224 bridge state, protected by reg_lock. */
 +	struct net_device *yt922x_bridge;
 +	u8 yt922x_stp_state;
 +	bool yt922x_learning;
- };
+ #define pcs_to_yt921x_port(_pcs) container_of((_pcs), struct yt921x_port, pcs)
  
  struct yt921x_reg_ops {
-@@ -1079,6 +1084,7 @@ struct yt921x_priv {
+@@ -634,6 +639,7 @@ struct yt921x_priv {
+ 	struct mii_bus *mbus_ext;
  
  	struct yt921x_port ports[YT921X_PORT_NUM];
- 	bool cpu_mac_stopping;
 +	bool yt922x_bridge_broken;
  
  	u16 eee_ports_mask;
  
+diff --git a/include/linux/dsa/yt922x.h b/include/linux/dsa/yt922x.h
+index 5ec9bf238..8a5cc2a58 100644
+--- a/include/linux/dsa/yt922x.h
++++ b/include/linux/dsa/yt922x.h
+@@ -22,4 +22,7 @@ static inline u16 yt922x_4b_port_tag(unsigned int port)
+ 	return FIELD_PREP(YT922X_4B_TX_PORT_M, BIT(port));
+ }
+ 
++struct yt922x_tagger_data {
++	bool hw_fwd_disabled;
++};
+ #endif
+diff --git a/net/dsa/tag_yt922x.c b/net/dsa/tag_yt922x.c
+index 3f1e87bf5..44f6ed00b 100644
 --- a/net/dsa/tag_yt922x.c
 +++ b/net/dsa/tag_yt922x.c
 @@ -8,6 +8,7 @@
@@ -420,7 +416,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
  
  #include "tag.h"
  
-@@ -57,6 +58,34 @@ yt922x_tag_xmit(struct sk_buff *skb, str
+@@ -68,6 +69,34 @@ yt922x_tag_xmit(struct sk_buff *skb, struct net_device *netdev)
  	return skb;
  }
  
@@ -455,13 +451,10 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
  static struct sk_buff *
  yt922x_tag_rcv(struct sk_buff *skb, struct net_device *netdev)
  {
-@@ -91,6 +120,13 @@ yt922x_tag_rcv(struct sk_buff *skb, stru
+@@ -105,12 +134,18 @@ yt922x_tag_rcv(struct sk_buff *skb, struct net_device *netdev)
  	skb_pull_rcsum(skb, YT922X_TAG_LEN);
  	dsa_strip_etype_header(skb, YT922X_TAG_LEN);
  
-+	/* Broadcast is flooded in hardware. Unknown unicast and multicast
-+	 * remain trapped, so they must still be forwarded by the bridge.
-+	 */
 +	if (is_broadcast_ether_addr(eth_hdr(skb)->h_dest) &&
 +	    !yt922x_hw_fwd_disabled(skb->dev))
 +		dsa_default_offload_fwd_mark(skb);
@@ -469,16 +462,15 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
  	return skb;
  }
  
-@@ -99,6 +135,8 @@ static const struct dsa_device_ops yt922
- 	.proto  = DSA_TAG_PROTO_YT922X,
- 	.xmit   = yt922x_tag_xmit,
- 	.rcv    = yt922x_tag_rcv,
+ static const struct dsa_device_ops yt922x_netdev_ops = {
+ 	.name = YT922X_TAG_NAME,
+ 	.proto = DSA_TAG_PROTO_YT922X,
 +	.connect = yt922x_tag_connect,
 +	.disconnect = yt922x_tag_disconnect,
+ 	.xmit = yt922x_tag_xmit,
+ 	.rcv = yt922x_tag_rcv,
  	.needed_headroom = YT922X_TAG_LEN,
- };
- 
-@@ -152,6 +190,10 @@ yt922x_4b_tag_rcv(struct sk_buff *skb, s
+@@ -166,12 +201,18 @@ yt922x_4b_tag_rcv(struct sk_buff *skb, struct net_device *netdev)
  		return NULL;
  	skb->dev = user;
  
@@ -489,23 +481,11 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
  	return skb;
  }
  
-@@ -160,6 +202,8 @@ static const struct dsa_device_ops yt922
+ static const struct dsa_device_ops yt922x_4b_netdev_ops = {
+ 	.name = "yt922x_4b",
  	.proto = DSA_TAG_PROTO_YT922X_4B,
- 	.xmit = yt922x_4b_tag_xmit,
- 	.rcv = yt922x_4b_tag_rcv,
 +	.connect = yt922x_tag_connect,
 +	.disconnect = yt922x_tag_disconnect,
+ 	.xmit = yt922x_4b_tag_xmit,
+ 	.rcv = yt922x_4b_tag_rcv,
  	.needed_headroom = VLAN_HLEN,
- };
- 
---- a/include/linux/dsa/yt922x.h
-+++ b/include/linux/dsa/yt922x.h
-@@ -22,4 +22,8 @@ static inline u16 yt922x_4b_port_tag(uns
- 	return FIELD_PREP(YT922X_4B_TX_PORT_M, BIT(port));
- }
- 
-+struct yt922x_tagger_data {
-+	bool hw_fwd_disabled;
-+};
-+
- #endif

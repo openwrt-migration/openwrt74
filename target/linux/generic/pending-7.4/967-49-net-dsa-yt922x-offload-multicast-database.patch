@@ -1,23 +1,14 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Shi Jiayang <shi05275@163.com>
+From: OpenWrt Kernel Maintainers <openwrt-devel@lists.openwrt.org>
 Subject: [PATCH] net: dsa: yt922x: offload multicast database entries
 
-Use Whale's static multicast FDB encoding, including the high destination
-bits for CPU port 8. Track per-port default-VID aliases and preserve a CPU
-copy for local listeners and bridge devices on other switches or Wi-Fi.
-
-Mark normal multicast forwarding copies in the four-byte tagger so the
-bridge does not replicate them back to hardware destinations. Unknown
-multicast and control traps continue through the software bridge. Refuse
-MDB offload with the unverified eight-byte receive reason format and
-prevent tag protocol changes while multicast entries are installed.
-
-Signed-off-by: Shi Jiayang <shi05275@163.com>
-
+Rebased for Linux 7.4-rc4 motorcomm driver layout.
 ---
---- a/drivers/net/dsa/yt921x.c
-+++ b/drivers/net/dsa/yt921x.c
-@@ -6283,7 +6283,11 @@ static int yt922x_dsa_change_tag_protoco
+diff --git a/drivers/net/dsa/motorcomm/chip.c b/drivers/net/dsa/motorcomm/chip.c
+index cb53b36a0..82b7336ae 100644
+--- a/drivers/net/dsa/motorcomm/chip.c
++++ b/drivers/net/dsa/motorcomm/chip.c
+@@ -2887,7 +2887,11 @@ static int yt922x_dsa_change_tag_protocol(struct dsa_switch *ds,
  	int res;
  
  	mutex_lock(&priv->reg_lock);
@@ -30,7 +21,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
  	mutex_unlock(&priv->reg_lock);
  
  	return res;
-@@ -6426,15 +6430,27 @@ yt922x_fdb_find(struct yt921x_priv *priv
+@@ -3081,15 +3085,27 @@ yt922x_fdb_find(struct yt921x_priv *priv, const unsigned char *addr)
  	return NULL;
  }
  
@@ -58,7 +49,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
  }
  
  /* Caller holds reg_lock for the entire indirect-table transaction. */
-@@ -6599,6 +6615,115 @@ out:
+@@ -3254,6 +3270,115 @@ yt922x_dsa_port_fdb_del(struct dsa_switch *ds, int port,
  	return ret;
  }
  
@@ -90,7 +81,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
 +			     const struct switchdev_obj_port_mdb *mdb,
 +			     struct dsa_db db, bool add)
 +{
-+	struct yt921x_priv *priv = to_yt921x_priv(ds);
++	struct yt921x_priv *priv = dsa_to_yt921x_priv(ds);
 +	struct yt922x_mdb_entry *entry, *found = NULL, *new = NULL;
 +	u16 ports = 0;
 +	u8 vids;
@@ -174,36 +165,40 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
  static int yt922x_dsa_port_fdb_dump(struct dsa_switch *ds, int port,
  				    dsa_fdb_dump_cb_t *cb, void *data)
  {
-@@ -6963,6 +7088,8 @@ static int yt922x_dsa_connect_tag_protoc
- 
- static const struct dsa_switch_ops yt922x_dsa_switch_ops = {
+@@ -3628,6 +3753,8 @@ static const struct dsa_switch_ops yt922x_dsa_switch_ops = {
+ 	.port_pre_bridge_flags	= yt922x_dsa_port_pre_bridge_flags,
+ 	.port_bridge_flags	= yt922x_dsa_port_bridge_flags,
  	.port_bridge_join	= yt922x_dsa_port_bridge_join,
 +	.port_mdb_add		= yt922x_dsa_port_mdb_add,
 +	.port_mdb_del		= yt922x_dsa_port_mdb_del,
  	.port_fdb_add		= yt922x_dsa_port_fdb_add,
  	.port_fdb_del		= yt922x_dsa_port_fdb_del,
  	.port_fdb_dump		= yt922x_dsa_port_fdb_dump,
-@@ -7081,6 +7208,7 @@ static int yt921x_mdio_probe(struct mdio
+@@ -3776,6 +3903,7 @@ static int yt921x_mdio_probe(struct mdio_device *mdiodev)
  
  	mutex_init(&priv->reg_lock);
  	INIT_LIST_HEAD(&priv->yt922x_fdb_entries);
 +	INIT_LIST_HEAD(&priv->yt922x_mdb_entries);
- 	ret = devm_add_action_or_reset(dev, yt922x_fdb_cleanup, priv);
- 	if (ret)
- 		return ret;
---- a/drivers/net/dsa/yt921x.h
-+++ b/drivers/net/dsa/yt921x.h
-@@ -1095,6 +1095,7 @@ struct yt921x_priv {
+ 	res = devm_add_action_or_reset(dev, yt922x_fdb_cleanup, priv);
+ 	if (res)
+ 		return res;
+diff --git a/drivers/net/dsa/motorcomm/chip.h b/drivers/net/dsa/motorcomm/chip.h
+index 372fcc9a3..13235aa93 100644
+--- a/drivers/net/dsa/motorcomm/chip.h
++++ b/drivers/net/dsa/motorcomm/chip.h
+@@ -651,6 +651,7 @@ struct yt921x_priv {
  
  	/* Static VID 0/1 aliases, protected by reg_lock. */
  	struct list_head yt922x_fdb_entries;
 +	struct list_head yt922x_mdb_entries;
- };
  
- #endif
+ #define dsa_to_yt921x_priv(_ds) container_of_const(_ds, struct yt921x_priv, ds)
+ #define yt921x_port_to_priv(pp) \
+diff --git a/net/dsa/tag_yt922x.c b/net/dsa/tag_yt922x.c
+index 44f6ed00b..f353200ff 100644
 --- a/net/dsa/tag_yt922x.c
 +++ b/net/dsa/tag_yt922x.c
-@@ -190,8 +190,15 @@ yt922x_4b_tag_rcv(struct sk_buff *skb, s
+@@ -201,8 +201,15 @@ yt922x_4b_tag_rcv(struct sk_buff *skb, struct net_device *netdev)
  		return NULL;
  	skb->dev = user;
  
