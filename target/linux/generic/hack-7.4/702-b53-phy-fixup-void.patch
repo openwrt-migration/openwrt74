@@ -1,0 +1,23 @@
+From: OpenWrt <openwrt@openwrt.org>
+Subject: net: phy: b53: avoid returning void function
+
+Linux 7.4 changed phy_register_fixup_for_id() to return void. Adapt the
+b53 fixup registration to call it and return 0 explicitly.
+
+Signed-off-by: OpenWrt <openwrt@openwrt.org>
+---
+ drivers/net/phy/b53/b53_phy_fixup.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+--- a/drivers/net/phy/b53/b53_phy_fixup.c
++++ b/drivers/net/phy/b53/b53_phy_fixup.c
+@@ -49,7 +49,8 @@
+ 
+ static int __init b53_phy_fixup_register(void)
+ {
+-	return phy_register_fixup_for_id("MATCH ANY PHY", b53_phy_fixup);
++	phy_register_fixup_for_id("MATCH ANY PHY", b53_phy_fixup);
++	return 0;
+ }
+ 
+ subsys_initcall(b53_phy_fixup_register);

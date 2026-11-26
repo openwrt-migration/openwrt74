@@ -1,21 +1,14 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Shi Jiayang <shi05275@163.com>
+From: OpenWrt Kernel Maintainers <openwrt-devel@lists.openwrt.org>
 Subject: [PATCH] net: dsa: yt922x: synchronize MDB with bridge snooping
 
-Permanent MDB entries survive a bridge snooping toggle. Leaving their
-hardware destinations installed while snooping is disabled suppresses
-software flooding back to YT9224 ports and loses multicast packets.
-
-Implement the DSA port_bridge_mcast_snooping operation. Remove cached MDB
-entries from hardware when disabled, replay them when enabled, and keep disabled-state MDB updates out of the forwarding table.
-Ignore deferred notifications superseded by a newer bridge state.
-
-Signed-off-by: Shi Jiayang <shi05275@163.com>
-
+Rebased for Linux 7.4-rc4 motorcomm driver layout.
 ---
---- a/drivers/net/dsa/yt921x.c
-+++ b/drivers/net/dsa/yt921x.c
-@@ -6736,7 +6736,12 @@ static int yt922x_mdb_update(struct dsa_
+diff --git a/drivers/net/dsa/motorcomm/chip.c b/drivers/net/dsa/motorcomm/chip.c
+index 86120f137..9720407b0 100644
+--- a/drivers/net/dsa/motorcomm/chip.c
++++ b/drivers/net/dsa/motorcomm/chip.c
+@@ -3391,7 +3391,12 @@ static int yt922x_mdb_update(struct dsa_switch *ds, int port,
  	for (p = 0; p < ARRAY_SIZE(found->vids); p++)
  		if (p == port ? vids : found->vids[p])
  			ports |= BIT(p);
@@ -29,14 +22,14 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
  	if (ret) {
  		if (ret != -ENOSPC)
  			yt922x_bridge_quarantine(priv, ret);
-@@ -6757,6 +6762,43 @@ out:
+@@ -3412,6 +3417,43 @@ static int yt922x_mdb_update(struct dsa_switch *ds, int port,
  	return ret;
  }
  
 +static int yt922x_dsa_port_bridge_mcast_snooping(struct dsa_switch *ds,
 +						 int port, bool enabled)
 +{
-+	struct yt921x_priv *priv = to_yt921x_priv(ds);
++	struct yt921x_priv *priv = dsa_to_yt921x_priv(ds);
 +	struct net_device *bridge;
 +	struct yt922x_mdb_entry *entry;
 +	int p, ret = 0;
@@ -73,8 +66,8 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
  static int yt922x_dsa_port_mdb_add(struct dsa_switch *ds, int port,
  				   const struct switchdev_obj_port_mdb *mdb,
  				   struct dsa_db db)
-@@ -7342,6 +7384,7 @@ static int yt922x_dsa_connect_tag_protoc
- static const struct dsa_switch_ops yt922x_dsa_switch_ops = {
+@@ -4007,6 +4049,7 @@ static const struct dsa_switch_ops yt922x_dsa_switch_ops = {
+ 	.port_bridge_flags	= yt922x_dsa_port_bridge_flags,
  	.port_bridge_join	= yt922x_dsa_port_bridge_join,
  	.port_mdb_add		= yt922x_dsa_port_mdb_add,
 +	.port_bridge_mcast_snooping = yt922x_dsa_port_bridge_mcast_snooping,

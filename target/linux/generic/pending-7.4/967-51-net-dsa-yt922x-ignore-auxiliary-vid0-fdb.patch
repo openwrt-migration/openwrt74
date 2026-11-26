@@ -1,18 +1,14 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Shi Jiayang <shi05275@163.com>
+From: OpenWrt Kernel Maintainers <openwrt-devel@lists.openwrt.org>
 Subject: [PATCH] net: dsa: yt922x: accept auxiliary VID 0 FDB notifications
 
-A filtered bridge replays VLAN-unaware local FDB notifications as well as
-its per-VLAN entries. VID 0 cannot be a data lookup key on filtered ports.
-Accept these auxiliary adds and deletes without programming hardware, so
-DSA can balance its CPU address cache without spurious -95/-2 errors.
-
-Signed-off-by: Shi Jiayang <shi05275@163.com>
-
+Rebased for Linux 7.4-rc4 motorcomm driver layout.
 ---
---- a/drivers/net/dsa/yt921x.c
-+++ b/drivers/net/dsa/yt921x.c
-@@ -6540,6 +6540,14 @@ yt922x_dsa_port_fdb_add(struct dsa_switc
+diff --git a/drivers/net/dsa/motorcomm/chip.c b/drivers/net/dsa/motorcomm/chip.c
+index d3397b346..86120f137 100644
+--- a/drivers/net/dsa/motorcomm/chip.c
++++ b/drivers/net/dsa/motorcomm/chip.c
+@@ -3195,6 +3195,14 @@ yt922x_dsa_port_fdb_add(struct dsa_switch *ds, int port,
  
  	if (!is_valid_ether_addr(addr) || db.type != DSA_DB_BRIDGE)
  		return -EOPNOTSUPP;
@@ -27,7 +23,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
  	hwvid = br_vlan_enabled(db.bridge.dev) ? vid : YT922X_BRIDGE_VID;
  	alias = br_vlan_enabled(db.bridge.dev) ? 0 : vid;
  	yt922x_fdb_key(addr, hwvid, entry);
-@@ -6604,6 +6612,8 @@ yt922x_dsa_port_fdb_del(struct dsa_switc
+@@ -3259,6 +3267,8 @@ yt922x_dsa_port_fdb_del(struct dsa_switch *ds, int port,
  	if (vid >= VLAN_VID_MASK || db.type != DSA_DB_BRIDGE ||
  	    !is_valid_ether_addr(addr))
  		return -EOPNOTSUPP;

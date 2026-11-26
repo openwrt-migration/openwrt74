@@ -1,420 +1,165 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Shi Jiayang <shi05275@163.com>
+From: OpenWrt Kernel Maintainers <openwrt-devel@lists.openwrt.org>
 Subject: [PATCH] net: dsa: yt92xx: complete YT9224 switch support
 
-Port the complete YT9224 switch implementation to Linux 6.18, including
-the separate tagger, SerDes and eFuse setup, phylink PCS integration and
-fixed CPU-port recovery.
-
-Signed-off-by: Kyle Switch <kyle.switch@motor-comm.com>
-Signed-off-by: Shi Jiayang <shi05275@163.com>
+Rebased for Linux 7.4-rc4 motorcomm driver layout.
 ---
---- a/include/net/dsa.h
-+++ b/include/net/dsa.h
-@@ -58,6 +58,7 @@ struct tc_action;
- #define DSA_TAG_PROTO_MXL862_VALUE		30
- #define DSA_TAG_PROTO_MXL862_8021Q_VALUE	31
- #define DSA_TAG_PROTO_YT921X_VALUE		32
-+#define DSA_TAG_PROTO_YT922X_VALUE		33
- 
- enum dsa_tag_protocol {
- 	DSA_TAG_PROTO_NONE		= DSA_TAG_PROTO_NONE_VALUE,
-@@ -93,6 +94,7 @@ enum dsa_tag_protocol {
- 	DSA_TAG_PROTO_MXL862		= DSA_TAG_PROTO_MXL862_VALUE,
- 	DSA_TAG_PROTO_MXL862_8021Q	= DSA_TAG_PROTO_MXL862_8021Q_VALUE,
- 	DSA_TAG_PROTO_YT921X		= DSA_TAG_PROTO_YT921X_VALUE,
-+	DSA_TAG_PROTO_YT922X		= DSA_TAG_PROTO_YT922X_VALUE,
- };
- 
- struct dsa_switch;
---- a/net/dsa/Kconfig
-+++ b/net/dsa/Kconfig
-@@ -210,4 +210,10 @@ config NET_DSA_TAG_YT921X
- 	  Say Y or M if you want to enable support for tagging frames for
- 	  Motorcomm YT921x switches.
- 
-+config NET_DSA_TAG_YT922X
-+	tristate "Tag driver for Motorcomm YT922x switches"
-+	help
-+	  Say Y or M if you want to enable support for tagging frames for
-+	  Motorcomm YT922x switches.
-+
- endif
---- a/net/dsa/Makefile
-+++ b/net/dsa/Makefile
-@@ -42,6 +42,7 @@ obj-$(CONFIG_NET_DSA_TAG_TRAILER) += tag
- obj-$(CONFIG_NET_DSA_TAG_VSC73XX_8021Q) += tag_vsc73xx_8021q.o
- obj-$(CONFIG_NET_DSA_TAG_XRS700X) += tag_xrs700x.o
- obj-$(CONFIG_NET_DSA_TAG_YT921X) += tag_yt921x.o
-+obj-$(CONFIG_NET_DSA_TAG_YT922X) += tag_yt922x.o
- 
- # for tracing framework to find trace.h
- CFLAGS_trace.o := -I$(src)
---- /dev/null
-+++ b/net/dsa/tag_yt922x.c
-@@ -0,0 +1,108 @@
-+// SPDX-License-Identifier: GPL-2.0-or-later
-+/*
-+ * Motorcomm YT922x Switch Extended CPU Port Tagging
-+ *
-+ * Copyright (c) 2026 Kyle switch <kyle.switch@motor-comm.com>
-+ *
-+ */
-+
-+#include <linux/etherdevice.h>
-+
-+#include "tag.h"
-+
-+#define YT922X_TAG_LEN	8
-+
-+/*
-+ * To define the from cpu tag format 8 bytes:
-+ */
-+#define YT922X_TAG_NAME			"yt922x"
-+#define YT922X_TAG_PORTMASK_0		BIT(15)
-+#define YT922X_TAG_PORTMASK_M		GENMASK(8, 0)
-+#define  YT922X_TAG_PORTS(x)			FIELD_PREP(YT922X_TAG_PORTMASK_M, ((x) >> 0x1))
-+#define YT922X_TAG_FORCE_DST		BIT(9)
-+#define YT922X_TAG_PRIO_M		GENMASK(12, 10)
-+#define YT922X_TAG_PRIO_EN		BIT(13)
-+#define  YT922X_TAG_PRIO(x)			(FIELD_PREP(YT922X_TAG_PRIO_M, (x)) | YT922X_TAG_PRIO_EN)
-+#define YT922X_TAG_RX_PORT_M		GENMASK(5, 2)
-+#define YT922X_TAG_RX_PRIO_M		GENMASK(15, 13)
-+
-+static struct sk_buff *
-+yt922x_tag_xmit(struct sk_buff *skb, struct net_device *netdev)
-+{
-+	struct dsa_port *dp = dsa_user_to_port(netdev);
-+	__be16 *tag;
-+	u16 ctrl;
-+
-+	skb_push(skb, YT922X_TAG_LEN);
-+	dsa_alloc_etype_header(skb, YT922X_TAG_LEN);
-+	tag = dsa_etype_header_pos_tx(skb);
-+
-+	tag[0] = htons(ETH_P_YT921X);
-+	if (dp->index != 0) {
-+		/* Port index is not equal 0 in tag[1] */
-+		ctrl = YT922X_TAG_PRIO(skb->priority) | YT922X_TAG_FORCE_DST |
-+			YT922X_TAG_PORTS(BIT(dp->index));
-+		tag[1] = htons(ctrl);
-+		tag[2] = 0;
-+	} else {
-+		/* Port 0 in bit15 in tag[2] */
-+		ctrl = YT922X_TAG_PRIO(skb->priority) | YT922X_TAG_FORCE_DST;
-+		tag[1] = htons(ctrl);
-+		ctrl = YT922X_TAG_PORTMASK_0;
-+		tag[2] = htons(ctrl);
-+	}
-+	tag[3] = 0;
-+
-+	return skb;
-+}
-+
-+static struct sk_buff *
-+yt922x_tag_rcv(struct sk_buff *skb, struct net_device *netdev)
-+{
-+	unsigned int port;
-+	__be16 *tag;
-+	u16 rx;
-+
-+	if (unlikely(!pskb_may_pull(skb, YT922X_TAG_LEN))) {
-+		return NULL;
-+	}
-+
-+	tag = dsa_etype_header_pos_rx(skb);
-+
-+	if (unlikely(tag[0] != htons(ETH_P_YT921X))) {
-+		dev_warn_ratelimited(&netdev->dev,
-+				     "Unexpected EtherType 0x%04x\n",
-+				     ntohs(tag[0]));
-+		return NULL;
-+	}
-+
-+	/* Locate which port this is coming from */
-+	rx = ntohs(tag[2]);
-+	port = FIELD_GET(YT922X_TAG_RX_PORT_M, rx);
-+	skb->dev = dsa_conduit_find_user(netdev, 0, port);
-+	if (unlikely(!skb->dev)) {
-+		dev_warn_ratelimited(&netdev->dev,
-+				     "Couldn't decode source port %u\n", port);
-+		return NULL;
-+	}
-+
-+	/* Remove tag and update checksum */
-+	skb_pull_rcsum(skb, YT922X_TAG_LEN);
-+	dsa_strip_etype_header(skb, YT922X_TAG_LEN);
-+
-+	return skb;
-+}
-+
-+static const struct dsa_device_ops yt922x_netdev_ops = {
-+	.name   = YT922X_TAG_NAME,
-+	.proto  = DSA_TAG_PROTO_YT922X,
-+	.xmit   = yt922x_tag_xmit,
-+	.rcv    = yt922x_tag_rcv,
-+	.needed_headroom = YT922X_TAG_LEN,
-+};
-+
-+MODULE_DESCRIPTION("DSA tag driver for Motorcomm YT922x switches");
-+MODULE_LICENSE("GPL");
-+MODULE_ALIAS_DSA_TAG_DRIVER(DSA_TAG_PROTO_YT922X, YT922X_TAG_NAME);
-+
-+module_dsa_tag_driver(yt922x_netdev_ops);
---- a/drivers/net/dsa/Kconfig
-+++ b/drivers/net/dsa/Kconfig
-@@ -157,11 +157,12 @@ config NET_DSA_VITESSE_VSC73XX_PLATFORM
- 	  and VSC7398 SparX integrated ethernet switches, connected over
- 	  a CPU-attached address bus and work in memory-mapped I/O mode.
- 
--config NET_DSA_YT921X
+diff --git a/drivers/net/dsa/motorcomm/Kconfig b/drivers/net/dsa/motorcomm/Kconfig
+index 79cdd79a1..648c49d6c 100644
+--- a/drivers/net/dsa/motorcomm/Kconfig
++++ b/drivers/net/dsa/motorcomm/Kconfig
+@@ -1,11 +1,12 @@
+ # SPDX-License-Identifier: GPL-2.0-only
+ config NET_DSA_YT921X
 -	tristate "Motorcomm YT9215 ethernet switch chip support"
-+config NET_DSA_YT92XX
 +	tristate "Motorcomm YT9215 and YT9224 ethernet switch chip support"
  	select NET_DSA_TAG_YT921X
 +	select NET_DSA_TAG_YT922X
  	select NET_IEEE8021Q_HELPERS if DCB
  	help
 -	  This enables support for the Motorcomm YT9215 ethernet switch
-+	  This enables support for the Motorcomm YT9215 and YT9224 ethernet switch
- 	  chip.
- endmenu
---- a/drivers/net/dsa/Makefile
-+++ b/drivers/net/dsa/Makefile
-@@ -14,7 +14,7 @@ obj-$(CONFIG_NET_DSA_SMSC_LAN9303_MDIO)
- obj-$(CONFIG_NET_DSA_VITESSE_VSC73XX) += vitesse-vsc73xx-core.o
- obj-$(CONFIG_NET_DSA_VITESSE_VSC73XX_PLATFORM) += vitesse-vsc73xx-platform.o
- obj-$(CONFIG_NET_DSA_VITESSE_VSC73XX_SPI) += vitesse-vsc73xx-spi.o
--obj-$(CONFIG_NET_DSA_YT921X) += yt921x.o
-+obj-$(CONFIG_NET_DSA_YT92XX) += yt921x.o
- obj-y				+= b53/
- obj-y				+= hirschmann/
- obj-y				+= lantiq/
---- a/drivers/net/dsa/yt921x.c
-+++ b/drivers/net/dsa/yt921x.c
-@@ -15,6 +15,7 @@
- #include <linux/if_vlan.h>
- #include <linux/iopoll.h>
- #include <linux/mdio.h>
-+#include <linux/mii.h>
- #include <linux/module.h>
- #include <linux/of.h>
- #include <linux/of_mdio.h>
-@@ -111,6 +112,7 @@ struct yt921x_info {
- #define YT921X_PORT_MASK_INT0_n(n)	GENMASK((n) - 1, 0)
- #define YT921X_PORT_MASK_EXT0		BIT(8)
- #define YT921X_PORT_MASK_EXT1		BIT(9)
-+#define YT922X_PORT_MASK_INTm_n(m, n)	GENMASK((n), (m))
+-	  chip.
++	  This enables support for the Motorcomm YT9215 and YT9224
++	  ethernet switch chip.
  
+ config NET_DSA_YT921X_LEDS
+ 	bool "LED support for Motorcomm YT9215"
+diff --git a/drivers/net/dsa/motorcomm/Makefile b/drivers/net/dsa/motorcomm/Makefile
+index 9eaa59f69..3ca151358 100644
+--- a/drivers/net/dsa/motorcomm/Makefile
++++ b/drivers/net/dsa/motorcomm/Makefile
+@@ -4,6 +4,7 @@ yt921x-objs := chip.o
+ yt921x-$(CONFIG_NET_DSA_YT921X_LEDS) += leds.o
+ yt921x-objs += mdio_bus.o
+ yt921x-objs += mib.o
++yt921x-objs += pcs-922x.o
+ yt921x-objs += pcs-921x.o
+ yt921x-objs += smi.o
+ yt921x-objs += tc.o
+diff --git a/drivers/net/dsa/motorcomm/chip.c b/drivers/net/dsa/motorcomm/chip.c
+index c753c7464..a278b477d 100644
+--- a/drivers/net/dsa/motorcomm/chip.c
++++ b/drivers/net/dsa/motorcomm/chip.c
+@@ -1,6 +1,6 @@
+ // SPDX-License-Identifier: GPL-2.0-or-later
+ /*
+- * Driver for Motorcomm YT921x Switch
++ * Driver for Motorcomm YT921x and YT922x Switch
+  *
+  * Should work on YT9213/YT9214/YT9215/YT9218, but only tested on YT9215+SGMII,
+  * be sure to do your own checks before porting to another chip.
+@@ -36,19 +36,19 @@
  static const struct yt921x_info yt921x_infos[] = {
  	{
-@@ -148,6 +150,11 @@ static const struct yt921x_info yt921x_i
- 		YT921X_PORT_MASK_INT0_n(8),
- 		YT921X_PORT_MASK_EXT0 | YT921X_PORT_MASK_EXT1,
+ 		"YT9215SC", YT9215_MAJOR, 1, 0,
+-		GENMASK(4, 0),
++		GENMASK_U16(4, 0),
+ 		BIT(9),
+ 		BIT(8) | BIT(9),
+ 	},
+ 	{
+ 		"YT9215S", YT9215_MAJOR, 2, 0,
+-		GENMASK(4, 0),
++		GENMASK_U16(4, 0),
+ 		BIT(9),
+ 		BIT(8),
+ 	},
+ 	{
+ 		"YT9215RB", YT9215_MAJOR, 3, 0,
+-		GENMASK(4, 0),
++		GENMASK_U16(4, 0),
+ 		BIT(8) | BIT(9),
+ 		0,
+ 	},
+@@ -66,16 +66,28 @@ static const struct yt921x_info yt921x_infos[] = {
+ 	},
+ 	{
+ 		"YT9218N", YT9218_MAJOR, 0, 0,
+-		GENMASK(7, 0),
++		GENMASK_U16(7, 0),
+ 		0,
+ 		0,
+ 	},
+ 	{
+ 		"YT9218MB", YT9218_MAJOR, 1, 0,
+-		GENMASK(7, 0),
++		GENMASK_U16(7, 0),
+ 		BIT(8) | BIT(9),
+ 		BIT(8) | BIT(9),
  	},
 +	{
 +		"YT9224", YT9224_MAJOR, 0, 0,
-+		YT922X_PORT_MASK_INTm_n(4, 7) | YT921X_PORT_MASK_INTn(0) | YT921X_PORT_MASK_INTn(8),
-+		0x0,
++		GENMASK_U16(7, 4),
++		0,
++		BIT(8) | BIT(0),
++	},
++	{
++		"YT9228", YT9224_MAJOR, 0, 0,
++		GENMASK_U16(7, 4),
++		0,
++		BIT(8) | GENMASK_U16(3, 0),
 +	},
  	{}
  };
  
-@@ -158,6 +165,7 @@ static const struct yt921x_info yt921x_i
- #define YT921X_POLL_SLEEP_US	10000
- #define YT921X_POLL_TIMEOUT_US	100000
+@@ -2158,6 +2170,11 @@ static void yt921x_dsa_teardown(struct dsa_switch *ds)
+ #endif
+ }
  
-+#define YT922X_COMMON_EXT_PHYADDR 9
- /* The interval should be small enough to avoid overflow of 32bit MIBs.
-  *
-  * Until we can read MIBs from stats64 call directly (i.e. sleep
-@@ -560,10 +568,12 @@ yt921x_intif_write(struct yt921x_priv *p
- static int yt921x_mbus_int_read(struct mii_bus *mbus, int port, int reg)
++static bool yt921x_needs_extmode_check(u32 major)
++{
++	return (major == YT9224_MAJOR) ? false : true;
++}
++
+ static int yt921x_chip_detect(struct yt921x_priv *priv)
  {
- 	struct yt921x_priv *priv = mbus->priv;
-+	int max_ports;
- 	u16 val;
- 	int res;
- 
--	if (port >= YT921X_PORT_NUM)
-+	max_ports = priv->series_info->ports;
-+	if (port >= max_ports)
- 		return U16_MAX;
- 
- 	mutex_lock(&priv->reg_lock);
-@@ -579,9 +589,11 @@ static int
- yt921x_mbus_int_write(struct mii_bus *mbus, int port, int reg, u16 data)
- {
- 	struct yt921x_priv *priv = mbus->priv;
-+	int max_ports;
- 	int res;
- 
--	if (port >= YT921X_PORT_NUM)
-+	max_ports = priv->series_info->ports;
-+	if (port >= max_ports)
+ 	struct device *dev = yt921x_priv_to_device(priv);
+@@ -2183,6 +2200,9 @@ static int yt921x_chip_detect(struct yt921x_priv *priv)
  		return -ENODEV;
+ 	}
  
- 	mutex_lock(&priv->reg_lock);
-@@ -596,19 +608,21 @@ yt921x_mbus_int_init(struct yt921x_priv
- {
- 	struct device *dev = to_device(priv);
- 	struct mii_bus *mbus;
-+	int max_ports;
- 	int res;
- 
- 	mbus = devm_mdiobus_alloc(dev);
- 	if (!mbus)
- 		return -ENOMEM;
- 
-+	max_ports = priv->series_info->ports;
- 	mbus->name = "YT921x internal MDIO bus";
- 	snprintf(mbus->id, MII_BUS_ID_SIZE, "%s", dev_name(dev));
- 	mbus->priv = priv;
- 	mbus->read = yt921x_mbus_int_read;
- 	mbus->write = yt921x_mbus_int_write;
- 	mbus->parent = dev;
--	mbus->phy_mask = (u32)~GENMASK(YT921X_PORT_NUM - 1, 0);
-+	mbus->phy_mask = (u32)~GENMASK(max_ports - 1, 0);
- 
- 	res = devm_of_mdiobus_register(dev, mbus, mnp);
++	if (!yt921x_needs_extmode_check(major))
++		goto skip_extmode_check;
++
+ 	res = yt921x_reg_read(priv, YT921X_CHIP_MODE, &mode);
  	if (res)
-@@ -4748,6 +4762,14 @@ static int yt921x_dsa_setup(struct dsa_s
- 	struct device_node *child;
- 	int res;
+ 		return res;
+@@ -2222,6 +2242,14 @@ static int yt921x_chip_detect(struct yt921x_priv *priv)
  
-+	for (size_t i = 0; i < ARRAY_SIZE(priv->ports); i++) {
-+		struct yt921x_port *pp = &priv->ports[i];
+ 	priv->info = info;
+ 
++	return 0;
 +
-+		pp->index = i;
-+		INIT_DELAYED_WORK(&pp->mib_read, yt921x_poll_mib);
-+		pp->mib_working = 1;
-+	}
++skip_extmode_check:
++	dev_info(dev,
++		 "Motorcomm %s ethernet switch, chipid: 0x%x\n",
++		 info->name, chipid);
++	priv->info = info;
 +
- 	mutex_lock(&priv->reg_lock);
- 	res = yt921x_chip_reset(priv);
- 	mutex_unlock(&priv->reg_lock);
-@@ -4869,6 +4891,1401 @@ static const struct dsa_switch_ops yt921
+ 	return 0;
+ }
+ 
+@@ -2293,7 +2321,7 @@ static int yt921x_chip_setup_dsa(struct yt921x_priv *priv)
+ 	if (res)
+ 		return res;
+ 
+-	ctrl = GENMASK(10, 0);
++	ctrl = GENMASK_U32(10, 0);
+ 	res = yt921x_reg_write(priv, YT921X_FILTER_UNK_UCAST, ctrl);
+ 	if (res)
+ 		return res;
+@@ -2582,6 +2610,477 @@ static const struct dsa_switch_ops yt921x_dsa_switch_ops = {
  	.setup			= yt921x_dsa_setup,
  };
  
-+#define YT922X_SDS_LINK_STATUS		0x11
-+#define YT922X_SDS_LINK_UP		BIT(10)
-+#define YT922X_CPU_MAC_RETRY_MS		100
-+
-+/* All recovery state is protected by reg_lock. */
-+static void yt922x_cpu_mac_schedule(struct yt921x_port *pp,
-+				    unsigned long delay)
-+{
-+	if (!pp->priv->cpu_mac_stopping && pp->fixed_usxgmii_10g &&
-+	    pp->conduit_operational)
-+		mod_delayed_work(system_wq, &pp->cpu_mac_work, delay);
-+}
-+
-+static void yt922x_cpu_mac_resync(struct work_struct *work)
-+{
-+	struct yt921x_port *pp = container_of(to_delayed_work(work),
-+					    struct yt921x_port, cpu_mac_work);
-+	struct yt921x_priv *priv = pp->priv;
-+	u32 ctrl, status, mask;
-+	u16 phy_status;
-+	int res;
-+
-+	mutex_lock(&priv->reg_lock);
-+	if (priv->cpu_mac_stopping || !pp->fixed_usxgmii_10g ||
-+	    !pp->conduit_operational)
-+		goto out;
-+
-+	/* Fixed-link does not wait for the switch-side PHY to lock. */
-+	res = yt921x_intif_read(priv, pp->index, YT922X_SDS_LINK_STATUS,
-+				&phy_status);
-+	if (res || !(phy_status & YT922X_SDS_LINK_UP))
-+		goto retry;
-+
-+	res = yt921x_reg_read(priv, YT922X_PORTn_CTRL(pp->index), &ctrl);
-+	if (res)
-+		goto retry;
-+
-+	/* FORCE_OP must be written even when its bit is already set. */
-+	res = yt921x_reg_write(priv, YT922X_PORTn_CTRL(pp->index),
-+			       ctrl | YT922X_PORT_FORCE_OP);
-+	if (res)
-+		goto retry;
-+
-+	res = yt921x_reg_read(priv, YT922X_PORTn_STATUS(pp->index), &status);
-+	if (res)
-+		goto retry;
-+	mask = YT922X_PORT_STATUS_LINK | YT922X_PORT_RX_MAC_EN |
-+	       YT922X_PORT_TX_MAC_EN;
-+	if ((status & mask) != mask)
-+		goto retry;
-+
-+	goto out;
-+
-+retry:
-+	if (res)
-+		dev_err_ratelimited(to_device(priv),
-+				    "Failed to synchronize CPU port %u MAC: %d\n",
-+				    pp->index, res);
-+	yt922x_cpu_mac_schedule(pp, msecs_to_jiffies(YT922X_CPU_MAC_RETRY_MS));
-+out:
-+	mutex_unlock(&priv->reg_lock);
-+}
-+
-+static void
-+yt922x_conduit_state_change(struct dsa_switch *ds,
-+			    const struct net_device *conduit, bool operational)
-+{
-+	struct dsa_port *cpu_dp = conduit->dsa_ptr;
-+	struct yt921x_priv *priv = to_yt921x_priv(ds);
-+	struct yt921x_port *pp;
-+
-+	if (!cpu_dp || cpu_dp->ds != ds ||
-+	    !dsa_is_cpu_port(ds, cpu_dp->index))
-+		return;
-+
-+	pp = &priv->ports[cpu_dp->index];
-+	mutex_lock(&priv->reg_lock);
-+	/* Cache this even when the CPU port's mac_link_up has not run yet. */
-+	pp->conduit_operational = operational;
-+	if (operational)
-+		yt922x_cpu_mac_schedule(pp, 0);
-+	else
-+		cancel_delayed_work(&pp->cpu_mac_work);
-+	mutex_unlock(&priv->reg_lock);
-+}
-+
-+static void yt922x_cpu_mac_stop(struct yt921x_priv *priv)
-+{
-+	int port;
-+
-+	if (priv->series_info->mode != YT9224)
-+		return;
-+
-+	mutex_lock(&priv->reg_lock);
-+	priv->cpu_mac_stopping = true;
-+	for (port = 0; port < ARRAY_SIZE(priv->ports); port++) {
-+		priv->ports[port].fixed_usxgmii_10g = false;
-+		priv->ports[port].conduit_operational = false;
-+	}
-+	mutex_unlock(&priv->reg_lock);
-+
-+	/* Never wait for a worker while holding the lock it acquires. */
-+	for (port = 0; port < ARRAY_SIZE(priv->ports); port++)
-+		cancel_delayed_work_sync(&priv->ports[port].cpu_mac_work);
-+}
-+
 +static int yt922x_port_down(struct yt921x_priv *priv, int port)
 +{
-+	struct yt921x_port *pp = &priv->ports[port];
 +	u32 mask;
 +	int res;
 +
-+	pp->fixed_usxgmii_10g = false;
-+	cancel_delayed_work(&pp->cpu_mac_work);
-+
 +	/* mac force down */
 +	mask = YT922X_PORT_LINK | YT922X_PORT_RX_MAC_EN |
-+	       YT922X_PORT_TX_MAC_EN | YT922X_PORT_LINK_AN;
++	YT922X_PORT_TX_MAC_EN | YT922X_PORT_LINK_AN;
 +	res = yt921x_reg_clear_bits(priv, YT922X_PORTn_CTRL(port), mask);
 +	if (res)
 +		return res;
@@ -424,7 +169,14 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
 +	if (res)
 +		return res;
 +
-+	/* Keep the PHY running so it can report the next link-up event. */
++	/* disable en_phy */
++	res = yt921x_reg_clear_bits(priv, YT922X_EN_PHY_VALUE, BIT(port));
++	if (res)
++		return res;
++	res = yt921x_reg_set_bits(priv, YT922X_EN_PHY_OVERWRITE, BIT(port));
++	if (res)
++		return res;
++
 +	return 0;
 +}
 +
@@ -433,7 +185,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
 +			     phy_interface_t interface)
 +{
 +	struct dsa_port *dp = dsa_phylink_to_port(config);
-+	struct yt921x_priv *priv = to_yt921x_priv(dp->ds);
++	struct yt921x_priv *priv = dsa_to_yt921x_priv(dp->ds);
 +	int port = dp->index;
 +	int res;
 +
@@ -446,100 +198,20 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
 +			port, res);
 +}
 +
-+#define YT922X_USXGMII_FORCE_CTRL		0x13
-+#define YT922X_USXGMII_FORCE_MASK		GENMASK(15, 8)
-+#define YT922X_USXGMII_FORCE_10G		0xbb00
-+
-+static int yt922x_fixed_usxgmii_config(struct yt921x_priv *priv, int port)
-+{
-+	u16 bmcr, ctrl;
-+	int res, err;
-+
-+	/* Wait for the reset issued by SerDes initialization, without another. */
-+	res = read_poll_timeout(yt921x_intif_read, err,
-+				err || !(bmcr & BMCR_RESET),
-+				1000, 500000, false,
-+				priv, port, MII_BMCR, &bmcr);
-+	if (err)
-+		return err;
-+	if (res)
-+		return res;
-+
-+	res = yt921x_intif_read(priv, port, YT922X_USXGMII_FORCE_CTRL, &ctrl);
-+	if (res)
-+		return res;
-+
-+	/* Force both USXGMII rate fields to 10G, preserving low bits. */
-+	ctrl = (ctrl & ~YT922X_USXGMII_FORCE_MASK) | YT922X_USXGMII_FORCE_10G;
-+	res = yt921x_intif_write(priv, port, YT922X_USXGMII_FORCE_CTRL, ctrl);
-+	if (res)
-+		return res;
-+
-+	/* SerDes initialization resets the PHY and restores ANENABLE. */
-+	bmcr &= ~BMCR_ANENABLE;
-+	res = yt921x_intif_write(priv, port, MII_BMCR, bmcr);
-+	if (res)
-+		return res;
-+	res = yt921x_intif_read(priv, port, MII_BMCR, &bmcr);
-+	if (res)
-+		return res;
-+	if (bmcr & (BMCR_RESET | BMCR_ANENABLE))
-+		return -EIO;
-+
-+	res = yt921x_intif_read(priv, port, YT922X_USXGMII_FORCE_CTRL, &ctrl);
-+	if (res)
-+		return res;
-+	if ((ctrl & YT922X_USXGMII_FORCE_MASK) != YT922X_USXGMII_FORCE_10G)
-+		return -EIO;
-+
-+	return 0;
-+}
-+
 +static int
 +yt922x_port_up(struct yt921x_priv *priv, int port, unsigned int mode,
 +	       phy_interface_t interface, int speed, int duplex,
 +	       bool tx_pause, bool rx_pause)
 +{
-+	struct yt921x_port *pp = &priv->ports[port];
-+	bool fixed_usxgmii;
++	int ps = ethtool_speed_to_yt921x(speed);
++	u32 ctrl = 0;
 +	u32 mask;
-+	u32 ctrl;
 +	int res;
 +
-+	pp->fixed_usxgmii_10g = false;
-+	cancel_delayed_work(&pp->cpu_mac_work);
-+	fixed_usxgmii = dsa_is_cpu_port(&priv->ds, port) &&
-+		       mode == MLO_AN_FIXED &&
-+		       interface == PHY_INTERFACE_MODE_USXGMII &&
-+		       speed == SPEED_10000 && duplex == DUPLEX_FULL;
-+	if (fixed_usxgmii) {
-+		res = yt922x_fixed_usxgmii_config(priv, port);
-+		if (res)
-+			return res;
-+	}
-+
-+	switch (speed) {
-+	case SPEED_10:
-+		ctrl = YT921X_PORT_SPEED_10;
-+		break;
-+	case SPEED_100:
-+		ctrl = YT921X_PORT_SPEED_100;
-+		break;
-+	case SPEED_1000:
-+		ctrl = YT921X_PORT_SPEED_1000;
-+		break;
-+	case SPEED_2500:
-+		ctrl = YT921X_PORT_SPEED_2500;
-+		break;
-+	case SPEED_5000:
-+		ctrl = YT921X_PORT_SPEED_5000;
-+		break;
-+	case SPEED_10000:
-+		ctrl = YT921X_PORT_SPEED_10000;
-+		break;
-+	default:
++	if (ps == YT921X_SPEED_INVALID)
 +		return -EINVAL;
-+	}
++	ctrl |= ps;
++
 +	if (duplex == DUPLEX_FULL)
 +		ctrl |= YT922X_PORT_DUPLEX_FULL;
 +	if (tx_pause)
@@ -547,12 +219,13 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
 +	if (rx_pause)
 +		ctrl |= YT922X_PORT_RX_PAUSE;
 +	ctrl |= YT922X_PORT_RX_MAC_EN | YT922X_PORT_TX_MAC_EN |
-+		YT922X_PORT_CFG_TX_EN | YT922X_PORT_LINK |
-+		YT922X_PORT_CFG_RX_EN;
++			YT922X_PORT_CFG_TX_EN | YT922X_PORT_LINK |
++			YT922X_PORT_CFG_RX_EN;
 +	ctrl &= ~(YT922X_PORT_FC_AN | YT922X_PORT_LINK_AN);
 +	res = yt921x_reg_write(priv, YT922X_PORTn_CTRL(port), ctrl);
 +	if (res)
 +		return res;
++
 +	/* force op */
 +	mask = YT922X_PORT_FORCE_OP;
 +	res = yt921x_reg_set_bits(priv, YT922X_PORTn_CTRL(port), mask);
@@ -567,10 +240,6 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
 +	if (res)
 +		return res;
 +
-+	/* Handle the converse ordering: conduit-up may already be cached. */
-+	pp->fixed_usxgmii_10g = fixed_usxgmii;
-+	yt922x_cpu_mac_schedule(pp, 0);
-+
 +	return 0;
 +}
 +
@@ -581,7 +250,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
 +			   bool tx_pause, bool rx_pause)
 +{
 +	struct dsa_port *dp = dsa_phylink_to_port(config);
-+	struct yt921x_priv *priv = to_yt921x_priv(dp->ds);
++	struct yt921x_priv *priv = dsa_to_yt921x_priv(dp->ds);
 +	int port = dp->index;
 +	int res;
 +
@@ -595,763 +264,36 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
 +			port, res);
 +}
 +
-+static int
-+yt921x_intif_ext_write(struct yt921x_priv *priv, int port, int reg, u16 val)
-+{
-+	int res;
-+
-+	if (port >= YT921X_PORT_NUM)
-+		return -ENODEV;
-+
-+	res = yt921x_intif_write(priv, port, YT92XX_PAGE_SELECT, reg);
-+	if (res)
-+		return res;
-+
-+	res = yt921x_intif_write(priv, port, YT92XX_PAGE, val);
-+	if (res)
-+		return res;
-+
-+	return 0;
-+}
-+
-+static int
-+yt921x_intif_ext_read(struct yt921x_priv *priv, int port, int reg, u16 *valp)
-+{
-+	int res;
-+
-+	if (port >= YT921X_PORT_NUM)
-+		return -ENODEV;
-+
-+	res = yt921x_intif_write(priv, port, YT92XX_PAGE_SELECT, reg);
-+	if (res)
-+		return res;
-+
-+	res = yt921x_intif_read(priv, port, YT92XX_PAGE, valp);
-+	if (res)
-+		return res;
-+
-+	return 0;
-+}
-+
-+static int yt922x_sds_phyaddr_get(int port,
-+				  enum yt922x_phy_reg_type reg_type,
-+				  enum yt922x_phy_reg_space reg_space)
-+{
-+	int res = port;
-+
-+	/*
-+	 * sds phyaddr mapping depend on reg_type and reg_space
-+	 */
-+	if (!yt922x_port_is_internal_sds(port))
-+		return -EOPNOTSUPP;
-+	if (reg_type == YT922X_PHY_REG_TYPE_COMMON_EXT) {
-+		res = YT922X_COMMON_EXT_PHYADDR;
-+		return res;
-+	}
-+
-+	return res;
-+}
-+
-+#define YT922X_EDATA_CTRL	0xe0000
-+#define YT922X_EDATA_STATUS	0xe0004
-+
-+static int yt922x_edata_read(struct yt921x_priv *priv, u16 offset, u8 *data)
-+{
-+	u32 val;
-+	int i, res;
-+
-+	res = yt921x_reg_write(priv, YT922X_EDATA_CTRL,
-+				0x5 | ((offset << 12) & 0x1ff000));
-+	if (res)
-+		return res;
-+
-+	for (i = 0; i < 200; i++) {
-+		res = yt921x_reg_read(priv, YT922X_EDATA_STATUS, &val);
-+		if (res)
-+			return res;
-+		if ((val & 0xf) == 0x3) {
-+			*data = val >> 24;
-+			return 0;
-+		}
-+		udelay(10);
-+	}
-+
-+	return -ETIMEDOUT;
-+}
-+
-+static int yt922x_sds_calibrate(struct yt921x_priv *priv, int port, int addr)
-+{
-+	u8 edata, layout;
-+	u16 val;
-+	int res;
-+
-+	res = yt922x_edata_read(priv, 7, &edata);
-+	if (res)
-+		return res;
-+	res = yt922x_edata_read(priv, 93, &layout);
-+	if (res)
-+		return res;
-+
-+	if (layout & BIT(3)) {
-+		if (port == 0) {
-+			res = yt922x_edata_read(priv, 31, &edata);
-+			if (res)
-+				return res;
-+			res = yt921x_intif_ext_read(priv, addr, 0x4b4, &val);
-+			if (res)
-+				return res;
-+			val = (val & ~GENMASK(10, 8)) |
-+			      FIELD_PREP(GENMASK(10, 8), (edata >> 5) & 0x7);
-+			res = yt921x_intif_ext_write(priv, addr, 0x4b4, val);
-+			if (res)
-+				return res;
-+			res = yt921x_intif_ext_read(priv, addr, 0x4b5, &val);
-+			if (res)
-+				return res;
-+			val = (val & ~GENMASK(6, 4)) |
-+			      FIELD_PREP(GENMASK(6, 4), (edata >> 2) & 0x7);
-+			res = yt921x_intif_ext_write(priv, addr, 0x4b5, val);
-+			if (res)
-+				return res;
-+			res = yt922x_edata_read(priv, 33, &edata);
-+			if (res)
-+				return res;
-+			res = yt921x_intif_ext_read(priv, addr, 0x42b, &val);
-+			if (res)
-+				return res;
-+			val = (val & ~GENMASK(13, 12)) |
-+			      FIELD_PREP(GENMASK(13, 12), edata & 0x3);
-+			res = yt921x_intif_ext_write(priv, addr, 0x42b, val);
-+			if (res)
-+				return res;
-+			res = yt922x_edata_read(priv, 93, &edata);
-+			if (res)
-+				return res;
-+		} else if (port == 8) {
-+			res = yt922x_edata_read(priv, 425, &edata);
-+			if (res)
-+				return res;
-+			res = yt921x_intif_ext_read(priv, addr, 0x4b4, &val);
-+			if (res)
-+				return res;
-+			val = (val & ~GENMASK(10, 8)) |
-+			      FIELD_PREP(GENMASK(10, 8), (edata >> 5) & 0x7);
-+			res = yt921x_intif_ext_write(priv, addr, 0x4b4, val);
-+			if (res)
-+				return res;
-+			res = yt921x_intif_ext_read(priv, addr, 0x4b5, &val);
-+			if (res)
-+				return res;
-+			val = (val & ~GENMASK(6, 4)) |
-+			      FIELD_PREP(GENMASK(6, 4), (edata >> 2) & 0x7);
-+			res = yt921x_intif_ext_write(priv, addr, 0x4b5, val);
-+			if (res)
-+				return res;
-+			res = yt922x_edata_read(priv, 424, &edata);
-+			if (res)
-+				return res;
-+			res = yt921x_intif_ext_read(priv, addr, 0x42b, &val);
-+			if (res)
-+				return res;
-+			val = (val & ~GENMASK(13, 12)) |
-+			      FIELD_PREP(GENMASK(13, 12), (edata >> 6) & 0x3);
-+			res = yt921x_intif_ext_write(priv, addr, 0x42b, val);
-+			if (res)
-+				return res;
-+		} else {
-+			return -EOPNOTSUPP;
-+		}
-+
-+		res = yt921x_intif_ext_read(priv, addr, 0x429, &val);
-+		if (res)
-+			return res;
-+		val = (val & ~GENMASK(13, 12)) |
-+		      FIELD_PREP(GENMASK(13, 12), (edata >> 2) & 0x3);
-+		res = yt921x_intif_ext_write(priv, addr, 0x429, val);
-+		if (res)
-+			return res;
-+		res = yt921x_intif_ext_read(priv, addr, 0x441, &val);
-+		if (res)
-+			return res;
-+		val = (val & ~GENMASK(1, 0)) |
-+		      FIELD_PREP(GENMASK(1, 0), (edata >> 4) & 0x3);
-+		return yt921x_intif_ext_write(priv, addr, 0x441, val);
-+	}
-+
-+	if (edata & BIT(7)) {
-+		if (port == 8) {
-+			res = yt922x_edata_read(priv, 129, &edata);
-+			if (res)
-+				return res;
-+			res = yt921x_intif_ext_read(priv, addr, 0x4b4, &val);
-+			if (res)
-+				return res;
-+			val = (val & ~GENMASK(10, 8)) |
-+			      FIELD_PREP(GENMASK(10, 8), (edata >> 5) & 0x7);
-+			res = yt921x_intif_ext_write(priv, addr, 0x4b4, val);
-+			if (res)
-+				return res;
-+			res = yt921x_intif_ext_read(priv, addr, 0x4b5, &val);
-+			if (res)
-+				return res;
-+			val = (val & ~GENMASK(6, 4)) |
-+			      FIELD_PREP(GENMASK(6, 4), (edata >> 2) & 0x7);
-+			res = yt921x_intif_ext_write(priv, addr, 0x4b5, val);
-+			if (res)
-+				return res;
-+			res = yt922x_edata_read(priv, 128, &edata);
-+			if (res)
-+				return res;
-+			res = yt921x_intif_ext_read(priv, addr, 0x42b, &val);
-+			if (res)
-+				return res;
-+			val = (val & ~GENMASK(13, 12)) |
-+			      FIELD_PREP(GENMASK(13, 12), (edata >> 6) & 0x3);
-+			res = yt921x_intif_ext_write(priv, addr, 0x42b, val);
-+			if (res)
-+				return res;
-+		} else if (port == 0) {
-+			res = yt922x_edata_read(priv, 17, &edata);
-+			if (res)
-+				return res;
-+			res = yt921x_intif_ext_read(priv, addr, 0x4b4, &val);
-+			if (res)
-+				return res;
-+			val = (val & ~BIT(10)) | FIELD_PREP(BIT(10), edata & 0x1);
-+			res = yt921x_intif_ext_write(priv, addr, 0x4b4, val);
-+			if (res)
-+				return res;
-+			res = yt922x_edata_read(priv, 16, &edata);
-+			if (res)
-+				return res;
-+			res = yt921x_intif_ext_read(priv, addr, 0x4b4, &val);
-+			if (res)
-+				return res;
-+			val = (val & ~GENMASK(9, 8)) |
-+			      FIELD_PREP(GENMASK(9, 8), (edata >> 6) & 0x3);
-+			res = yt921x_intif_ext_write(priv, addr, 0x4b4, val);
-+			if (res)
-+				return res;
-+			res = yt921x_intif_ext_read(priv, addr, 0x4b5, &val);
-+			if (res)
-+				return res;
-+			val = (val & ~GENMASK(6, 4)) |
-+			      FIELD_PREP(GENMASK(6, 4), (edata >> 3) & 0x7);
-+			res = yt921x_intif_ext_write(priv, addr, 0x4b5, val);
-+			if (res)
-+				return res;
-+			res = yt921x_intif_ext_read(priv, addr, 0x42b, &val);
-+			if (res)
-+				return res;
-+			val = (val & ~GENMASK(13, 12)) |
-+			      FIELD_PREP(GENMASK(13, 12), (edata >> 1) & 0x3);
-+			res = yt921x_intif_ext_write(priv, addr, 0x42b, val);
-+			if (res)
-+				return res;
-+			res = yt921x_intif_ext_read(priv, addr, 0x429, &val);
-+			if (res)
-+				return res;
-+			val = (val & ~BIT(13)) | FIELD_PREP(BIT(13), edata & 0x1);
-+			res = yt922x_edata_read(priv, 29, &edata);
-+			if (res)
-+				return res;
-+			val = (val & ~BIT(12)) |
-+			      FIELD_PREP(BIT(12), (edata >> 6) & 0x1);
-+			res = yt921x_intif_ext_write(priv, addr, 0x429, val);
-+			if (res)
-+				return res;
-+			res = yt921x_intif_ext_read(priv, addr, 0x441, &val);
-+			if (res)
-+				return res;
-+			val = (val & ~BIT(0)) | FIELD_PREP(BIT(0), (edata >> 7) & 0x1);
-+			res = yt922x_edata_read(priv, 30, &edata);
-+			if (res)
-+				return res;
-+			val = (val & ~BIT(1)) | FIELD_PREP(BIT(1), edata & 0x1);
-+			return yt921x_intif_ext_write(priv, addr, 0x441, val);
-+		} else {
-+			return -EOPNOTSUPP;
-+		}
-+
-+		res = yt921x_intif_ext_read(priv, addr, 0x429, &val);
-+		if (res)
-+			return res;
-+		val = (val & ~GENMASK(13, 12)) |
-+		      FIELD_PREP(GENMASK(13, 12), (edata >> 2) & 0x3);
-+		res = yt921x_intif_ext_write(priv, addr, 0x429, val);
-+		if (res)
-+			return res;
-+		res = yt921x_intif_ext_read(priv, addr, 0x441, &val);
-+		if (res)
-+			return res;
-+		val = (val & ~GENMASK(1, 0)) |
-+		      FIELD_PREP(GENMASK(1, 0), (edata >> 4) & 0x3);
-+		return yt921x_intif_ext_write(priv, addr, 0x441, val);
-+	}
-+
-+	res = yt921x_intif_ext_read(priv, addr, 0x4b4, &val);
-+	if (res)
-+		return res;
-+	val = (val & ~GENMASK(10, 8)) |
-+	      FIELD_PREP(GENMASK(10, 8),
-+			 min_t(u16, FIELD_GET(GENMASK(10, 8), val) + 1, 7));
-+	res = yt921x_intif_ext_write(priv, addr, 0x4b4, val);
-+	if (res)
-+		return res;
-+	res = yt921x_intif_ext_read(priv, addr, 0x4b5, &val);
-+	if (res)
-+		return res;
-+	val = (val & ~GENMASK(6, 4)) |
-+	      FIELD_PREP(GENMASK(6, 4),
-+			 min_t(u16, FIELD_GET(GENMASK(6, 4), val) + 1, 7));
-+	res = yt921x_intif_ext_write(priv, addr, 0x4b5, val);
-+	if (res)
-+		return res;
-+	res = yt921x_intif_ext_read(priv, addr, 0x42b, &val);
-+	if (res)
-+		return res;
-+	val = (val & ~GENMASK(13, 12)) |
-+	      FIELD_PREP(GENMASK(13, 12),
-+			 min_t(u16, FIELD_GET(GENMASK(13, 12), val) + 1, 3));
-+	res = yt921x_intif_ext_write(priv, addr, 0x42b, val);
-+	if (res)
-+		return res;
-+	res = yt921x_intif_ext_read(priv, addr, 0x429, &val);
-+	if (res)
-+		return res;
-+	val = (val & ~GENMASK(13, 12)) |
-+	      FIELD_PREP(GENMASK(13, 12),
-+			 min_t(u16, FIELD_GET(GENMASK(13, 12), val) + 1, 3));
-+	res = yt921x_intif_ext_write(priv, addr, 0x429, val);
-+	if (res)
-+		return res;
-+	res = yt921x_intif_ext_read(priv, addr, 0x441, &val);
-+	if (res)
-+		return res;
-+	val = (val & ~GENMASK(1, 0)) |
-+	      FIELD_PREP(GENMASK(1, 0),
-+			 min_t(u16, FIELD_GET(GENMASK(1, 0), val) + 1, 3));
-+	return yt921x_intif_ext_write(priv, addr, 0x441, val);
-+}
-+
-+/*
-+ * Initialize serdes configuration based on interface mode.
-+ */
-+static int yt922x_sds_init(struct yt921x_priv *priv, int port,
-+			   phy_interface_t interface)
-+{
-+	int addr;
-+	u16 data;
-+	int res;
-+
-+	addr = yt922x_sds_phyaddr_get(port,
-+				      YT922X_PHY_REG_TYPE_SDS_COMMON_EXT,
-+				      YT922X_PHY_REG_SPACE_SGMII);
-+	if (addr < 0)
-+		return -EINVAL;
-+	/* write protect */
-+	res = yt921x_intif_ext_write(priv, addr, 0x4be, 0xd);
-+	if (res)
-+		return res;
-+	/* CDR */
-+	if (interface == PHY_INTERFACE_MODE_100BASEX) {
-+		res = yt921x_intif_ext_write(priv, addr, 0x406, 0x0);
-+		if (res)
-+			return res;
-+		res = yt921x_intif_ext_write(priv, addr, 0x416, 0x3458);
-+		if (res)
-+			return res;
-+	} else {
-+		res = yt921x_intif_ext_write(priv, addr, 0x406, 0x800);
-+		if (res)
-+			return res;
-+		res = yt921x_intif_ext_write(priv, addr, 0x416, 0x4558);
-+		if (res)
-+			return res;
-+	}
-+	/* PLL */
-+	if (interface == PHY_INTERFACE_MODE_USXGMII ||
-+	    interface == PHY_INTERFACE_MODE_10GBASER) {
-+		res = yt921x_intif_ext_write(priv, addr, 0x43a, 0x1006);
-+		if (res)
-+			return res;
-+		res = yt921x_intif_ext_write(priv, addr, 0x43f, 0x3029);
-+		if (res)
-+			return res;
-+		res = yt921x_intif_ext_write(priv, addr, 0x42a, 0xf070);
-+		if (res)
-+			return res;
-+	} else {
-+		res = yt921x_intif_ext_write(priv, addr, 0x43d, 0x207d);
-+		if (res)
-+			return res;
-+		res = yt921x_intif_ext_write(priv, addr, 0x43c, 0x207d);
-+		if (res)
-+			return res;
-+		res = yt921x_intif_ext_write(priv, addr, 0x43f, 0x3032);
-+		if (res)
-+			return res;
-+		res = yt921x_intif_ext_write(priv, addr, 0x43a, 0x6);
-+		if (res)
-+			return res;
-+		res = yt921x_intif_ext_write(priv, addr, 0x42a, 0xf070);
-+		if (res)
-+			return res;
-+	}
-+	/* VCO */
-+	res = yt921x_intif_ext_write(priv, addr, 0x439, 0xC0);
-+	if (res)
-+		return res;
-+	/* Vdac */
-+	res = yt921x_intif_ext_write(priv, addr, 0x492, 0x7f7f);
-+	if (res)
-+		return res;
-+	res = yt921x_intif_ext_write(priv, addr, 0x491, 0x7f);
-+	if (res)
-+		return res;
-+	/* Eye */
-+	res = yt921x_intif_ext_write(priv, addr, 0x454, 0xf14);
-+	if (res)
-+		return res;
-+	res = yt921x_intif_ext_write(priv, addr, 0x497, 0xa44);
-+	if (res)
-+		return res;
-+	res = yt921x_intif_ext_write(priv, addr, 0x4cd, 0x0);
-+	if (res)
-+		return res;
-+
-+	res = yt921x_intif_ext_write(priv, addr, 0x4af, 0x45e3);
-+	if (res)
-+		return res;
-+	res = yt921x_intif_ext_write(priv, addr, 0x48a, 0xfff);
-+	if (res)
-+		return res;
-+	res = yt921x_intif_ext_write(priv, addr, 0x408, 0x7c00);
-+	if (res)
-+		return res;
-+	res = yt921x_intif_ext_write(priv, addr, 0x4d6, 0x7f);
-+	if (res)
-+		return res;
-+	res = yt921x_intif_ext_write(priv, addr, 0x44f, 0xff08);
-+	if (res)
-+		return res;
-+	/* FFE */
-+	res = yt921x_intif_ext_write(priv, addr, 0x48e, 0x7d00);
-+	if (res)
-+		return res;
-+	res = yt921x_intif_ext_write(priv, addr, 0xd, 0x60f);
-+	if (res)
-+		return res;
-+	/* CTLE */
-+	res = yt921x_intif_ext_write(priv, addr, 0x4b0, 0x804);
-+	if (res)
-+		return res;
-+	res = yt921x_intif_ext_write(priv, addr, 0x4b1, 0x7774);
-+	if (res)
-+		return res;
-+	res = yt921x_intif_ext_write(priv, addr, 0x4af, 0x45e7);
-+	if (res)
-+		return res;
-+	res = yt921x_intif_ext_write(priv, addr, 0x3, 0x5603);
-+	if (res)
-+		return res;
-+
-+	msleep(20);
-+	res = yt921x_intif_ext_write(priv, addr, 0x492, 0x7fff);
-+	if (res)
-+		return res;
-+	res = yt921x_intif_ext_write(priv, addr, 0x492, 0x7f7f);
-+	if (res)
-+		return res;
-+	/* CTLE */
-+	res = yt921x_intif_ext_write(priv, addr, 0x2000, 0x40);
-+	if (res)
-+		return res;
-+	res = yt921x_intif_ext_write(priv, addr, 0x2000, 0x0);
-+	if (res)
-+		return res;
-+	res = yt921x_intif_ext_write(priv, addr, 0x1000, 0x1721);
-+	if (res)
-+		return res;
-+	res = yt921x_intif_ext_write(priv, addr, 0x1000, 0x1720);
-+	if (res)
-+		return res;
-+
-+	if (interface == PHY_INTERFACE_MODE_SGMII) {
-+		res = yt921x_intif_ext_write(priv, addr, 0x1042, 0x48c);
-+		if (res)
-+			return res;
-+	}
-+	/* soft reset */
-+	addr = yt922x_sds_phyaddr_get(port, YT922X_PHY_REG_TYPE_MII,
-+				      YT922X_PHY_REG_SPACE_SGMII);
-+	if (addr < 0)
-+		return res;
-+	res = yt921x_intif_read(priv, addr, 0x0, &data);
-+	if (res)
-+		return res;
-+	data |= 1 << 15;
-+	res = yt921x_intif_write(priv, addr, 0x0, data);
-+	if (res)
-+		return res;
-+	addr = yt922x_sds_phyaddr_get(port, YT922X_PHY_REG_TYPE_MII,
-+				      YT922X_PHY_REG_SPACE_USXGMII);
-+	if (addr < 0)
-+		return res;
-+	res = yt921x_intif_read(priv, addr, 0x0, &data);
-+	if (res)
-+		return res;
-+	data |= 1 << 15;
-+	res = yt921x_intif_write(priv, addr, 0x0, data);
-+	if (res)
-+		return res;
-+	if (interface == PHY_INTERFACE_MODE_USXGMII ||
-+	    interface == PHY_INTERFACE_MODE_10GBASER) {
-+		res = yt921x_intif_ext_write(priv, addr, 0xb, 0xf01);
-+		if (res)
-+			return res;
-+		res = yt921x_intif_ext_write(priv, addr, 0xc, 0x601);
-+		if (res)
-+			return res;
-+		res = yt921x_intif_ext_write(priv, addr, 0xd, 0x603);
-+		if (res)
-+			return res;
-+		res = yt921x_intif_ext_write(priv, addr, 0xe, 0x60b);
-+		if (res)
-+			return res;
-+	}
-+
-+	addr = yt922x_sds_phyaddr_get(port,
-+				      YT922X_PHY_REG_TYPE_SDS_COMMON_EXT,
-+				      YT922X_PHY_REG_SPACE_SGMII);
-+	if (addr < 0)
-+		return -EINVAL;
-+
-+	return yt922x_sds_calibrate(priv, port, addr);
-+}
-+
-+static int
-+yt922x_port_config(struct yt921x_priv *priv, int port, unsigned int mode,
-+		   phy_interface_t interface)
-+{
-+	struct device *dev = to_device(priv);
-+	int addr;
-+	u32 ctrl;
-+	u16 data;
-+	int res;
-+
-+	/* internal UTPs no config needed */
-+	if (yt922x_port_is_internal_utp(port)) {
-+		if (interface != PHY_INTERFACE_MODE_INTERNAL) {
-+			dev_err(dev, "Wrong mode %d on port %d\n",
-+				interface, port);
-+			return -EINVAL;
-+		}
-+		return 0;
-+	}
-+	/* SERDES init and interface configuration */
-+	res = yt922x_sds_init(priv, port, interface);
-+	if (res)
-+		return res;
-+	switch (interface) {
-+	case PHY_INTERFACE_MODE_SGMII:
-+		ctrl = YT92XX_SERDES_MODE_SGMII;
-+		break;
-+	case PHY_INTERFACE_MODE_100BASEX:
-+		ctrl = YT92XX_SERDES_MODE_100BASEX;
-+		break;
-+	case PHY_INTERFACE_MODE_1000BASEX:
-+		ctrl = YT92XX_SERDES_MODE_1000BASEX;
-+		break;
-+	case PHY_INTERFACE_MODE_2500BASEX:
-+		ctrl = YT92XX_SERDES_MODE_2500BASEX;
-+		break;
-+	case PHY_INTERFACE_MODE_USXGMII:
-+		ctrl = YT92XX_SERDES_MODE_USXGMII;
-+		break;
-+	case PHY_INTERFACE_MODE_10GBASER:
-+		ctrl = YT92XX_SERDES_MODE_10GBASER;
-+		break;
-+	default:
-+		return -EINVAL;
-+	}
-+	addr = yt922x_sds_phyaddr_get
-+		(port, YT922X_PHY_REG_TYPE_SDS_COMMON_EXT,
-+		 YT922X_PHY_REG_SPACE_SGMII);
-+	if (addr < 0)
-+		return -EINVAL;
-+
-+	res = yt921x_intif_ext_read(priv, addr, YT922X_PORT_SDSn, &data);
-+	if (res)
-+		return res;
-+	data &= ~YT922X_SERDES_MODE_M;
-+	data |= ctrl;
-+	res = yt921x_intif_ext_write(priv, addr, YT922X_PORT_SDSn, data);
-+
-+	return res;
-+}
-+
-+static void
-+yt922x_pcs_get_state(struct phylink_pcs *pcs,
-+		      unsigned int neg_mode,
-+		      struct phylink_link_state *state)
-+{
-+	struct yt921x_port *pp = container_of(pcs, struct yt921x_port, pcs);
-+	struct yt921x_priv *priv = pp->priv;
-+	u16 phy_status;
-+	u32 status;
-+	int res;
-+
-+	if (state->interface == PHY_INTERFACE_MODE_10GBASER) {
-+		/* MAC status reflects software overrides, not the SerDes link. */
-+		mutex_lock(&priv->reg_lock);
-+		res = yt921x_intif_read(priv, pp->index,
-+					YT922X_SDS_LINK_STATUS, &phy_status);
-+		mutex_unlock(&priv->reg_lock);
-+		state->link = !res && (phy_status & YT922X_SDS_LINK_UP);
-+		state->speed = SPEED_10000;
-+		state->duplex = DUPLEX_FULL;
-+		state->pause = 0;
-+		state->an_complete = state->link;
-+		return;
-+	}
-+
-+	mutex_lock(&priv->reg_lock);
-+	res = yt921x_reg_read(priv, YT922X_PORTn_STATUS(pp->index), &status);
-+	mutex_unlock(&priv->reg_lock);
-+	if (res) {
-+		state->link = false;
-+		return;
-+	}
-+
-+	state->link = !!(status & YT922X_PORT_STATUS_LINK);
-+	state->duplex = status & YT922X_PORT_DUPLEX_FULL ?
-+			DUPLEX_FULL : DUPLEX_HALF;
-+	state->pause = 0;
-+	if (status & YT922X_PORT_RX_PAUSE)
-+		state->pause |= MLO_PAUSE_RX;
-+	if (status & YT922X_PORT_TX_PAUSE)
-+		state->pause |= MLO_PAUSE_TX;
-+
-+	switch (FIELD_GET(YT922X_PORT_SPEED_M, status)) {
-+	case 0:
-+		state->speed = SPEED_10;
-+		break;
-+	case 1:
-+		state->speed = SPEED_100;
-+		break;
-+	case 2:
-+		state->speed = SPEED_1000;
-+		break;
-+	case 3:
-+		state->speed = SPEED_10000;
-+		break;
-+	case 4:
-+		state->speed = SPEED_2500;
-+		break;
-+	case 5:
-+		state->speed = SPEED_5000;
-+		break;
-+	default:
-+		state->speed = SPEED_UNKNOWN;
-+		state->link = false;
-+		break;
-+	}
-+	state->an_complete = state->link;
-+}
-+
-+static int yt922x_pcs_enable(struct phylink_pcs *pcs)
-+{
-+	struct yt921x_port *pp = container_of(pcs, struct yt921x_port, pcs);
-+	struct yt921x_priv *priv = pp->priv;
-+	int res;
-+
-+	mutex_lock(&priv->reg_lock);
-+	res = yt921x_reg_set_bits(priv, YT922X_EN_PHY_VALUE,
-+				   BIT(pp->index));
-+	if (!res)
-+		res = yt921x_reg_set_bits(priv, YT922X_EN_PHY_OVERWRITE,
-+					   BIT(pp->index));
-+	mutex_unlock(&priv->reg_lock);
-+
-+	return res;
-+}
-+
-+static int yt922x_pcs_config(struct phylink_pcs *pcs,
-+			      unsigned int neg_mode,
-+			      phy_interface_t interface,
-+			      const unsigned long *advertising,
-+			      bool permit_pause_to_mac)
-+{
-+	struct yt921x_port *pp = container_of(pcs, struct yt921x_port, pcs);
-+	struct yt921x_priv *priv = pp->priv;
-+	int res;
-+
-+	if (interface != PHY_INTERFACE_MODE_10GBASER)
-+		return 0;
-+
-+	/* 10GBASE-R uses the USXGMII SerDes with its rate forced and AN off. */
-+	mutex_lock(&priv->reg_lock);
-+	res = yt922x_fixed_usxgmii_config(priv, pp->index);
-+	mutex_unlock(&priv->reg_lock);
-+
-+	return res;
-+}
-+
-+static void yt922x_pcs_disable(struct phylink_pcs *pcs)
-+{
-+	struct yt921x_port *pp = container_of(pcs, struct yt921x_port, pcs);
-+	struct yt921x_priv *priv = pp->priv;
-+
-+	mutex_lock(&priv->reg_lock);
-+	yt921x_reg_clear_bits(priv, YT922X_EN_PHY_VALUE, BIT(pp->index));
-+	yt921x_reg_set_bits(priv, YT922X_EN_PHY_OVERWRITE, BIT(pp->index));
-+	mutex_unlock(&priv->reg_lock);
-+}
-+
-+static const struct phylink_pcs_ops yt922x_pcs_ops = {
-+	.pcs_enable	= yt922x_pcs_enable,
-+	.pcs_config	= yt922x_pcs_config,
-+	.pcs_disable	= yt922x_pcs_disable,
-+	.pcs_get_state	= yt922x_pcs_get_state,
-+};
-+
-+static struct phylink_pcs *
-+yt922x_phylink_mac_select_pcs(struct phylink_config *config,
-+			       phy_interface_t interface)
-+{
-+	struct dsa_port *dp = dsa_phylink_to_port(config);
-+	struct yt921x_priv *priv = to_yt921x_priv(dp->ds);
-+
-+	if (!yt922x_port_is_internal_sds(dp->index))
-+		return NULL;
-+
-+	return &priv->ports[dp->index].pcs;
-+}
-+
 +static void
 +yt922x_phylink_mac_config(struct phylink_config *config, unsigned int mode,
 +			  const struct phylink_link_state *state)
 +{
++}
++
++static struct phylink_pcs *
++yt922x_phylink_mac_select_pcs(struct phylink_config *config,
++			      phy_interface_t interface)
++{
 +	struct dsa_port *dp = dsa_phylink_to_port(config);
-+	struct yt921x_priv *priv = to_yt921x_priv(dp->ds);
-+	int port = dp->index;
-+	int res;
++	struct yt921x_priv *priv = dsa_to_yt921x_priv(dp->ds);
 +
-+	mutex_lock(&priv->reg_lock);
-+	res = yt922x_port_config(priv, port, mode, state->interface);
-+	mutex_unlock(&priv->reg_lock);
++	switch (interface) {
++	case PHY_INTERFACE_MODE_SGMII:
++	case PHY_INTERFACE_MODE_1000BASEX:
++	case PHY_INTERFACE_MODE_2500BASEX:
++	case PHY_INTERFACE_MODE_USXGMII:
++		return &priv->ports[dp->index].pcs;
 +
-+	if (res)
-+		dev_err(dp->ds->dev, "Failed to %s port %d: %i\n", "config",
-+			port, res);
++	default:
++		return NULL;
++	}
 +}
 +
 +static const struct phylink_mac_ops yt922x_phylink_mac_ops = {
-+	.mac_select_pcs	= yt922x_phylink_mac_select_pcs,
-+	.mac_link_down	= yt922x_phylink_mac_link_down,
-+	.mac_link_up	= yt922x_phylink_mac_link_up,
-+	.mac_config	= yt922x_phylink_mac_config,
++	.mac_select_pcs = yt922x_phylink_mac_select_pcs,
++	.mac_link_down = yt922x_phylink_mac_link_down,
++	.mac_link_up = yt922x_phylink_mac_link_up,
++	.mac_config = yt922x_phylink_mac_config,
 +};
 +
 +static enum dsa_tag_protocol
@@ -1365,38 +307,31 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
 +yt922x_dsa_phylink_get_caps(struct dsa_switch *ds, int port,
 +			    struct phylink_config *config)
 +{
-+	struct yt921x_priv *priv = to_yt921x_priv(ds);
++	struct yt921x_priv *priv = dsa_to_yt921x_priv(ds);
 +	const struct yt921x_info *info = priv->info;
 +
 +	config->mac_capabilities = MAC_ASYM_PAUSE | MAC_SYM_PAUSE |
 +				   MAC_10 | MAC_100 | MAC_1000;
 +
 +	if (info->internal_mask & BIT(port)) {
-+		if (port >= 4 && port <= 7) {
-+			/* port 4 to port 7, internal utp */
-+			__set_bit(PHY_INTERFACE_MODE_INTERNAL,
-+				  config->supported_interfaces);
-+			config->mac_capabilities |= MAC_2500FD;
-+		} else {
-+			__set_bit(PHY_INTERFACE_MODE_SGMII,
-+				  config->supported_interfaces);
-+			__set_bit(PHY_INTERFACE_MODE_100BASEX,
-+				  config->supported_interfaces);
-+			__set_bit(PHY_INTERFACE_MODE_1000BASEX,
-+				  config->supported_interfaces);
-+			__set_bit(PHY_INTERFACE_MODE_2500BASEX,
-+				  config->supported_interfaces);
-+			config->mac_capabilities |= MAC_2500FD;
-+			__set_bit(PHY_INTERFACE_MODE_USXGMII,
-+				  config->supported_interfaces);
-+			__set_bit(PHY_INTERFACE_MODE_10GBASER,
-+				  config->supported_interfaces);
-+			config->mac_capabilities |= MAC_2500FD;
-+			config->mac_capabilities |= MAC_5000FD;
-+			config->mac_capabilities |= MAC_10000FD;
-+		}
-+	} else {
-+		/* external port will added later */
++		/* port 4 to port 7, internal utp */
++		__set_bit(PHY_INTERFACE_MODE_INTERNAL,
++			  config->supported_interfaces);
++		config->mac_capabilities |= MAC_2500FD;
++	}
++	if (info->serdes_mask & BIT(port)) {
++		/* serdes */
++		__set_bit(PHY_INTERFACE_MODE_SGMII,
++			  config->supported_interfaces);
++		__set_bit(PHY_INTERFACE_MODE_1000BASEX,
++			  config->supported_interfaces);
++		__set_bit(PHY_INTERFACE_MODE_2500BASEX,
++			  config->supported_interfaces);
++		config->mac_capabilities |= MAC_2500FD;
++		__set_bit(PHY_INTERFACE_MODE_USXGMII,
++			  config->supported_interfaces);
++		config->mac_capabilities |= MAC_5000FD;
++		config->mac_capabilities |= MAC_10000FD;
 +	}
 +}
 +
@@ -1425,12 +360,13 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
 +		if (res)
 +			return res;
 +	}
++
 +	return 0;
 +}
 +
 +static int yt922x_dsa_port_setup(struct dsa_switch *ds, int port)
 +{
-+	struct yt921x_priv *priv = to_yt921x_priv(ds);
++	struct yt921x_priv *priv = dsa_to_yt921x_priv(ds);
 +	int res;
 +
 +	mutex_lock(&priv->reg_lock);
@@ -1440,121 +376,13 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
 +	return res;
 +}
 +
-+static int yt922x_chip_detect(struct yt921x_priv *priv)
-+{
-+	struct device *dev = to_device(priv);
-+	const struct yt921x_info *info;
-+	u32 chipid;
-+	u32 major;
-+	int res;
-+
-+	res = yt921x_reg_read(priv, YT921X_CHIP_ID, &chipid);
-+	if (res)
-+		return res;
-+	major = FIELD_GET(YT921X_CHIP_ID_MAJOR, chipid);
-+	for (info = yt921x_infos; info->name; info++)
-+		if (info->major == major)
-+			break;
-+	if (!info->name) {
-+		dev_err(dev, "Unexpected chipid 0x%x\n", chipid);
-+		return -ENODEV;
-+	}
-+	priv->info = info;
-+
-+	return 0;
-+}
-+
-+static int yt922x_chip_reset(struct yt921x_priv *priv)
-+{
-+	struct device *dev = to_device(priv);
-+	u16 eth_p_tag;
-+	u32 val;
-+	int res;
-+
-+	res = yt922x_chip_detect(priv);
-+	if (res)
-+		return res;
-+
-+	/* Reset */
-+	res = yt921x_reg_write(priv, YT921X_RST, YT921X_RST_HW);
-+	if (res)
-+		return res;
-+
-+	fsleep(YT921X_RST_DELAY_US);
-+
-+	val = 0;
-+	res = yt921x_reg_wait(priv, YT921X_RST, ~0, &val);
-+	if (res)
-+		return res;
-+
-+	/* TPID check */
-+	res = yt921x_reg_read(priv, YT921X_CPU_TAG_TPID, &val);
-+	if (res)
-+		return res;
-+	eth_p_tag = FIELD_GET(YT921X_CPU_TAG_TPID_TPID_M, val);
-+	if (eth_p_tag != ETH_P_YT921X) {
-+		dev_err(dev, "Tag type 0x%x != 0x%x\n", eth_p_tag,
-+			ETH_P_YT921X);
-+		return -EINVAL;
-+	}
-+
-+	return 0;
-+}
-+
-+static int yt922x_chip_setup_dsa(struct yt921x_priv *priv)
-+{
-+	unsigned long cpu_ports_mask;
-+	u32 ctrl;
-+	int port;
-+	int res;
-+
-+	ctrl = GENMASK(9, 0);
-+	res = yt921x_reg_write(priv, YT922X_FILTER_UNK_UCAST, ctrl);
-+	if (res)
-+		return res;
-+
-+	ctrl = 0;
-+	for (int i = 0; i < priv->series_info->ports; i++)
-+		ctrl |= YT922X_ACT_UNK_ACTn_TRAP(i);
-+	cpu_ports_mask = priv->cpu_ports_mask;
-+	for_each_set_bit(port, &cpu_ports_mask, priv->series_info->ports) {
-+		ctrl &= ~YT922X_ACT_UNK_ACTn_M(port);
-+		ctrl |= YT922X_ACT_UNK_ACTn_DROP(port);
-+	}
-+	res = yt921x_reg_write(priv, YT922X_ACT_UNK_UCAST, ctrl);
-+	if (res)
-+		return res;
-+	res = yt921x_reg_write(priv, YT922X_ACT_UNK_MCAST, ctrl);
-+	if (res)
-+		return res;
-+
-+	return 0;
-+}
-+
-+static int yt922x_chip_setup(struct yt921x_priv *priv)
-+{
-+	u32 ctrl;
-+	int res;
-+
-+	ctrl = YT922X_FUNC_MIB | YT922X_FUNC_ACL;
-+	res = yt921x_reg_set_bits(priv, YT921X_FUNC, ctrl);
-+	if (res)
-+		return res;
-+
-+	res = yt922x_chip_setup_dsa(priv);
-+	if (res)
-+		return res;
-+
-+	return 0;
-+}
-+
 +static int yt922x_cpu_tag_mode_set_8b(struct yt921x_priv *priv)
 +{
 +	u32 val;
 +	u32 val1;
 +	int res;
 +
-+	/* cpu tag mode set to 8b*/
++	/* cpu tag mode set to 8b */
 +	res = yt921x_reg_read(priv, YT922X_CPU_TAG_RX_CTRL, &val);
 +	if (res)
 +		return res;
@@ -1602,28 +430,93 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
 +	return res;
 +}
 +
++static int yt922x_chip_setup_dsa(struct yt921x_priv *priv)
++{
++	unsigned long cpu_ports_mask;
++	u32 ctrl;
++	int port;
++	int res;
++
++	/* cpu port set */
++	res = yt922x_cpu_port_set(priv);
++	if (res)
++		return res;
++
++	ctrl = GENMASK_U32(8, 0);
++	res = yt921x_reg_write(priv, YT922X_FILTER_UNK_UCAST, ctrl);
++	if (res)
++		return res;
++
++	ctrl = 0;
++	for (int i = 0; i < priv->series->max_ports; i++)
++		ctrl |= YT922X_ACT_UNK_ACTn_TRAP(i);
++	cpu_ports_mask = priv->cpu_ports_mask;
++	for_each_set_bit(port, &cpu_ports_mask, priv->series->max_ports) {
++		ctrl &= ~YT922X_ACT_UNK_ACTn_M(port);
++		ctrl |= YT922X_ACT_UNK_ACTn_DROP(port);
++	}
++	res = yt921x_reg_write(priv, YT922X_ACT_UNK_UCAST, ctrl);
++	if (res)
++		return res;
++	res = yt921x_reg_write(priv, YT922X_ACT_UNK_MCAST, ctrl);
++	if (res)
++		return res;
++
++	return 0;
++}
++
++static int yt922x_chip_setup(struct yt921x_priv *priv)
++{
++	u32 ctrl;
++	int res;
++
++	ctrl = YT922X_FUNC_MIB | YT922X_FUNC_ACL;
++	res = yt921x_reg_set_bits(priv, YT921X_FUNC, ctrl);
++	if (res)
++		return res;
++
++	res = yt922x_chip_setup_dsa(priv);
++	if (res)
++		return res;
++
++	return 0;
++}
++
++static void yt922x_pcs_setup(struct dsa_switch *ds)
++{
++	struct yt921x_priv *priv = dsa_to_yt921x_priv(ds);
++	const struct yt921x_info *info = priv->info;
++	unsigned long mask;
++	int port;
++
++	mask = info->serdes_mask;
++	for_each_set_bit(port, &mask, priv->series->max_ports) {
++		struct yt921x_port *pp = &priv->ports[port];
++
++		pp->pcs.ops = &yt922x_phylink_pcs_ops;
++		pp->pcs.poll = true;
++
++		__set_bit(PHY_INTERFACE_MODE_SGMII,
++			  pp->pcs.supported_interfaces);
++		__set_bit(PHY_INTERFACE_MODE_1000BASEX,
++			  pp->pcs.supported_interfaces);
++		__set_bit(PHY_INTERFACE_MODE_2500BASEX,
++			  pp->pcs.supported_interfaces);
++		__set_bit(PHY_INTERFACE_MODE_USXGMII,
++			  pp->pcs.supported_interfaces);
++	}
++}
++
 +static int yt922x_dsa_setup(struct dsa_switch *ds)
 +{
-+	struct yt921x_priv *priv = to_yt921x_priv(ds);
-+	struct device *dev = to_device(priv);
++	struct yt921x_priv *priv = dsa_to_yt921x_priv(ds);
++	struct device *dev = yt921x_priv_to_device(priv);
 +	struct device_node *np = dev->of_node;
 +	struct device_node *child;
 +	int res;
 +
-+	for (size_t i = 0; i < ARRAY_SIZE(priv->ports); i++) {
-+		struct yt921x_port *pp = &priv->ports[i];
-+
-+		pp->index = i;
-+		pp->priv = priv;
-+		pp->pcs.ops = &yt922x_pcs_ops;
-+		pp->pcs.poll = true;
-+		pp->fixed_usxgmii_10g = false;
-+		pp->conduit_operational = false;
-+	}
-+
 +	mutex_lock(&priv->reg_lock);
-+	priv->cpu_mac_stopping = false;
-+	res = yt922x_chip_reset(priv);
++	res = yt921x_chip_reset(priv);
 +	mutex_unlock(&priv->reg_lock);
 +	if (res)
 +		return res;
@@ -1637,125 +530,116 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
 +			return res;
 +	}
 +
-+	/* cpu port set */
-+	mutex_lock(&priv->reg_lock);
-+	res = yt922x_cpu_port_set(priv);
-+	mutex_unlock(&priv->reg_lock);
-+	if (res)
-+		return res;
-+
 +	mutex_lock(&priv->reg_lock);
 +	res = yt922x_chip_setup(priv);
 +	mutex_unlock(&priv->reg_lock);
 +	if (res)
 +		return res;
 +
-+	return 0;
-+}
++	/* switch sds pcs setup */
++	yt922x_pcs_setup(ds);
 +
-+static void yt922x_dsa_teardown(struct dsa_switch *ds)
-+{
-+	yt922x_cpu_mac_stop(to_yt921x_priv(ds));
++	return 0;
 +}
 +
 +static const struct dsa_switch_ops yt922x_dsa_switch_ops = {
 +	/* port */
-+	.get_tag_protocol	= yt922x_dsa_get_tag_protocol,
-+	.phylink_get_caps	= yt922x_dsa_phylink_get_caps,
-+	.port_setup		= yt922x_dsa_port_setup,
++	.get_tag_protocol = yt922x_dsa_get_tag_protocol,
++	.phylink_get_caps = yt922x_dsa_phylink_get_caps,
++	.port_setup  = yt922x_dsa_port_setup,
 +	/* chip */
-+	.setup			= yt922x_dsa_setup,
-+	.teardown		= yt922x_dsa_teardown,
-+	.conduit_state_change	= yt922x_conduit_state_change,
++	.setup   = yt922x_dsa_setup,
 +};
 +
 +static const struct yt92xx_series yt92xx_series_table[] = {
-+	[YT9215] = {
-+		.mode = YT9215,
-+		.name = "motorcomm yt9215",
-+		.ports = YT921X_PORT_NUM,
++	[YT92XX_MODE_YT921X] = {
++		.name = "YT921x",
++		.max_ports = YT921X_PORT_NUM,
 +		.num_lag_ids = YT921X_LAG_NUM,
 +		.ageing_time_min = 1 * 5000,
 +		.ageing_time_max = U16_MAX * 5000,
++		.dscp_prio_mapping_is_global = true,
++		.assisted_learning_on_cpu_port = true,
 +		.switch_ops = &yt921x_dsa_switch_ops,
-+		.mac_ops = &yt921x_phylink_mac_ops,
++		.mac_ops = &yt921x_phylink_mac_ops
 +	},
-+	[YT9224] = {
-+		.mode = YT9224,
-+		.name = "motorcomm yt9224",
-+		.ports = YT922X_PORT_NUM,
++	[YT92XX_MODE_YT922X] = {
++		.name = "YT922x",
++		.max_ports = YT922X_PORT_NUM,
 +		.num_lag_ids = YT922X_LAG_NUM,
 +		.ageing_time_min = 1 * 6000,
 +		.ageing_time_max = U16_MAX * 6000,
++		.dscp_prio_mapping_is_global = true,
++		.assisted_learning_on_cpu_port = true,
 +		.switch_ops = &yt922x_dsa_switch_ops,
 +		.mac_ops = &yt922x_phylink_mac_ops,
 +	},
 +};
 +
++static const struct yt92xx_series *yt92xx_series_lookup(u32 major)
++{
++	if (major == YT9215_MAJOR || major == YT9218_MAJOR)
++		return &yt92xx_series_table[YT92XX_MODE_YT921X];
++	else if (major == YT9224_MAJOR)
++		return &yt92xx_series_table[YT92XX_MODE_YT922X];
++	else
++		return NULL;
++}
++
++static int yt92xx_register_switch(struct dsa_switch *ds)
++{
++	struct yt921x_priv *priv = dsa_to_yt921x_priv(ds);
++	struct device *dev = yt921x_priv_to_device(priv);
++	const struct yt92xx_series *series;
++	u32 chipid;
++	u32 major;
++	int res;
++
++	mutex_lock(&priv->reg_lock);
++	res = yt921x_reg_read(priv, YT921X_CHIP_ID, &chipid);
++	mutex_unlock(&priv->reg_lock);
++	if (res)
++		return res;
++
++	major = FIELD_GET(YT921X_CHIP_ID_MAJOR, chipid);
++	series = yt92xx_series_lookup(major);
++	if (!series) {
++		dev_err(dev, "Chip ID: 0x%x, and Unknown major.\n", chipid);
++		return -ENODEV;
++	}
++	priv->series = series;
++
++	ds->assisted_learning_on_cpu_port =
++		priv->series->assisted_learning_on_cpu_port;
++	ds->dscp_prio_mapping_is_global =
++		priv->series->dscp_prio_mapping_is_global;
++	ds->ageing_time_min = priv->series->ageing_time_min;
++	ds->ageing_time_max = priv->series->ageing_time_max;
++	ds->num_lag_ids = priv->series->num_lag_ids;
++	ds->num_ports = priv->series->max_ports;
++	ds->ops = priv->series->switch_ops;
++	ds->phylink_mac_ops = priv->series->mac_ops;
++
++	return 0;
++}
++
  static void yt921x_mdio_shutdown(struct mdio_device *mdiodev)
  {
  	struct yt921x_priv *priv = mdiodev_get_drvdata(mdiodev);
-@@ -4876,6 +6293,7 @@ static void yt921x_mdio_shutdown(struct
- 	if (!priv)
- 		return;
- 
-+	yt922x_cpu_mac_stop(priv);
- 	dsa_switch_shutdown(&priv->ds);
- }
- 
-@@ -4886,10 +6304,13 @@ static void yt921x_mdio_remove(struct md
- 	if (!priv)
- 		return;
- 
-+	yt922x_cpu_mac_stop(priv);
-+
- 	for (size_t i = ARRAY_SIZE(priv->ports); i-- > 0; ) {
- 		struct yt921x_port *pp = &priv->ports[i];
- 
--		disable_delayed_work_sync(&pp->mib_read);
-+		if (pp->mib_working)
-+			disable_delayed_work_sync(&pp->mib_read);
- 	}
- 
- 	dsa_unregister_switch(&priv->ds);
-@@ -4913,11 +6334,16 @@ static void yt921x_mdio_remove(struct md
- 
- static int yt921x_mdio_probe(struct mdio_device *mdiodev)
- {
-+	const struct yt92xx_series *compat_info = NULL;
- 	struct device *dev = &mdiodev->dev;
+@@ -2624,6 +3123,7 @@ static int yt921x_mdio_probe(struct mdio_device *mdiodev)
  	struct yt921x_reg_mdio *mdio;
  	struct yt921x_priv *priv;
  	struct dsa_switch *ds;
++	int res;
  
-+	compat_info = of_device_get_match_data(dev);
-+	if (!compat_info)
-+		return -EINVAL;
-+
- 	priv = devm_kzalloc(dev, sizeof(*priv), GFP_KERNEL);
+ 	priv = devm_kzalloc_obj(dev, *priv);
  	if (!priv)
- 		return -ENOMEM;
-@@ -4932,14 +6358,15 @@ static int yt921x_mdio_probe(struct mdio
- 
- 	mutex_init(&priv->reg_lock);
- 
-+	priv->series_info = compat_info;
- 	priv->reg_ops = &yt921x_reg_ops_mdio;
- 	priv->reg_ctx = mdio;
- 
- 	for (size_t i = 0; i < ARRAY_SIZE(priv->ports); i++) {
- 		struct yt921x_port *pp = &priv->ports[i];
- 
--		pp->index = i;
--		INIT_DELAYED_WORK(&pp->mib_read, yt921x_poll_mib);
-+		pp->mib_working = 0;
-+		INIT_DELAYED_WORK(&pp->cpu_mac_work, yt922x_cpu_mac_resync);
- 	}
+@@ -2650,15 +3150,10 @@ static int yt921x_mdio_probe(struct mdio_device *mdiodev)
  
  	ds = &priv->ds;
-@@ -4947,12 +6374,12 @@ static int yt921x_mdio_probe(struct mdio
- 	ds->assisted_learning_on_cpu_port = true;
- 	ds->dscp_prio_mapping_is_global = true;
+ 	ds->dev = dev;
+-	ds->assisted_learning_on_cpu_port = true;
+-	ds->dscp_prio_mapping_is_global = true;
  	ds->priv = priv;
 -	ds->ops = &yt921x_dsa_switch_ops;
 -	ds->ageing_time_min = 1 * 5000;
@@ -1763,60 +647,41 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
 -	ds->phylink_mac_ops = &yt921x_phylink_mac_ops;
 -	ds->num_lag_ids = YT921X_LAG_NUM;
 -	ds->num_ports = YT921X_PORT_NUM;
-+	ds->ops = compat_info->switch_ops;
-+	ds->ageing_time_min = compat_info->ageing_time_min;
-+	ds->ageing_time_max = compat_info->ageing_time_max;
-+	ds->phylink_mac_ops = compat_info->mac_ops;
-+	ds->num_lag_ids = compat_info->num_lag_ids;
-+	ds->num_ports = compat_info->ports;
++	res = yt92xx_register_switch(ds);
++	if (res)
++		return res;
  
  	mdiodev_set_drvdata(mdiodev, priv);
  
-@@ -4960,12 +6387,19 @@ static int yt921x_mdio_probe(struct mdio
- }
+@@ -2667,6 +3162,7 @@ static int yt921x_mdio_probe(struct mdio_device *mdiodev)
  
  static const struct of_device_id yt921x_of_match[] = {
--	{ .compatible = "motorcomm,yt9215" },
-+	{
-+		.compatible = "motorcomm,yt9215",
-+		.data = &yt92xx_series_table[YT9215],
-+	},
-+	{
-+		.compatible = "motorcomm,yt9224",
-+		.data = &yt92xx_series_table[YT9224],
-+	},
+ 	{ .compatible = "motorcomm,yt9215" },
++	{ .compatible = "motorcomm,yt9224" },
  	{}
  };
  MODULE_DEVICE_TABLE(of, yt921x_of_match);
- 
--static struct mdio_driver yt921x_mdio_driver = {
-+static struct mdio_driver yt92xx_mdio_driver = {
- 	.probe = yt921x_mdio_probe,
- 	.remove = yt921x_mdio_remove,
- 	.shutdown = yt921x_mdio_shutdown,
-@@ -4975,8 +6409,9 @@ static struct mdio_driver yt921x_mdio_dr
- 	},
- };
- 
--mdio_module_driver(yt921x_mdio_driver);
-+mdio_module_driver(yt92xx_mdio_driver);
+@@ -2684,5 +3180,6 @@ static struct mdio_driver yt921x_mdio_driver = {
+ mdio_module_driver(yt921x_mdio_driver);
  
  MODULE_AUTHOR("David Yang <mmyangfl@gmail.com>");
 -MODULE_DESCRIPTION("Driver for Motorcomm YT921x Switch");
-+MODULE_AUTHOR("Kyle Switch <kyle.switch@motor-comm.com>");
++MODULE_AUTHOR("Kyle Switch <kyle.switch@...or-comm.com>");
 +MODULE_DESCRIPTION("Driver for Motorcomm YT921x and YT922x Switch");
  MODULE_LICENSE("GPL");
---- a/drivers/net/dsa/yt921x.h
-+++ b/drivers/net/dsa/yt921x.h
-@@ -111,6 +111,7 @@
- #define   YT921X_PORT_SPEED_1000			YT921X_PORT_SPEED(2)
- #define   YT921X_PORT_SPEED_10000			YT921X_PORT_SPEED(3)
- #define   YT921X_PORT_SPEED_2500			YT921X_PORT_SPEED(4)
-+#define   YT921X_PORT_SPEED_5000			YT921X_PORT_SPEED(5)
- #define YT921X_PON_STRAP_FUNC		0x80320
- #define YT921X_PON_STRAP_VAL		0x80324
- #define YT921X_PON_STRAP_CAP		0x80328
-@@ -837,6 +838,7 @@ enum yt921x_fdb_entry_status {
+diff --git a/drivers/net/dsa/motorcomm/chip.h b/drivers/net/dsa/motorcomm/chip.h
+index fc315f1d8..b78c0900b 100644
+--- a/drivers/net/dsa/motorcomm/chip.h
++++ b/drivers/net/dsa/motorcomm/chip.h
+@@ -119,6 +119,7 @@ enum yt921x_speed {
+ 	YT921X_SPEED_1000,
+ 	YT921X_SPEED_10000,
+ 	YT921X_SPEED_2500,
++	YT921X_SPEED_5000,
+ 	YT921X_SPEED_INVALID
+ };
+ 
+@@ -431,6 +432,7 @@ enum yt921x_fdb_entry_status {
  
  #define YT9215_MAJOR	0x9002
  #define YT9218_MAJOR	0x9001
@@ -1824,15 +689,24 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
  
  /* required for a hard reset */
  #define YT921X_RST_DELAY_US	10000
-@@ -853,6 +855,92 @@ enum yt921x_fdb_entry_status {
- /* 8 internal + 2 external + 1 mcu */
- #define YT921X_PORT_NUM			11
+@@ -452,6 +454,96 @@ enum yt921x_fdb_entry_status {
  
+ struct yt921x_port {
+ 	unsigned char index;
 +/* yt922x register lists */
-+#define YT92XX_PAGE_SELECT		0x1e
-+#define YT92XX_PAGE			0x1f
++#define YT92XX_PAGE_SELECT	0x1e
++#define YT92XX_PAGE		0x1f
 +#define YT922X_PORTn_STATUS(port)	(0x80200 + 4 * (port))
-+#define  YT922X_PORT_STATUS_LINK		BIT(8)
++#define  YT922X_PORT_LINK_STATE			BIT(8)
++#define  YT922X_PORT_LINK_DUPLEX		BIT(7)
++#define  YT922X_PORT_RX_FC_EN			BIT(6)
++#define  YT922X_PORT_TX_FC_EN			BIT(5)
++#define YT922X_PORT_SPEED_10		0
++#define YT922X_PORT_SPEED_100		1
++#define YT922X_PORT_SPEED_1000		2
++#define YT922X_PORT_SPEED_10000		3
++#define YT922X_PORT_SPEED_2500		4
++#define YT922X_PORT_SPEED_5000		5
 +#define YT922X_EN_PHY_OVERWRITE		(0x80040)
 +#define YT922X_EN_PHY_VALUE		(0x8003c)
 +/* CTRL: force op to make soft configuration effective */
@@ -1853,14 +727,16 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
 +#define YT922X_PORT_SDSn		0x400
 +#define  YT922X_SERDES_MODE_M			GENMASK(6, 4)
 +#define   YT922X_SERDES_MODE(x)				FIELD_PREP(YT922X_SERDES_MODE_M, (x))
-+#define YT92XX_SERDES_MODE_SGMII		YT922X_SERDES_MODE(0)
-+#define YT92XX_SERDES_MODE_REVSGMII		YT921X_SERDES_MODE(1)
-+#define YT92XX_SERDES_MODE_1000BASEX		YT921X_SERDES_MODE(2)
-+#define YT92XX_SERDES_MODE_100BASEX		YT921X_SERDES_MODE(3)
-+#define YT92XX_SERDES_MODE_2500BASEX		YT921X_SERDES_MODE(4)
-+#define YT92XX_SERDES_MODE_USXGMII		YT922X_SERDES_MODE(6)
-+#define YT92XX_SERDES_MODE_10GBASER		YT922X_SERDES_MODE(6)
++#define YT922X_SERDES_MODE_SGMII	YT922X_SERDES_MODE(0)
++#define YT922X_SERDES_MODE_REVSGMII	YT922X_SERDES_MODE(1)
++#define YT922X_SERDES_MODE_1000BASEX	YT922X_SERDES_MODE(2)
++#define YT922X_SERDES_MODE_100BASEX	YT922X_SERDES_MODE(3)
++#define YT922X_SERDES_MODE_2500BASEX	YT922X_SERDES_MODE(4)
++#define YT922X_SERDES_MODE_USXGMII	YT922X_SERDES_MODE(6)
 +#define YT922X_PORT_NUM			9
++#define YT922X_PCS_LINK_CTRL		0x11
++#define YT922X_PCS_LINK_STATUS		BIT(10)
++#define YT922X_PCS_AN_COMPLETE		BIT(11)
 +
 +/* LAG */
 +#define YT922X_LAG_NUM			4
@@ -1870,8 +746,8 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
 +#define YT922X_PORTn_LEARN(port)	(0x180300 + 4 * (port))
 +#define  YT922X_PORT_LEARN_DIS			BIT(18)
 +/* GLOBAL CTRL */
-+#define  YT922X_FUNC_ACL               BIT(5)
-+#define  YT922X_FUNC_MIB               BIT(4)
++#define  YT922X_FUNC_ACL			BIT(5)
++#define  YT922X_FUNC_MIB			BIT(4)
 +/* CTRL PKT */
 +#define YT922X_FILTER_UNK_UCAST		0x180ec8
 +#define YT922X_ACT_UNK_UCAST		0x180ed8
@@ -1879,11 +755,11 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
 +#define  YT922X_ACT_UNK_MCAST_BYPASS_DROP_PIM	BIT(22)
 +#define  YT922X_ACT_UNK_MCAST_BYPASS_DROP_MLD	BIT(21)
 +#define  YT922X_ACT_UNK_MCAST_BYPASS_DROP_IGMP	BIT(20)
-+#define  YT922X_ACT_UNK_ACTn_M(port)		GENMASK(2 * (port) + 1, 2 * (port))
-+#define  YT922X_ACT_UNK_ACTn(port, x)		((x) << (2 * (port)))
-+#define  YT922X_ACT_UNK_ACTn_FORWARD(port)	YT922X_ACT_UNK_ACTn(port, 0)  /* flood */
-+#define  YT922X_ACT_UNK_ACTn_DROP(port)		YT922X_ACT_UNK_ACTn(port, 1)  /* discard */
-+#define  YT922X_ACT_UNK_ACTn_TRAP(port)		YT922X_ACT_UNK_ACTn(port, 3)  /* steer to CPU */
++#define  YT922X_ACT_UNK_ACTn_M(port)			GENMASK(2 * (port) + 1, 2 * (port))
++#define  YT922X_ACT_UNK_ACTn(port, x)			((x) << (2 * (port)))
++#define  YT922X_ACT_UNK_ACTn_FORWARD(port)		YT922X_ACT_UNK_ACTn(port, 0)  /* flood */
++#define  YT922X_ACT_UNK_ACTn_DROP(port)			YT922X_ACT_UNK_ACTn(port, 1)  /* discard */
++#define  YT922X_ACT_UNK_ACTn_TRAP(port)			YT922X_ACT_UNK_ACTn(port, 3)  /* steer to CPU */
 +
 +/* CPU PORT */
 +#define YT922X_CPU_COPY			0x181100
@@ -1892,13 +768,12 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
 +#define YT922X_CPU_TAG_RX_CTRL		0x80504
 +#define  YT922X_CPU_TAG_RX_MODE			BIT(0)
 +#define YT922X_CPU_TAG_TX_CTRL		0x100710
-+#define  YT922X_CPU_TAG_TX_TYPE			BIT(0)
-+#define  YT922X_CPU_TAG_TX_MODE			BIT(1)
-+#define  YT922X_CPU_TAG_TX_CTAG_OP		BIT(2)
-+#define  YT922X_CPU_TAG_TX_STAG_OP		BIT(3)
-+
-+#define yt922x_port_is_internal_utp(port) ((port) < 8 && (port) > 3)
-+#define yt922x_port_is_internal_sds(port) ((port) == 0 || (port) == 8)
++#define  YT922X_CPU_TAG_TX_TYPE		BIT(0)
++#define  YT922X_CPU_TAG_TX_MODE		BIT(1)
++#define  YT922X_CPU_TAG_TX_CTAG_OP	BIT(2)
++#define  YT922X_CPU_TAG_TX_STAG_OP	BIT(3)
++/* Define top ext addr for yt922x */
++#define YT922X_COMMON_EXT_PHYADDR 9
 +
 +enum yt922x_phy_reg_type {
 +	YT922X_PHY_REG_TYPE_COMMON_EXT,
@@ -1908,46 +783,27 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
 +	YT922X_PHY_REG_TYPE_MAX
 +};
 +
-+enum yt922x_phy_reg_space {
-+	YT922X_PHY_REG_SPACE_SGMII,
-+	YT922X_PHY_REG_SPACE_USXGMII,
-+	YT922X_PHY_REG_SPACE_MAX
-+};
-+
- #define yt921x_port_is_internal(port) ((port) < 8)
- #define yt921x_port_is_external(port) ((port) == 8 || (port) == 9)
  
-@@ -938,6 +1026,14 @@ struct yt921x_port {
- 	struct yt921x_mib mib;
- 	u64 rx_frames;
- 	u64 tx_frames;
-+	bool mib_working;
-+	struct yt921x_priv *priv;
-+	struct phylink_pcs pcs;
-+
-+	/* YT9224 fixed CPU link recovery, protected by reg_lock. */
-+	struct delayed_work cpu_mac_work;
-+	bool fixed_usxgmii_10g;
-+	bool conduit_operational;
- };
- 
- struct yt921x_reg_ops {
-@@ -945,9 +1041,26 @@ struct yt921x_reg_ops {
- 	int (*write)(void *context, u32 reg, u32 val);
- };
+ 	/* SerDes in use */
+ 	bool serdes:1;
+@@ -503,9 +595,28 @@ static inline u16 yt921x_info_ports_mask(const struct yt921x_info *info)
+ 	return info->internal_mask | info->xmii_mask | info->serdes_mask;
+ }
  
 +enum yt92xx_mode {
-+	YT9215,
-+	YT9224,
++	YT92XX_MODE_YT921X,
++	YT92XX_MODE_YT922X,
++	YT92XX_MODE_MAX,
 +};
 +
 +struct yt92xx_series {
-+	enum yt92xx_mode mode;
 +	const char *name;
-+	unsigned int ports;
++	unsigned int max_ports;
 +	unsigned int num_lag_ids;
 +	unsigned int ageing_time_min;
 +	unsigned int ageing_time_max;
++	u32 dscp_prio_mapping_is_global;
++	u32 assisted_learning_on_cpu_port;
 +	const struct dsa_switch_ops *switch_ops;
 +	const struct phylink_mac_ops *mac_ops;
 +};
@@ -1955,15 +811,476 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
  struct yt921x_priv {
  	struct dsa_switch ds;
  
-+	const struct yt92xx_series *series_info;
++	const struct yt92xx_series *series;
  	const struct yt921x_info *info;
  	unsigned int meter_slot_ns;
  	unsigned int port_shape_slot_ns;
-@@ -965,6 +1078,7 @@ struct yt921x_priv {
- 	struct mii_bus *mbus_ext;
+@@ -550,6 +661,8 @@ static inline int ethtool_speed_to_yt921x(int speed)
+ 		return YT921X_SPEED_2500;
+ 	case SPEED_10000:
+ 		return YT921X_SPEED_10000;
++	case SPEED_5000:
++		return YT921X_SPEED_5000;
+ 	default:
+ 		return YT921X_SPEED_INVALID;
+ 	}
+diff --git a/drivers/net/dsa/motorcomm/mdio_bus.c b/drivers/net/dsa/motorcomm/mdio_bus.c
+index dd6c52f37..a4cb74d0f 100644
+--- a/drivers/net/dsa/motorcomm/mdio_bus.c
++++ b/drivers/net/dsa/motorcomm/mdio_bus.c
+@@ -113,7 +113,7 @@ static int yt921x_mbus_int_read(struct mii_bus *mbus, int port, int reg)
+ 	u16 val;
+ 	int res;
  
- 	struct yt921x_port ports[YT921X_PORT_NUM];
-+	bool cpu_mac_stopping;
+-	if (port >= YT921X_PORT_NUM)
++	if (port >= priv->series->max_ports)
+ 		return U16_MAX;
  
- 	u16 eee_ports_mask;
+ 	mutex_lock(&priv->reg_lock);
+@@ -131,7 +131,7 @@ yt921x_mbus_int_write(struct mii_bus *mbus, int port, int reg, u16 data)
+ 	struct yt921x_priv *priv = mbus->priv;
+ 	int res;
  
+-	if (port >= YT921X_PORT_NUM)
++	if (port >= priv->series->max_ports)
+ 		return -ENODEV;
+ 
+ 	mutex_lock(&priv->reg_lock);
+@@ -145,6 +145,7 @@ int yt921x_mbus_int_init(struct yt921x_priv *priv, struct device_node *mnp)
+ {
+ 	struct device *dev = yt921x_priv_to_device(priv);
+ 	struct mii_bus *mbus;
++	u32 max_ports;
+ 	int res;
+ 
+ 	mbus = devm_mdiobus_alloc(dev);
+@@ -157,7 +158,8 @@ int yt921x_mbus_int_init(struct yt921x_priv *priv, struct device_node *mnp)
+ 	mbus->read = yt921x_mbus_int_read;
+ 	mbus->write = yt921x_mbus_int_write;
+ 	mbus->parent = dev;
+-	mbus->phy_mask = (u32)~GENMASK(YT921X_PORT_NUM - 1, 0);
++	max_ports = priv->series->max_ports;
++	mbus->phy_mask = ~GENMASK_U32(max_ports - 1, 0);
+ 
+ 	res = devm_of_mdiobus_register(dev, mbus, mnp);
+ 	if (res)
+@@ -297,3 +299,42 @@ int yt921x_mbus_ext_init(struct yt921x_priv *priv, struct device_node *mnp)
+ 
+ 	return 0;
+ }
++
++/* intif extend register read/write api */
++int
++yt921x_intif_ext_write(struct yt921x_priv *priv, int port, int reg, u16 val)
++{
++	int res;
++
++	if (port > priv->series->max_ports)
++		return -ENODEV;
++
++	res = yt921x_intif_write(priv, port, YT92XX_PAGE_SELECT, reg);
++	if (res)
++		return res;
++
++	res = yt921x_intif_write(priv, port, YT92XX_PAGE, val);
++	if (res)
++		return res;
++
++	return 0;
++}
++
++int
++yt921x_intif_ext_read(struct yt921x_priv *priv, int port, int reg, u16 *valp)
++{
++	int res;
++
++	if (port > priv->series->max_ports)
++		return -ENODEV;
++
++	res = yt921x_intif_write(priv, port, YT92XX_PAGE_SELECT, reg);
++	if (res)
++		return res;
++
++	res = yt921x_intif_read(priv, port, YT92XX_PAGE, valp);
++	if (res)
++		return res;
++
++	return 0;
++}
+diff --git a/drivers/net/dsa/motorcomm/mdio_bus.h b/drivers/net/dsa/motorcomm/mdio_bus.h
+index e79b725d4..513a8d2d7 100644
+--- a/drivers/net/dsa/motorcomm/mdio_bus.h
++++ b/drivers/net/dsa/motorcomm/mdio_bus.h
+@@ -50,5 +50,7 @@ yt921x_intif_modify(struct yt921x_priv *priv, int port, int reg, u16 mask,
+ 
+ int yt921x_mbus_int_init(struct yt921x_priv *priv, struct device_node *mnp);
+ int yt921x_mbus_ext_init(struct yt921x_priv *priv, struct device_node *mnp);
++int yt921x_intif_ext_write(struct yt921x_priv *priv, int port, int reg, u16 val);
++int yt921x_intif_ext_read(struct yt921x_priv *priv, int port, int reg, u16 *valp);
+ 
+ #endif
+diff --git a/drivers/net/dsa/motorcomm/pcs-922x.c b/drivers/net/dsa/motorcomm/pcs-922x.c
+new file mode 100644
+index 000000000..98d403d01
+--- /dev/null
++++ b/drivers/net/dsa/motorcomm/pcs-922x.c
+@@ -0,0 +1,173 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++/*
++ * Copyright (c) 2026 Kyle Switch
++ */
++
++#include "chip.h"
++#include "mdio_bus.h"
++#include "pcs.h"
++#include "smi.h"
++
++#define to_device(priv) ((priv)->ds.dev)
++
++static int yt922x_sds_phyaddr_get(int port,
++				  enum yt922x_phy_reg_type reg_type)
++{
++	if (reg_type == YT922X_PHY_REG_TYPE_COMMON_EXT)
++		return YT922X_COMMON_EXT_PHYADDR;
++
++	return port;
++}
++
++static void yt922x_pcs_get_state(struct phylink_pcs *pcs, unsigned int neg_mode,
++				 struct phylink_link_state *state)
++{
++	struct yt921x_port *pp = pcs_to_yt921x_port(pcs);
++	struct yt921x_priv *priv = yt921x_port_to_priv(pp);
++	int port = pp->index;
++	int res = 0;
++	u16 data;
++	int addr;
++	u16 lp;
++
++	addr = yt922x_sds_phyaddr_get(port, YT922X_PHY_REG_TYPE_MII);
++	if (addr < 0) {
++		state->link = false;
++		return;
++	}
++
++	mutex_lock(&priv->reg_lock);
++	switch (state->interface) {
++	case PHY_INTERFACE_MODE_SGMII:
++	case PHY_INTERFACE_MODE_1000BASEX:
++	case PHY_INTERFACE_MODE_2500BASEX:
++		res = yt921x_intif_read(priv, addr, MII_BMSR, &data);
++		if (res)
++			goto err;
++		res = yt921x_intif_read(priv, addr, MII_LPA, &lp);
++		if (res)
++			goto err;
++		phylink_mii_c22_pcs_decode_state(state, neg_mode, data, lp);
++		break;
++	case PHY_INTERFACE_MODE_USXGMII:
++		res = yt921x_intif_read(priv, addr, YT922X_PCS_LINK_CTRL,
++					&data);
++		if (res)
++			goto err;
++		state->link =  FIELD_GET(YT922X_PCS_LINK_STATUS, data);
++		state->an_complete = FIELD_GET(YT922X_PCS_AN_COMPLETE, data);
++		res = yt921x_intif_read(priv, addr, MII_LPA, &lp);
++		if (res)
++			goto err;
++		if (state->link)
++			phylink_decode_usxgmii_word(state, lp);
++		break;
++	default:
++		state->link = false;
++		break;
++	}
++	mutex_unlock(&priv->reg_lock);
++	return;
++
++err:
++	mutex_unlock(&priv->reg_lock);
++	state->link = false;
++}
++
++static void yt922x_pcs_an_restart(struct phylink_pcs *pcs)
++{
++	struct yt921x_port *pp = pcs_to_yt921x_port(pcs);
++	struct yt921x_priv *priv = yt921x_port_to_priv(pp);
++	struct device *dev = to_device(priv);
++	int port = pp->index;
++	u16 data;
++	int addr;
++	int res;
++
++	mutex_lock(&priv->reg_lock);
++	addr = yt922x_sds_phyaddr_get(port, YT922X_PHY_REG_TYPE_MII);
++	if (addr < 0) {
++		res = addr;
++		goto err;
++	}
++	res = yt921x_intif_read(priv, addr, MII_BMCR, &data);
++	if (res)
++		goto err;
++	data |= BMCR_ANRESTART;
++	res = yt921x_intif_write(priv, addr, MII_BMCR, data);
++	if (res)
++		goto err;
++	mutex_unlock(&priv->reg_lock);
++	return;
++
++err:
++	mutex_unlock(&priv->reg_lock);
++	if (res)
++		dev_err(dev, "Failed to %s PCS port %d: %i\n", "an restart",
++			port, res);
++}
++
++static int yt922x_pcs_config(struct phylink_pcs *pcs, unsigned int neg_mode,
++			     phy_interface_t interface,
++			     const unsigned long *advertising,
++			     bool permit_pause_to_mac)
++{
++	struct yt921x_port *pp = pcs_to_yt921x_port(pcs);
++	struct yt921x_priv *priv = yt921x_port_to_priv(pp);
++	int res, port;
++	u16 data;
++	u16 ctrl;
++	int addr;
++
++	port = pp->index;
++	mutex_lock(&priv->reg_lock);
++	addr = yt922x_sds_phyaddr_get
++		(port, YT922X_PHY_REG_TYPE_SDS_COMMON_EXT);
++	if (addr < 0) {
++		res = addr;
++		goto err;
++	}
++	/* write protect */
++	res = yt921x_intif_ext_write(priv, addr, 0x4be, 0xd);
++	if (res)
++		goto err;
++	switch (interface) {
++	case PHY_INTERFACE_MODE_SGMII:
++		ctrl = YT922X_SERDES_MODE_SGMII;
++		break;
++	case PHY_INTERFACE_MODE_1000BASEX:
++		ctrl = YT922X_SERDES_MODE_1000BASEX;
++		break;
++	case PHY_INTERFACE_MODE_2500BASEX:
++		ctrl = YT922X_SERDES_MODE_2500BASEX;
++		break;
++	case PHY_INTERFACE_MODE_USXGMII:
++		ctrl = YT922X_SERDES_MODE_USXGMII;
++		break;
++	default:
++		res = -EINVAL;
++		goto err;
++	}
++	res = yt921x_intif_ext_read(priv, addr, YT922X_PORT_SDSn, &data);
++	if (res)
++		goto err;
++	data &= ~YT922X_SERDES_MODE_M;
++	data |= ctrl;
++	res = yt921x_intif_ext_write(priv, addr, YT922X_PORT_SDSn, data);
++	if (res)
++		goto err;
++	mutex_unlock(&priv->reg_lock);
++
++	return res;
++
++err:
++	mutex_unlock(&priv->reg_lock);
++
++	return res;
++}
++
++const struct phylink_pcs_ops yt922x_phylink_pcs_ops = {
++	.pcs_get_state = yt922x_pcs_get_state,
++	.pcs_config = yt922x_pcs_config,
++	.pcs_an_restart = yt922x_pcs_an_restart,
++};
+diff --git a/drivers/net/dsa/motorcomm/pcs.h b/drivers/net/dsa/motorcomm/pcs.h
+index 424265580..c85caa7bf 100644
+--- a/drivers/net/dsa/motorcomm/pcs.h
++++ b/drivers/net/dsa/motorcomm/pcs.h
+@@ -9,5 +9,6 @@
+ #include <linux/phylink.h>
+ 
+ extern const struct phylink_pcs_ops yt921x_phylink_pcs_ops;
++extern const struct phylink_pcs_ops yt922x_phylink_pcs_ops;
+ 
+ #endif
+diff --git a/include/net/dsa.h b/include/net/dsa.h
+index 427af1cb7..96fd36e86 100644
+--- a/include/net/dsa.h
++++ b/include/net/dsa.h
+@@ -62,6 +62,7 @@ struct tc_action;
+ #define DSA_TAG_PROTO_KSZ8463_VALUE		34
+ #define DSA_TAG_PROTO_MT7628_VALUE		35
+ #define DSA_TAG_PROTO_KS8995_VALUE		36
++#define DSA_TAG_PROTO_YT922X_VALUE		61
+ #define DSA_TAG_PROTO_MXL862_8021Q_VALUE	60
+ 
+ enum dsa_tag_protocol {
+@@ -101,6 +102,7 @@ enum dsa_tag_protocol {
+ 	DSA_TAG_PROTO_NETC		= DSA_TAG_PROTO_NETC_VALUE,
+ 	DSA_TAG_PROTO_KSZ8463		= DSA_TAG_PROTO_KSZ8463_VALUE,
+ 	DSA_TAG_PROTO_MT7628		= DSA_TAG_PROTO_MT7628_VALUE,
++	DSA_TAG_PROTO_YT922X		= DSA_TAG_PROTO_YT922X_VALUE,
+ 	DSA_TAG_PROTO_KS8995		= DSA_TAG_PROTO_KS8995_VALUE,
+ 	DSA_TAG_PROTO_MXL862_8021Q	= DSA_TAG_PROTO_MXL862_8021Q_VALUE,
+ };
+diff --git a/net/dsa/Kconfig b/net/dsa/Kconfig
+index 27a787312..258747bb4 100644
+--- a/net/dsa/Kconfig
++++ b/net/dsa/Kconfig
+@@ -240,4 +240,10 @@ config NET_DSA_TAG_YT921X
+ 	  Say Y or M if you want to enable support for tagging frames for
+ 	  Motorcomm YT921x switches.
+ 
++config NET_DSA_TAG_YT922X
++	tristate "Tag driver for Motorcomm YT922x switches"
++	help
++	  Say Y or M if you want to enable support for tagging frames for
++	  Motorcomm YT922x switches.
++
+ endif
+diff --git a/net/dsa/Makefile b/net/dsa/Makefile
+index 1cd08668d..24e61b656 100644
+--- a/net/dsa/Makefile
++++ b/net/dsa/Makefile
+@@ -46,6 +46,7 @@ obj-$(CONFIG_NET_DSA_TAG_TRAILER) += tag_trailer.o
+ obj-$(CONFIG_NET_DSA_TAG_VSC73XX_8021Q) += tag_vsc73xx_8021q.o
+ obj-$(CONFIG_NET_DSA_TAG_XRS700X) += tag_xrs700x.o
+ obj-$(CONFIG_NET_DSA_TAG_YT921X) += tag_yt921x.o
++obj-$(CONFIG_NET_DSA_TAG_YT922X) += tag_yt922x.o
+ 
+ # for tracing framework to find trace.h
+ CFLAGS_trace.o := -I$(src)
+diff --git a/net/dsa/tag_yt922x.c b/net/dsa/tag_yt922x.c
+new file mode 100644
+index 000000000..01cd46c96
+--- /dev/null
++++ b/net/dsa/tag_yt922x.c
+@@ -0,0 +1,122 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++/*
++ * Motorcomm YT922x Switch Extended CPU Port Tagging
++ *
++ * Copyright (c) 2026 Kyle switch <kyle.switch@...or-comm.com>
++ *
++ */
++
++#include <linux/etherdevice.h>
++
++#include "tag.h"
++
++#define YT922X_TAG_LEN 8
++
++/*
++ * To define the from cpu tag format 8 bytes.
++ *
++ * To-CPU (RX) tag format, 8 bytes:
++ *
++ *   tag[0]: TPID (default: 0x9988)
++ *   tag[1]: VID lookup
++ *   tag[2]: bit 5:2  - RX source port
++ *
++ * From-CPU (TX) tag format, 8 bytes:
++ *
++ *   tag[0]: TPID (default: 0x9988)
++ *   tag[1]: bit 8:0 - Dst port mask
++ *   tag[2]: bit 15  - Dst port 0
++ *
++ */
++#define YT922X_TAG_NAME		"yt922x"
++#define YT922X_TAG_PORTMASK_0	BIT(15)
++#define YT922X_TAG_PORTMASK_M	GENMASK(8, 0)
++#define  YT922X_TAG_PORTS(x)		FIELD_PREP(YT922X_TAG_PORTMASK_M, (x))
++#define YT922X_TAG_FORCE_DST	BIT(9)
++#define YT922X_TAG_PRIO_M	GENMASK(12, 10)
++#define YT922X_TAG_PRIO_EN	BIT(13)
++#define  YT922X_TAG_PRIO(x)	(FIELD_PREP(YT922X_TAG_PRIO_M, (x)) | YT922X_TAG_PRIO_EN)
++#define YT922X_TAG_RX_PORT_M	GENMASK(5, 2)
++
++static struct sk_buff *
++yt922x_tag_xmit(struct sk_buff *skb, struct net_device *netdev)
++{
++	unsigned long ports;
++	__be16 *tag;
++	u16 ctrl;
++
++	skb_push(skb, YT922X_TAG_LEN);
++	dsa_alloc_etype_header(skb, YT922X_TAG_LEN);
++	tag = dsa_etype_header_pos_tx(skb);
++
++	tag[0] = htons(ETH_P_YT921X);
++	ports = dsa_xmit_port_mask(skb, netdev);
++	/*To fill in the case where the port index is not 0 */
++	ctrl = YT922X_TAG_PRIO(skb->priority) | YT922X_TAG_FORCE_DST |
++	       YT922X_TAG_PORTS(ports >> 1);
++	tag[1] = htons(ctrl);
++	if (ports & BIT(0)) {
++		/* To fill in the case where the port index is 0 */
++		ctrl = YT922X_TAG_PORTMASK_0;
++		tag[2] = htons(ctrl);
++	} else {
++		tag[2] = 0;
++	}
++	tag[3] = 0;
++
++	return skb;
++}
++
++static struct sk_buff *
++yt922x_tag_rcv(struct sk_buff *skb, struct net_device *netdev)
++{
++	unsigned int port;
++	__be16 *tag;
++	u16 rx;
++
++	if (unlikely(!pskb_may_pull(skb, YT922X_TAG_LEN))) {
++		kfree_skb(skb);
++		return NULL;
++	}
++
++	tag = dsa_etype_header_pos_rx(skb);
++
++	if (unlikely(tag[0] != htons(ETH_P_YT921X))) {
++		dev_warn_ratelimited(&netdev->dev,
++				     "Unexpected EtherType 0x%04x\n",
++				     ntohs(tag[0]));
++		kfree_skb(skb);
++		return NULL;
++	}
++
++	/* Locate which port this is coming from */
++	rx = ntohs(tag[2]);
++	port = FIELD_GET(YT922X_TAG_RX_PORT_M, rx);
++	skb->dev = dsa_conduit_find_user(netdev, 0, port);
++	if (unlikely(!skb->dev)) {
++		dev_warn_ratelimited(&netdev->dev,
++				     "Couldn't decode source port %u\n", port);
++		kfree_skb(skb);
++		return NULL;
++	}
++
++	/* Remove tag and update checksum */
++	skb_pull_rcsum(skb, YT922X_TAG_LEN);
++	dsa_strip_etype_header(skb, YT922X_TAG_LEN);
++
++	return skb;
++}
++
++static const struct dsa_device_ops yt922x_netdev_ops = {
++	.name = YT922X_TAG_NAME,
++	.proto = DSA_TAG_PROTO_YT922X,
++	.xmit = yt922x_tag_xmit,
++	.rcv = yt922x_tag_rcv,
++	.needed_headroom = YT922X_TAG_LEN,
++};
++
++MODULE_DESCRIPTION("DSA tag driver for Motorcomm YT922x switches");
++MODULE_LICENSE("GPL");
++MODULE_ALIAS_DSA_TAG_DRIVER(DSA_TAG_PROTO_YT922X, YT922X_TAG_NAME);
++
++module_dsa_tag_driver(yt922x_netdev_ops);
