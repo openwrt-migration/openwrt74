@@ -22,17 +22,15 @@ caching properties of pin input and output values.
 
 Signed-off-by: Sander Vanheule <sander@svanheule.net>
 ---
- drivers/mfd/Kconfig         |   9 ++
- drivers/mfd/Makefile        |   1 +
- drivers/mfd/rtl8231.c       | 193 ++++++++++++++++++++++++++++++++++++
- include/linux/mfd/rtl8231.h |  71 +++++++++++++
- 4 files changed, 274 insertions(+)
- create mode 100644 drivers/mfd/rtl8231.c
- create mode 100644 include/linux/mfd/rtl8231.h
+ drivers/mfd/Kconfig | 276
+ drivers/mfd/Makefile | 276
+ drivers/mfd/rtl8231.c | 276
+ include/linux/mfd/rtl8231.h | 276
+ 4 files changed, 276 insertions(+), 0 deletions(-)
 
 --- a/drivers/mfd/Kconfig
 +++ b/drivers/mfd/Kconfig
-@@ -1314,6 +1314,15 @@ config MFD_RDC321X
+@@ -1338,6 +1338,15 @@
  	  southbridge which provides access to GPIOs and Watchdog using the
  	  southbridge PCI device configuration space.
  
@@ -50,7 +48,7 @@ Signed-off-by: Sander Vanheule <sander@svanheule.net>
  	depends on I2C
 --- a/drivers/mfd/Makefile
 +++ b/drivers/mfd/Makefile
-@@ -252,6 +252,7 @@ obj-$(CONFIG_MFD_HI6421_PMIC)	+= hi6421-
+@@ -253,6 +253,7 @@
  obj-$(CONFIG_MFD_HI6421_SPMI)	+= hi6421-spmi-pmic.o
  obj-$(CONFIG_MFD_HI655X_PMIC)   += hi655x-pmic.o
  obj-$(CONFIG_MFD_DLN2)		+= dln2.o

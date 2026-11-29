@@ -7,9 +7,14 @@ The switch table access code lives under drivers/soc/realtek and needs
 the two lines that let the kernel build it.
 
 Signed-off-by: Gennaro Cimmino <gcimmino@rayonra.net>
+---
+ drivers/soc/Kconfig | 2
+ drivers/soc/Makefile | 2
+ 2 files changed, 2 insertions(+), 0 deletions(-)
+
 --- a/drivers/soc/Kconfig
 +++ b/drivers/soc/Kconfig
-@@ -20,6 +20,7 @@ source "drivers/soc/microchip/Kconfig"
+@@ -20,6 +20,7 @@
  source "drivers/soc/nuvoton/Kconfig"
  source "drivers/soc/pxa/Kconfig"
  source "drivers/soc/qcom/Kconfig"
@@ -19,7 +24,7 @@ Signed-off-by: Gennaro Cimmino <gcimmino@rayonra.net>
  source "drivers/soc/samsung/Kconfig"
 --- a/drivers/soc/Makefile
 +++ b/drivers/soc/Makefile
-@@ -26,6 +26,7 @@ obj-y				+= nuvoton/
+@@ -26,6 +26,7 @@
  obj-y				+= pxa/
  obj-y				+= amlogic/
  obj-y				+= qcom/

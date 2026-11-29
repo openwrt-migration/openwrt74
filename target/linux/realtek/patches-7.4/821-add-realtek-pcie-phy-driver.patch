@@ -1,3 +1,8 @@
+---
+ drivers/phy/realtek/Kconfig | 14
+ drivers/phy/realtek/Makefile | 14
+ 2 files changed, 12 insertions(+), 2 deletions(-)
+
 --- a/drivers/phy/realtek/Kconfig
 +++ b/drivers/phy/realtek/Kconfig
 @@ -3,7 +3,7 @@
@@ -9,7 +14,7 @@
  
  config PHY_RTK_RTD_USB2PHY
  	tristate "Realtek RTD USB2 PHY Transceiver Driver"
-@@ -29,4 +29,13 @@ config PHY_RTK_RTD_USB3PHY
+@@ -29,4 +29,13 @@
  	  DWC3 USB IP. This driver will do the PHY initialization
  	  of the parameters.
  

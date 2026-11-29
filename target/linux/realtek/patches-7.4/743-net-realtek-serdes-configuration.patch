@@ -1,9 +1,48 @@
+---
+ drivers/net/phy/realtek/realtek_main.c | 216
+ 1 file changed, 216 insertions(+), 0 deletions(-)
+
 --- a/drivers/net/phy/realtek/realtek_main.c
 +++ b/drivers/net/phy/realtek/realtek_main.c
-@@ -195,6 +195,41 @@
+@@ -232,6 +232,76 @@
+ #define  RTL8226_RG_LPF_CAP_PAIR_A_MASK		GENMASK(4, 0)
+ #define  RTL8226_RG_LPF_CAP_PAIR_B_MASK		GENMASK(12, 8)
  
- #define RTL8224_SRAM_RTCT_LEN(pair)		(0x8028 + (pair) * 4)
- 
++#define RTL8224_VND1_SERDES_CMD			0x3f8
++#define RTL8224_VND1_SERDES_READ		0x3fc
++#define RTL8224_VND1_SERDES_WRITE		0x400
++#define RTL8224_SDS_CMD_READ			BIT(15)
++#define RTL8224_SDS_CMD_WRITE			(BIT(15) | BIT(14))
++
++#define RTL8224_VND1_SERDES_MODE		0x7b20
++#define RTL8224_VND1_SERDES_MODE_MASK		GENMASK(4, 0)
++#define RTL8224_VND1_SERDES_MODE_OFF		0x1f
++#define RTL8224_VND1_SERDES_MODE_USXGMII	0x0d
++#define RTL8224_VND1_SERDES_SUBMODE_MASK	GENMASK(14, 10)
++#define RTL8224_VND1_SERDES_SUBMODE_10G_QXGMII	(0x2 << 10)
++
++#define RTL8224_SDS_AM_PAGE			0x6
++#define RTL8224_SDS_AM_PERIOD_REG		0x12
++
++#define RTL8224_SDS_AM_CFG0_REG			0x13
++#define RTL8224_SDS_AM_CFG1_REG			0x14
++#define RTL8224_SDS_AM_CFG2_REG			0x15
++#define RTL8224_SDS_AM_CFG3_REG			0x16
++#define RTL8224_SDS_AM_CFG4_REG			0x17
++#define RTL8224_SDS_AM_CFG5_REG			0x18
++
++#define RTL8224_SDS_NWAY_PAGE			0x7
++#define RTL8224_SDS_NWAY_OPCODE_REG		0x10
++#define RTL8224_SDS_NWAY_OPCODE_MASK		GENMASK(7, 0)
++#define RTL8224_SDS_NWAY_AN_REG			0x11
++#define RTL8224_SDS_NWAY_AN_EN_MASK		GENMASK(3, 0)
++
++#define RTL8224_SDS_REG0_TX_PAGE		0x2e
++#define RTL8224_SDS_REG0_TX_POST1_REG		0x6
++#define RTL8224_SDS_REG0_TX_REG			0x7
++#define RTL8224_SDS_REG0_TX_Z0_REG		0xb
++
++
 +#define RTL8224_VND1_SERDES_CMD			0x3f8
 +#define RTL8224_VND1_SERDES_READ		0x3fc
 +#define RTL8224_VND1_SERDES_WRITE		0x400
@@ -42,7 +81,7 @@
  #define RTL8221B_PHYCR1				0xa430
  #define RTL8221B_PHYCR1_ALDPS_EN		BIT(2)
  #define RTL8221B_PHYCR1_ALDPS_XTAL_OFF_EN	BIT(12)
-@@ -3006,6 +3041,147 @@ static int rtl8224_get_base_addr(struct
+@@ -3170,6 +3240,148 @@
  	return 0;
  }
  
@@ -106,9 +145,9 @@
 +	return 0;
 +}
 +
-+static int rtl8224_serdes_config(struct phy_device *phydev, u8 port_offset)
++static int rtl8224_serdes_config(struct phy_device *phydev)
 +{
-+	if (port_offset != 0)
++	if ((phydev->mdio.addr & 3) != 0)
 +		return 0;
 +
 +	/* Turn SerDes OFF */
@@ -187,17 +226,18 @@
 +	return 0;
 +}
 +
++
  static int rtl8224_mdi_config_order(struct phy_device *phydev, u8 port_offset)
  {
  	struct device_node *np = phydev->mdio.dev.of_node;
-@@ -3066,6 +3242,10 @@ static int rtl8224_config_init(struct ph
- 		return ret;
+@@ -3225,6 +3437,10 @@
+ 	u8 port_offset;
+ 	int ret;
  
- 	port_offset = phydev->mdio.addr - base_addr;
-+	ret = rtl8224_serdes_config(phydev, port_offset);
++	ret = rtl8224_serdes_config(phydev);
 +	if (ret)
 +		return ret;
 +
- 	ret = rtl8224_mdi_config_order(phydev, port_offset);
+ 	ret = rtl8224_get_base_addr(phydev, &base_addr);
  	if (ret)
  		return ret;

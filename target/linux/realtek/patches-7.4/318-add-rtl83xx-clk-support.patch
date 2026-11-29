@@ -7,13 +7,13 @@ Allow building the clock driver with kernel config options.
 
 Submitted-by: Markus Stockhausen <markus.stockhausen@gmx.de>
 ---
- drivers/clk/Kconfig                           | 1 +
- drivers/clk/Makefile                          | 1 +
- 2 files changed, 2 insertions(+)
+ drivers/clk/Kconfig | 2
+ drivers/clk/Makefile | 2
+ 2 files changed, 2 insertions(+), 0 deletions(-)
 
 --- a/drivers/clk/Kconfig
 +++ b/drivers/clk/Kconfig
-@@ -529,6 +529,7 @@ source "drivers/clk/mvebu/Kconfig"
+@@ -531,6 +531,7 @@
  source "drivers/clk/nuvoton/Kconfig"
  source "drivers/clk/pistachio/Kconfig"
  source "drivers/clk/qcom/Kconfig"
@@ -23,11 +23,11 @@ Submitted-by: Markus Stockhausen <markus.stockhausen@gmx.de>
  source "drivers/clk/rockchip/Kconfig"
 --- a/drivers/clk/Makefile
 +++ b/drivers/clk/Makefile
-@@ -141,6 +141,7 @@ obj-$(CONFIG_COMMON_CLK_PISTACHIO)	+= pi
+@@ -156,6 +156,7 @@
  obj-$(CONFIG_COMMON_CLK_PXA)		+= pxa/
  obj-$(CONFIG_COMMON_CLK_QCOM)		+= qcom/
  obj-y					+= ralink/
 +obj-$(CONFIG_COMMON_CLK_REALTEK)	+= realtek/
  obj-y					+= renesas/
- obj-$(CONFIG_ARCH_ROCKCHIP)		+= rockchip/
+ obj-$(CONFIG_COMMON_CLK_ROCKCHIP)	+= rockchip/
  obj-$(CONFIG_COMMON_CLK_SAMSUNG)	+= samsung/

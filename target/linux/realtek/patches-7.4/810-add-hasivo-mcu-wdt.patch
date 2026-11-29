@@ -18,6 +18,12 @@ is baked into MCU firmware and is not software-configurable.
 Signed-off-by: Carlo Szelinsky <github@szelinsky.de>
 Signed-off-by: Manuel Stocker <mensi@mensi.ch>
 ---
+ Documentation/devicetree/bindings/watchdog/hasivo,mcu-wdt.yaml | 238
+ drivers/watchdog/Kconfig | 238
+ drivers/watchdog/Makefile | 238
+ drivers/watchdog/hasivo-mcu-wdt.c | 238
+ 4 files changed, 238 insertions(+), 0 deletions(-)
+
 --- /dev/null
 +++ b/Documentation/devicetree/bindings/watchdog/hasivo,mcu-wdt.yaml
 @@ -0,0 +1,46 @@
@@ -69,7 +75,7 @@ Signed-off-by: Manuel Stocker <mensi@mensi.ch>
 +...
 --- a/drivers/watchdog/Kconfig
 +++ b/drivers/watchdog/Kconfig
-@@ -302,6 +302,20 @@ config MENF21BMC_WATCHDOG
+@@ -331,6 +331,20 @@
  	  This driver can also be built as a module. If so the module
  	  will be called menf21bmc_wdt.
  
@@ -92,7 +98,7 @@ Signed-off-by: Manuel Stocker <mensi@mensi.ch>
  	depends on MCB
 --- a/drivers/watchdog/Makefile
 +++ b/drivers/watchdog/Makefile
-@@ -239,6 +239,7 @@ obj-$(CONFIG_NCT6694_WATCHDOG) += nct669
+@@ -240,6 +240,7 @@
  obj-$(CONFIG_ZIIRAVE_WATCHDOG) += ziirave_wdt.o
  obj-$(CONFIG_SOFT_WATCHDOG) += softdog.o
  obj-$(CONFIG_MENF21BMC_WATCHDOG) += menf21bmc_wdt.o

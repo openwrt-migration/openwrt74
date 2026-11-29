@@ -7,7 +7,7 @@
 #include <linux/string.h>
 
 #include "l2.h"
-#include "otto_dsa.h"
+#include "rtl-otto.h"
 
 #define RTL838X_L2_CTRL_0			(0x3200)
 #define RTL839X_L2_CTRL_0			(0x3800)
@@ -225,7 +225,7 @@ int otto_l2_838x_port_new_salrn(int p)
 	return RTL838X_L2_PORT_NEW_SALRN(p);
 }
 
-static int otto_l2_838x_port_new_sa_fwd(int p)
+int otto_l2_838x_port_new_sa_fwd(int p)
 {
 	return RTL838X_L2_PORT_NEW_SA_FWD(p);
 }
@@ -575,7 +575,7 @@ int otto_l2_839x_port_new_salrn(int p)
 	return RTL839X_L2_PORT_NEW_SALRN(p);
 }
 
-static int otto_l2_839x_port_new_sa_fwd(int p)
+int otto_l2_839x_port_new_sa_fwd(int p)
 {
 	return RTL839X_L2_PORT_NEW_SA_FWD(p);
 }
@@ -884,7 +884,7 @@ int otto_l2_930x_port_new_salrn(int p)
 	return RTL930X_L2_PORT_SALRN(p);
 }
 
-static int otto_l2_930x_port_new_sa_fwd(int p)
+int otto_l2_930x_port_new_sa_fwd(int p)
 {
 	/* TODO: The definition of the fields changed, because of the master-cpu in a stack */
 	return RTL930X_L2_PORT_NEW_SA_FWD(p);
@@ -1340,7 +1340,7 @@ int otto_l2_931x_port_new_salrn(int p)
 	return RTL931X_L2_PORT_NEW_SALRN(p);
 }
 
-static int otto_l2_931x_port_new_sa_fwd(int p)
+int otto_l2_931x_port_new_sa_fwd(int p)
 {
 	return RTL931X_L2_PORT_NEW_SA_FWD(p);
 }
