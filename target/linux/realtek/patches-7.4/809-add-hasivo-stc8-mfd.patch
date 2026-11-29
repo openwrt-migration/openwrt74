@@ -20,13 +20,11 @@ than needing new driver code.
 
 Signed-off-by: Bevan Weiss <bevan.weiss@gmail.com>
 ---
- .../bindings/mfd/hasivo,stc8-mfd.yaml         |  99 ++++++++++
- drivers/mfd/Kconfig                           |  11 ++
- drivers/mfd/Makefile                          |   2 +
- drivers/mfd/hasivo-stc8-mfd.c                 | 182 ++++++++++++++++++
- 4 files changed, 294 insertions(+)
- create mode 100644 Documentation/devicetree/bindings/mfd/hasivo,stc8-mfd.yaml
- create mode 100644 drivers/mfd/hasivo-stc8-mfd.c
+ Documentation/devicetree/bindings/mfd/hasivo,stc8-mfd.yaml | 281
+ drivers/mfd/Kconfig | 281
+ drivers/mfd/Makefile | 281
+ drivers/mfd/hasivo-stc8-mfd.c | 281
+ 4 files changed, 281 insertions(+), 0 deletions(-)
 
 --- /dev/null
 +++ b/Documentation/devicetree/bindings/mfd/hasivo,stc8-mfd.yaml
@@ -132,9 +130,9 @@ Signed-off-by: Bevan Weiss <bevan.weiss@gmail.com>
 +    };
 --- a/drivers/mfd/Kconfig
 +++ b/drivers/mfd/Kconfig
-@@ -616,6 +616,17 @@ config MFD_MX25_TSADC
- 	  i.MX25 processors. They consist of a conversion queue for general
- 	  purpose ADC and a queue for Touchscreens.
+@@ -647,6 +647,17 @@
+ 	  This driver can also be built as a module and if so will be called
+ 	  pf1550.
  
 +config MFD_HASIVO_STC8
 +	tristate "Hasivo STC8 Multifunction Device"
@@ -152,7 +150,7 @@ Signed-off-by: Bevan Weiss <bevan.weiss@gmail.com>
  	depends on OF
 --- a/drivers/mfd/Makefile
 +++ b/drivers/mfd/Makefile
-@@ -304,3 +304,5 @@ obj-$(CONFIG_MFD_RSMU_SPI)	+= rsmu_spi.o
+@@ -306,3 +306,5 @@
  obj-$(CONFIG_MFD_UPBOARD_FPGA)	+= upboard-fpga.o
  
  obj-$(CONFIG_MFD_LOONGSON_SE)	+= loongson-se.o
