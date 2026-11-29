@@ -13,9 +13,14 @@ Signed-off-by: Michael Zavertkin <misha.zavertkin@mail.ru>
 Assisted-by: Codex:gpt-5.6-sol
 Signed-off-by: Taiga Ogawa <zectaiga@gmail.com>
 
+---
+ drivers/net/dsa/Kconfig | 3
+ drivers/net/dsa/Makefile | 3
+ 2 files changed, 3 insertions(+), 0 deletions(-)
+
 --- a/drivers/net/dsa/Kconfig
 +++ b/drivers/net/dsa/Kconfig
-@@ -88,6 +88,8 @@ source "drivers/net/dsa/realtek/Kconfig"
+@@ -102,6 +102,8 @@
  
  source "drivers/net/dsa/rtl83xx/Kconfig"
  
@@ -26,7 +31,7 @@ Signed-off-by: Taiga Ogawa <zectaiga@gmail.com>
  	depends on OF && (ARCH_RZN1 || COMPILE_TEST)
 --- a/drivers/net/dsa/Makefile
 +++ b/drivers/net/dsa/Makefile
-@@ -25,5 +25,6 @@ obj-y				+= ocelot/
+@@ -26,5 +26,6 @@
  obj-y				+= qca/
  obj-y				+= realtek/
  obj-y				+= rtl83xx/

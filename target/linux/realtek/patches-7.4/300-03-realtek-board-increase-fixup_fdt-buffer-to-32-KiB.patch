@@ -18,9 +18,13 @@ headroom.
 Assisted-by: Claude:claude-sonnet-5
 Signed-off-by: Jonas Jelonek <jelonek.jonas@gmail.com>
 
+---
+ arch/mips/generic/board-realtek.c | 2
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
 --- a/arch/mips/generic/board-realtek.c
 +++ b/arch/mips/generic/board-realtek.c
-@@ -349,7 +349,7 @@ static const struct mips_fdt_fixup realt
+@@ -358,7 +358,7 @@
  
  static __init const void *realtek_fixup_fdt(const void *fdt, const void *match_data)
  {

@@ -5,17 +5,17 @@ Subject: [PATCH 2/3] net: phy: add an MDIO SMBus library
 
 Signed-off-by: Antoine Tenart <antoine.tenart@bootlin.com>
 ---
- drivers/net/mdio/Kconfig      | 11 +++++++
- drivers/net/mdio/Makefile     |  1 +
- drivers/net/mdio/mdio-smbus.c | 62 +++++++++++++++++++++++++++++++++++
- drivers/net/phy/Kconfig       |  1 +
- include/linux/mdio/mdio-i2c.h | 16 +++++++++
- 5 files changed, 91 insertions(+)
- create mode 100644 drivers/net/mdio/mdio-smbus.c
+ drivers/net/mdio/Kconfig | 362
+ drivers/net/mdio/Makefile | 362
+ drivers/net/mdio/mdio-smbus.c | 362
+ drivers/net/phy/Kconfig | 362
+ include/linux/mdio/mdio-i2c.h | 362
+ drivers/net/mdio/mdio-i2c.c | 362
+ 6 files changed, 360 insertions(+), 2 deletions(-)
 
 --- a/drivers/net/mdio/Kconfig
 +++ b/drivers/net/mdio/Kconfig
-@@ -37,6 +37,17 @@ config MDIO_SUN4I
+@@ -37,6 +37,17 @@
  	  interface units of the Allwinner SoC that have an EMAC (A10,
  	  A12, A10s, etc.)
  
@@ -35,8 +35,8 @@ Signed-off-by: Antoine Tenart <antoine.tenart@bootlin.com>
  	depends on ARCH_XGENE || COMPILE_TEST
 --- a/drivers/net/mdio/Makefile
 +++ b/drivers/net/mdio/Makefile
-@@ -22,6 +22,7 @@ obj-$(CONFIG_MDIO_MVUSB)		+= mdio-mvusb.
- obj-$(CONFIG_MDIO_OCTEON)		+= mdio-octeon.o
+@@ -23,6 +23,7 @@
+ obj-$(CONFIG_MDIO_PIC64HPSC)		+= mdio-pic64hpsc.o
  obj-$(CONFIG_MDIO_REALTEK_RTL9300)	+= mdio-realtek-rtl9300.o
  obj-$(CONFIG_MDIO_REGMAP)		+= mdio-regmap.o
 +obj-$(CONFIG_MDIO_SMBUS)		+= mdio-smbus.o
@@ -389,7 +389,7 @@ Signed-off-by: Antoine Tenart <antoine.tenart@bootlin.com>
 +MODULE_LICENSE("GPL");
 --- a/drivers/net/phy/Kconfig
 +++ b/drivers/net/phy/Kconfig
-@@ -81,6 +81,7 @@ config SFP
+@@ -75,6 +75,7 @@
  	depends on I2C && PHYLINK
  	depends on HWMON || HWMON=n
  	select MDIO_I2C
@@ -399,7 +399,7 @@ Signed-off-by: Antoine Tenart <antoine.tenart@bootlin.com>
  
 --- a/include/linux/mdio/mdio-i2c.h
 +++ b/include/linux/mdio/mdio-i2c.h
-@@ -20,5 +20,9 @@ enum mdio_i2c_proto {
+@@ -20,5 +20,9 @@
  
  struct mii_bus *mdio_i2c_alloc(struct device *parent, struct i2c_adapter *i2c,
  			       enum mdio_i2c_proto protocol);
