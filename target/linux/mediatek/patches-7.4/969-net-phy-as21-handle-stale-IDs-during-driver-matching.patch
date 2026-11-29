@@ -29,9 +29,11 @@ model matching after reset deassertion.
 
 Signed-off-by: Pietro Ameruoso <p.ameruoso@live.it>
 ---
+ drivers/net/phy/as21xxx.c | 94 ++++++++++++++++++++++++++++++++++++++++------
+ 1 file changed, 88 insertions(+), 6 deletions(-)
 --- a/drivers/net/phy/as21xxx.c
 +++ b/drivers/net/phy/as21xxx.c
-@@ -900,30 +900,112 @@ static int as21xxx_led_polarity_set(stru
+@@ -899,30 +899,112 @@
  			      mask, val);
  }
  

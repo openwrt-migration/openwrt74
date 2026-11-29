@@ -7,6 +7,10 @@ Add FIT definition to BananaPi BPi R4 Pro eMMC and NAND.
 
 Signed-off-by: Frank Wunderlich <frank-w@public-files.de>
 ---
+ arch/arm64/boot/dts/mediatek/mt7988a-bananapi-bpi-r4-pro-emmc.dtso | 23 +++++++++++++++++++++++
+ arch/arm64/boot/dts/mediatek/mt7988a-bananapi-bpi-r4-pro-sd.dtso | 23 +++++++++++++++++++++++
+ arch/arm64/boot/dts/mediatek/mt7988a-bananapi-bpi-r4-pro.dtsi | 22 ++++++++++++++++++++++
+ 3 files changed, 68 insertions(+), 0 deletions(-)
 --- a/arch/arm64/boot/dts/mediatek/mt7988a-bananapi-bpi-r4-pro-emmc.dtso
 +++ b/arch/arm64/boot/dts/mediatek/mt7988a-bananapi-bpi-r4-pro-emmc.dtso
 @@ -29,5 +29,28 @@
@@ -80,7 +84,7 @@ Signed-off-by: Frank Wunderlich <frank-w@public-files.de>
  	};
  
  	fan: pwm-fan {
-@@ -490,6 +492,26 @@
+@@ -508,6 +510,26 @@
  			compatible = "linux,ubi";
  			reg = <0x200000 0xfe00000>;
  			label = "ubi";

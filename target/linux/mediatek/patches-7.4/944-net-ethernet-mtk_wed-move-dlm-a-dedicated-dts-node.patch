@@ -17,12 +17,11 @@ as reserved-memory child node.
 
 Signed-off-by: Lorenzo Bianconi <lorenzo@kernel.org>
 ---
- drivers/net/ethernet/mediatek/mtk_wed.c | 19 +++++++++++++++++++
- 1 file changed, 19 insertions(+)
-
+ drivers/net/ethernet/mediatek/mtk_wed.c | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+), 0 deletions(-)
 --- a/drivers/net/ethernet/mediatek/mtk_wed.c
 +++ b/drivers/net/ethernet/mediatek/mtk_wed.c
-@@ -1386,14 +1386,31 @@ mtk_wed_rro_ring_alloc(struct mtk_wed_de
+@@ -1385,14 +1385,31 @@
  static int
  mtk_wed_rro_alloc(struct mtk_wed_device *dev)
  {

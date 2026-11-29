@@ -10,12 +10,11 @@ Change hardware configuration for the MT7987.
 
 Signed-off-by: Bo-Cun Chen <bc-bocun.chen@mediatek.com>
 ---
- drivers/net/ethernet/mediatek/mtk_eth_soc.c | 49 +++++++++++++--------
- 1 file changed, 31 insertions(+), 18 deletions(-)
-
+ drivers/net/ethernet/mediatek/mtk_eth_soc.c | 55 ++++++++++++++++++++++++++++++++++---------------------
+ 1 file changed, 34 insertions(+), 21 deletions(-)
 --- a/drivers/net/ethernet/mediatek/mtk_eth_soc.c
 +++ b/drivers/net/ethernet/mediatek/mtk_eth_soc.c
-@@ -4607,27 +4607,40 @@ static int mtk_hw_init(struct mtk_eth *e
+@@ -4606,27 +4606,40 @@
  		mtk_w32(eth, PSE_DUMMY_WORK_GDM(1) | PSE_DUMMY_WORK_GDM(2) |
  			PSE_DUMMY_WORK_GDM(3) | DUMMY_PAGE_THR, PSE_DUMY_REQ);
  
