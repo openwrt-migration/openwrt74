@@ -23,6 +23,22 @@ Signed-off-by: Christian Marangi <ansuelsmth@gmail.com>
  create mode 100644 Documentation/devicetree/bindings/phy/airoha,an7581-usb-phy.yaml
  create mode 100644 include/dt-bindings/phy/airoha,an7581-usb-phy.h
 
+--- a/MAINTAINERS
++++ b/MAINTAINERS
+@@ -805,6 +805,13 @@
+ F:	Documentation/devicetree/bindings/spi/airoha,en7581-snand.yaml
+ F:	drivers/spi/spi-airoha-snfi.c
+ 
++AIROHA USB PHY DRIVER
++M:	Christian Marangi <ansuelsmth@gmail.com>
++L:	linux-arm-kernel@lists.infradead.org (moderated for non-subscribers)
++S:	Maintained
++F:	Documentation/devicetree/bindings/phy/airoha,an7581-usb-phy.yaml
++F:	include/dt-bindings/phy/airoha,an7581-usb-phy.h
++
+ AIRSPY MEDIA DRIVER
+ L:	linux-media@vger.kernel.org
+ S:	Orphan
 --- /dev/null
 +++ b/Documentation/devicetree/bindings/phy/airoha,an7581-usb-phy.yaml
 @@ -0,0 +1,83 @@
@@ -109,19 +125,17 @@ Signed-off-by: Christian Marangi <ansuelsmth@gmail.com>
 +        #phy-cells = <1>;
 +    };
 +
---- a/MAINTAINERS
-+++ b/MAINTAINERS
-@@ -771,6 +771,13 @@ S:	Maintained
- F:	Documentation/devicetree/bindings/spi/airoha,en7581-snand.yaml
- F:	drivers/spi/spi-airoha-snfi.c
- 
-+AIROHA USB PHY DRIVER
-+M:	Christian Marangi <ansuelsmth@gmail.com>
-+L:	linux-arm-kernel@lists.infradead.org (moderated for non-subscribers)
-+S:	Maintained
-+F:	Documentation/devicetree/bindings/phy/airoha,an7581-usb-phy.yaml
-+F:	include/dt-bindings/phy/airoha,an7581-usb-phy.h
+--- /dev/null
++++ b/include/dt-bindings/phy/airoha,an7581-usb-phy.h
+@@ -0,0 +1,11 @@
++/* SPDX-License-Identifier: GPL-2.0-only OR BSD-2-Clause */
 +
- AIRSPY MEDIA DRIVER
- L:	linux-media@vger.kernel.org
- S:	Orphan
++#ifndef _DT_BINDINGS_AIROHA_AN7581_USB_PHY_H_
++#define _DT_BINDINGS_AIROHA_AN7581_USB_PHY_H_
++
++#define AIROHA_USB2_MONCLK_SEL0                 0
++#define AIROHA_USB2_MONCLK_SEL1                 1
++#define AIROHA_USB2_MONCLK_SEL2                 2
++#define AIROHA_USB2_MONCLK_SEL3                 3
++
++#endif
