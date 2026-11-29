@@ -10,9 +10,11 @@ from the efuse. Raise proc_max_volt to 1120000 uV accordingly.
 
 Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 ---
+ drivers/cpufreq/mediatek-cpufreq.c | 14 +++++++++++++-
+ 1 file changed, 13 insertions(+), 1 deletions(-)
 --- a/drivers/cpufreq/mediatek-cpufreq.c
 +++ b/drivers/cpufreq/mediatek-cpufreq.c
-@@ -747,6 +747,16 @@ static struct platform_driver mtk_cpufre
+@@ -749,6 +749,16 @@
  	.probe		= mtk_cpufreq_probe,
  };
  
@@ -29,7 +31,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  static const struct mtk_cpufreq_platform_data mt2701_platform_data = {
  	.min_volt_shift = 100000,
  	.max_volt_shift = 200000,
-@@ -775,10 +785,12 @@ static const struct mtk_cpufreq_platform
+@@ -777,10 +787,12 @@
  static const struct mtk_cpufreq_platform_data mt7988_platform_data = {
  	.min_volt_shift = 100000,
  	.max_volt_shift = 200000,

@@ -5,13 +5,12 @@ Subject: [PATCH 3/6] drivers: spi-mem: Add spi calibration hook
 
 Signed-off-by: SkyLake.Huang <skylake.huang@mediatek.com>
 ---
- drivers/spi/spi-mem.c       | 8 ++++++++
+ drivers/spi/spi-mem.c | 8 ++++++++
  include/linux/spi/spi-mem.h | 4 ++++
- 2 files changed, 12 insertions(+)
-
+ 2 files changed, 12 insertions(+), 0 deletions(-)
 --- a/drivers/spi/spi-mem.c
 +++ b/drivers/spi/spi-mem.c
-@@ -518,6 +518,14 @@ int spi_mem_exec_op(struct spi_mem *mem,
+@@ -527,6 +527,14 @@
  }
  EXPORT_SYMBOL_GPL(spi_mem_exec_op);
  
@@ -28,7 +27,7 @@ Signed-off-by: SkyLake.Huang <skylake.huang@mediatek.com>
   *			upper layer if necessary
 --- a/include/linux/spi/spi-mem.h
 +++ b/include/linux/spi/spi-mem.h
-@@ -432,6 +432,10 @@ bool spi_mem_supports_op(struct spi_mem
+@@ -475,6 +475,10 @@
  int spi_mem_exec_op(struct spi_mem *mem,
  		    const struct spi_mem_op *op);
  

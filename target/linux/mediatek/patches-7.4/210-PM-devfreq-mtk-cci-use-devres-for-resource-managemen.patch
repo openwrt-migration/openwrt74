@@ -13,12 +13,11 @@ ads7846, max6639 and others.
 
 Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 ---
- drivers/devfreq/mtk-cci-devfreq.c | 150 +++++++++++++++---------------
- 1 file changed, 73 insertions(+), 77 deletions(-)
-
+ drivers/devfreq/mtk-cci-devfreq.c | 155 ++++++++++++++++++++++++++++++++++++++++----------------------------------------
+ 1 file changed, 74 insertions(+), 81 deletions(-)
 --- a/drivers/devfreq/mtk-cci-devfreq.c
 +++ b/drivers/devfreq/mtk-cci-devfreq.c
-@@ -246,6 +246,21 @@ static struct devfreq_dev_profile mtk_cc
+@@ -246,6 +246,21 @@
  	.target = mtk_ccifreq_target,
  };
  
@@ -40,7 +39,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  static int mtk_ccifreq_probe(struct platform_device *pdev)
  {
  	struct device *dev = &pdev->dev;
-@@ -266,44 +281,47 @@ static int mtk_ccifreq_probe(struct plat
+@@ -266,44 +281,47 @@
  	platform_set_drvdata(pdev, drv);
  
  	drv->cci_clk = devm_clk_get(dev, "cci");
@@ -110,7 +109,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	}
  
  	/*
-@@ -317,31 +335,36 @@ static int mtk_ccifreq_probe(struct plat
+@@ -317,95 +335,70 @@
  
  	ret = clk_prepare_enable(drv->cci_clk);
  	if (ret)
@@ -162,15 +161,16 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  	opp_volt = dev_pm_opp_get_voltage(opp);
  	dev_pm_opp_put(opp);
-@@ -349,63 +372,36 @@ static int mtk_ccifreq_probe(struct plat
- 	if (ret) {
- 		dev_err(dev, "failed to scale to highest voltage %lu in proc_reg\n",
- 			opp_volt);
+ 	ret = mtk_ccifreq_set_voltage(drv, opp_volt);
+-	if (ret) {
+-		dev_err(dev, "failed to scale to highest voltage %lu in proc_reg\n",
+-			opp_volt);
 -		goto out_remove_opp_table;
+-	}
++	if (ret)
 +		return ret;
- 	}
  
- 	passive_data = devm_kzalloc(dev, sizeof(*passive_data), GFP_KERNEL);
+ 	passive_data = devm_kzalloc_obj(dev, *passive_data);
 -	if (!passive_data) {
 -		ret = -ENOMEM;
 -		goto out_remove_opp_table;

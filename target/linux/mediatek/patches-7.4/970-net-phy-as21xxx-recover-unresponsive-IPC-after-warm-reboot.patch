@@ -15,19 +15,18 @@ report that recovery is proceeding with a firmware reload only.
 Signed-off-by: Pietro Ameruoso <p.ameruoso@live.it>
 ---
  drivers/net/phy/as21xxx.c | 30 ++++++++++++++++++++++++++++++
- 1 file changed, 30 insertions(+)
-
+ 1 file changed, 30 insertions(+), 0 deletions(-)
 --- a/drivers/net/phy/as21xxx.c
 +++ b/drivers/net/phy/as21xxx.c
-@@ -603,6 +603,7 @@ static int aeon_dpc_ra_enable(struct phy
+@@ -603,6 +603,7 @@
  static int as21xxx_probe(struct phy_device *phydev)
  {
  	struct as21xxx_priv *priv;
 +	u16 ret_sts;
  	int ret;
  
- 	priv = devm_kzalloc(&phydev->mdio.dev,
-@@ -624,6 +625,35 @@ static int as21xxx_probe(struct phy_devi
+ 	priv = devm_kzalloc_obj(&phydev->mdio.dev, *priv);
+@@ -623,6 +624,35 @@
  	phydev->c45_ids.devices_in_package &= ~BIT(0);
  
  	ret = aeon_ipc_sync_parity(phydev, priv);

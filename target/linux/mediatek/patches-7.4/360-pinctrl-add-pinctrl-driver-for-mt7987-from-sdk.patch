@@ -4,15 +4,13 @@ Date: Wed, 3 Sep 2025 08:53:19 +0200
 Subject: [PATCH] pinctrl: add pinctrl driver for mt7987 from sdk
 
 ---
- drivers/pinctrl/mediatek/Kconfig          |   7 +
- drivers/pinctrl/mediatek/Makefile         |   1 +
- drivers/pinctrl/mediatek/pinctrl-mt7987.c | 675 ++++++++++++++++++++++
- 3 files changed, 683 insertions(+)
- create mode 100644 drivers/pinctrl/mediatek/pinctrl-mt7987.c
-
+ drivers/pinctrl/mediatek/Kconfig | 7 +++++++
+ drivers/pinctrl/mediatek/Makefile | 1 +
+ drivers/pinctrl/mediatek/pinctrl-mt7987.c | 675 ++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 683 insertions(+), 0 deletions(-)
 --- a/drivers/pinctrl/mediatek/Kconfig
 +++ b/drivers/pinctrl/mediatek/Kconfig
-@@ -212,6 +212,13 @@ config PINCTRL_MT7986
+@@ -224,6 +224,13 @@
  	default ARM64 && ARCH_MEDIATEK
  	select PINCTRL_MTK_MOORE
  
@@ -24,11 +22,11 @@ Subject: [PATCH] pinctrl: add pinctrl driver for mt7987 from sdk
 +	select PINCTRL_MTK_MOORE
 +
  config PINCTRL_MT7988
- 	bool "Mediatek MT7988 pin control"
+ 	tristate "Mediatek MT7988 pin control"
  	depends on OF
 --- a/drivers/pinctrl/mediatek/Makefile
 +++ b/drivers/pinctrl/mediatek/Makefile
-@@ -29,6 +29,7 @@ obj-$(CONFIG_PINCTRL_MT7623)		+= pinctrl
+@@ -31,6 +31,7 @@
  obj-$(CONFIG_PINCTRL_MT7629)		+= pinctrl-mt7629.o
  obj-$(CONFIG_PINCTRL_MT7981)		+= pinctrl-mt7981.o
  obj-$(CONFIG_PINCTRL_MT7986)		+= pinctrl-mt7986.o

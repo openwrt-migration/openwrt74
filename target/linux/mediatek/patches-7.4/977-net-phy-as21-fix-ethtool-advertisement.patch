@@ -27,9 +27,11 @@ autonegotiation is still running.
 
 Signed-off-by: Pietro Ameruoso <p.ameruoso@live.it>
 ---
+ drivers/net/phy/as21xxx.c | 34 ++++++++++++++++++++++++++++++++++
+ 1 file changed, 34 insertions(+), 0 deletions(-)
 --- a/drivers/net/phy/as21xxx.c
 +++ b/drivers/net/phy/as21xxx.c
-@@ -781,6 +781,34 @@ static int as21xxx_read_c22_lpa(struct p
+@@ -780,6 +780,34 @@
  	return 0;
  }
  
@@ -64,7 +66,7 @@ Signed-off-by: Pietro Ameruoso <p.ameruoso@live.it>
  static int as21xxx_read_status(struct phy_device *phydev)
  {
  	int bmcr, old_link = phydev->link;
-@@ -805,12 +833,18 @@ static int as21xxx_read_status(struct ph
+@@ -804,12 +832,18 @@
  			mii_stat1000_mod_linkmode_lpa_t(phydev->lp_advertising,
  							0);
  			mii_lpa_mod_linkmode_lpa_t(phydev->lp_advertising, 0);

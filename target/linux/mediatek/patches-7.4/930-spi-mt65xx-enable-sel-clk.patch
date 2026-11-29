@@ -10,9 +10,11 @@ Explicitly enable sel_clk to make SPI1 functional.
 Signed-off-by: Furong Xu <xfr@outlook.com>
 Signed-off-by: Chuanhong Guo <gch981213@gmail.com>
 ---
+ drivers/spi/spi-mt65xx.c | 7 +++++++
+ 1 file changed, 7 insertions(+), 0 deletions(-)
 --- a/drivers/spi/spi-mt65xx.c
 +++ b/drivers/spi/spi-mt65xx.c
-@@ -1289,8 +1289,15 @@ static int mtk_spi_probe(struct platform
+@@ -1287,8 +1287,15 @@
  	if (ret < 0)
  		return dev_err_probe(dev, ret, "failed to enable hclk\n");
  
