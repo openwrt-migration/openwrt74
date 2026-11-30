@@ -26,7 +26,7 @@ Signed-off-by: Alexandru Gagniuc <mr.nuke.me@gmail.com>
  #include <linux/phy.h>
  #include <linux/module.h>
  #include <linux/of.h>
-@@ -146,6 +147,12 @@
+@@ -149,6 +150,12 @@
  #define QCA8084_EPHY_ADDR3_MASK			GENMASK(19, 15)
  #define QCA8084_EPHY_LDO_EN			GENMASK(21, 20)
  
@@ -39,7 +39,7 @@ Signed-off-by: Alexandru Gagniuc <mr.nuke.me@gmail.com>
  MODULE_DESCRIPTION("Qualcomm Atheros QCA808X PHY driver");
  MODULE_AUTHOR("Matus Ujhelyi, Luo Jie");
  MODULE_LICENSE("GPL");
-@@ -169,6 +176,7 @@ struct qca808x_priv {
+@@ -172,6 +179,7 @@
  };
  
  struct qca808x_shared_priv {
@@ -47,7 +47,7 @@ Signed-off-by: Alexandru Gagniuc <mr.nuke.me@gmail.com>
  	struct clk *clk[PACKAGE_CLK_MAX];
  };
  
-@@ -837,10 +845,111 @@ static void qca808x_get_phy_stats(struct
+@@ -842,10 +850,111 @@
  	qcom_phy_get_stats(stats, priv->hw_stats);
  }
  
@@ -159,7 +159,7 @@ Signed-off-by: Alexandru Gagniuc <mr.nuke.me@gmail.com>
  	if (phydev->interface == PHY_INTERFACE_MODE_10G_QXGMII)
  		__set_bit(PHY_INTERFACE_MODE_10G_QXGMII,
  			  phydev->possible_interfaces);
-@@ -975,6 +1084,15 @@ static int qca8084_phy_package_probe_onc
+@@ -980,6 +1089,15 @@
  		shared_priv->clk[i] = clk;
  	}
  

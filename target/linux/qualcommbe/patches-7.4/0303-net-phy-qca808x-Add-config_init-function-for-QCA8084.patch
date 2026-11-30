@@ -24,9 +24,9 @@ Signed-off-by: Luo Jie <quic_luoj@quicinc.com>
 
 --- a/drivers/net/phy/qcom/qca808x.c
 +++ b/drivers/net/phy/qcom/qca808x.c
-@@ -94,6 +94,15 @@
- #define QCA8084_MMD3_CDT_NEAR_CTRL		0x807f
- #define QCA8084_CDT_NEAR_BYPASS			BIT(15)
+@@ -97,6 +97,15 @@
+ /* led_polarity_mode otherwise holds a PHY_LED_ACTIVE_* value */
+ #define QCA808X_PHY_LED_UNSET			-1
  
 +/* QCA8084 ADC clock edge */
 +#define QCA8084_ADC_CLK_SEL			0x8b80
@@ -40,7 +40,7 @@ Signed-off-by: Luo Jie <quic_luoj@quicinc.com>
  MODULE_DESCRIPTION("Qualcomm Atheros QCA808X PHY driver");
  MODULE_AUTHOR("Matus Ujhelyi, Luo Jie");
  MODULE_LICENSE("GPL");
-@@ -684,6 +693,34 @@ static void qca808x_get_phy_stats(struct
+@@ -689,6 +698,34 @@
  	qcom_phy_get_stats(stats, priv->hw_stats);
  }
  
@@ -75,7 +75,7 @@ Signed-off-by: Luo Jie <quic_luoj@quicinc.com>
  static struct phy_driver qca808x_driver[] = {
  {
  	/* Qualcomm QCA8081 */
-@@ -734,6 +771,7 @@ static struct phy_driver qca808x_driver[
+@@ -739,6 +776,7 @@
  	.soft_reset		= qca808x_soft_reset,
  	.cable_test_start	= qca808x_cable_test_start,
  	.cable_test_get_status	= qca808x_cable_test_get_status,
