@@ -10,6 +10,7 @@ FEATURES:=dt source-only squashfs nand usb
 SUBTARGETS:=en751221 en751627 en7528
 
 KERNEL_PATCHVER:=6.18
+KERNEL_TESTING_PATCHVER:=7.4
 
 define Target/Description
 	Build firmware image for EcoNet EN75xx MIPS based boards.
