@@ -10,12 +10,12 @@ including a reset for the receive path.
 
 Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 ---
- .../bindings/media/rockchip,rk3568-vicap.yaml | 100 +++++++++++++++++-
- 1 file changed, 96 insertions(+), 4 deletions(-)
+ Documentation/devicetree/bindings/media/rockchip,rk3568-vicap.yaml |   95 +++++++++-
+ 1 file changed, 94 insertions(+), 1 deletion(-)
 
 --- a/Documentation/devicetree/bindings/media/rockchip,rk3568-vicap.yaml
 +++ b/Documentation/devicetree/bindings/media/rockchip,rk3568-vicap.yaml
-@@ -19,11 +19,16 @@ description:
+@@ -23,12 +23,17 @@
    counterpart, but features six MIPI CSI-2 ports and additional connections
    to the image signal processor (ISP) blocks.
  
@@ -26,63 +26,19 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
    compatible:
      enum:
        - rockchip,rk3568-vicap
+       - rockchip,rk3576-vicap
        - rockchip,rk3588-vicap
 +      - rockchip,rv1126-vicap
 +      - rockchip,rv1126-vicap-lite
  
    reg:
      maxItems: 1
-@@ -32,7 +37,7 @@ properties:
-     maxItems: 1
+@@ -72,7 +77,95 @@
  
-   clocks:
--    minItems: 4
-+    minItems: 3
-     maxItems: 5
- 
-   clock-names:
-@@ -42,17 +47,17 @@ properties:
-       - const: dclk
-       - const: iclk
-       - const: iclk1
--    minItems: 4
-+    minItems: 3
- 
-   iommus:
-     maxItems: 1
- 
-   resets:
--    minItems: 5
-+    minItems: 4
-     maxItems: 9
- 
-   reset-names:
--    minItems: 5
-+    minItems: 4
-     maxItems: 9
- 
-   rockchip,grf:
-@@ -189,12 +194,15 @@ allOf:
-     then:
-       properties:
-         clocks:
-+          minItems: 4
-           maxItems: 4
- 
-         clock-names:
-+          minItems: 4
-           maxItems: 4
- 
-         resets:
-+          minItems: 5
-           maxItems: 5
- 
-         reset-names:
-@@ -249,6 +257,90 @@ allOf:
-             - const: irst4
-             - const: irst5
- 
-+  - if:
+   ports:
+     $ref: /schemas/graph.yaml#/properties/ports
+-    additionalProperties: false
++      - if:
 +      properties:
 +        compatible:
 +          contains:
@@ -90,9 +46,11 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 +    then:
 +      properties:
 +        clocks:
++          minItems: 3
 +          maxItems: 3
 +
 +        clock-names:
++          minItems: 3
 +          maxItems: 3
 +
 +        resets:
@@ -132,9 +90,11 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 +    then:
 +      properties:
 +        clocks:
++          minItems: 3
 +          maxItems: 3
 +
 +        clock-names:
++          minItems: 3
 +          maxItems: 3
 +
 +        resets:
@@ -166,6 +126,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 +
 +            port@11: false
 +
- additionalProperties: false
++additionalProperties: false
  
- examples:
+     properties:
+       "#address-cells":

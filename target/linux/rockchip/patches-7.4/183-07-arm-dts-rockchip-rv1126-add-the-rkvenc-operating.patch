@@ -18,7 +18,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 
 --- a/arch/arm/boot/dts/rockchip/rv1126.dtsi
 +++ b/arch/arm/boot/dts/rockchip/rv1126.dtsi
-@@ -236,6 +236,30 @@
+@@ -232,6 +232,30 @@
  		#clock-cells = <0>;
  	};
  
@@ -49,7 +49,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	grf: syscon@fe000000 {
  		compatible = "rockchip,rv1126-grf", "syscon", "simple-mfd";
  		reg = <0xfe000000 0x20000>;
-@@ -1297,6 +1321,8 @@
+@@ -1288,6 +1312,8 @@
  		clock-names = "axi", "ahb", "core";
  		assigned-clocks = <&cru ACLK_VENC>, <&cru CLK_VENC_CORE>;
  		assigned-clock-rates = <297000000>, <396000000>;

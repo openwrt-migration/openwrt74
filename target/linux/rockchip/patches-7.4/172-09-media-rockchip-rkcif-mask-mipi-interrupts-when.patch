@@ -18,14 +18,14 @@ status bit that the handler has read and cleared as handled.
 Assisted-by: LLM
 Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 ---
- .../rockchip/rkcif/rkcif-capture-mipi.c       | 19 +++++++++++++++++++
- .../rockchip/rkcif/rkcif-capture-mipi.h       |  2 ++
- .../media/platform/rockchip/rkcif/rkcif-dev.c |  3 +++
+ drivers/media/platform/rockchip/rkcif/rkcif-capture-mipi.c |   19 +++++++++++++
+ drivers/media/platform/rockchip/rkcif/rkcif-capture-mipi.h |    2 +
+ drivers/media/platform/rockchip/rkcif/rkcif-dev.c          |    3 ++
  3 files changed, 24 insertions(+)
 
 --- a/drivers/media/platform/rockchip/rkcif/rkcif-capture-mipi.c
 +++ b/drivers/media/platform/rockchip/rkcif/rkcif-capture-mipi.c
-@@ -810,6 +810,23 @@ static void rkcif_mipi_set_crop(struct r
+@@ -963,6 +963,23 @@
  	rkcif_mipi_stream_write(stream, RKCIF_MIPI_CROP_START, val);
  }
  
@@ -49,7 +49,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  irqreturn_t rkcif_mipi_isr(int irq, void *ctx)
  {
  	struct device *dev = ctx;
-@@ -823,6 +840,8 @@ irqreturn_t rkcif_mipi_isr(int irq, void
+@@ -976,6 +993,8 @@
  
  		intstat = rkcif_mipi_read(interface, RKCIF_MIPI_INTSTAT);
  		rkcif_mipi_write(interface, RKCIF_MIPI_INTSTAT, intstat);
@@ -60,7 +60,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  			struct rkcif_stream *stream = &interface->streams[j];
 --- a/drivers/media/platform/rockchip/rkcif/rkcif-capture-mipi.h
 +++ b/drivers/media/platform/rockchip/rkcif/rkcif-capture-mipi.h
-@@ -21,4 +21,6 @@ void rkcif_mipi_unregister(struct rkcif_
+@@ -22,4 +22,6 @@
  
  irqreturn_t rkcif_mipi_isr(int irq, void *ctx);
  
@@ -69,7 +69,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  #endif
 --- a/drivers/media/platform/rockchip/rkcif/rkcif-dev.c
 +++ b/drivers/media/platform/rockchip/rkcif/rkcif-dev.c
-@@ -301,6 +301,7 @@ static int rkcif_runtime_suspend(struct
+@@ -322,6 +322,7 @@
  	reset_control_assert(rkcif->reset);
  	udelay(5);
  	reset_control_deassert(rkcif->reset);
@@ -77,7 +77,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  	clk_bulk_disable_unprepare(rkcif->clks_num, rkcif->clks);
  
-@@ -318,6 +319,8 @@ static int rkcif_runtime_resume(struct d
+@@ -339,6 +340,8 @@
  		return ret;
  	}
  

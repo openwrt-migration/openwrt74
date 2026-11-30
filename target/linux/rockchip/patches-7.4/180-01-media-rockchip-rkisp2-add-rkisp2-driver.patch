@@ -53,41 +53,28 @@ Changes in v2:
 - split main/self path pads
 - remove cropping and scaling (it has been moved to params)
 ---
- MAINTAINERS                                   |   10 +
- drivers/media/platform/rockchip/Kconfig       |    1 +
- drivers/media/platform/rockchip/Makefile      |    1 +
- .../media/platform/rockchip/rkisp2/Kconfig    |   19 +
- .../media/platform/rockchip/rkisp2/Makefile   |   11 +
- .../platform/rockchip/rkisp2/rkisp2-capture.c | 1540 ++++++++
- .../platform/rockchip/rkisp2/rkisp2-common.c  |  180 +
- .../platform/rockchip/rkisp2/rkisp2-common.h  |  465 +++
- .../platform/rockchip/rkisp2/rkisp2-debug.c   |  220 ++
- .../platform/rockchip/rkisp2/rkisp2-dev.c     |  342 ++
- .../platform/rockchip/rkisp2/rkisp2-dmarx.c   |  706 ++++
- .../platform/rockchip/rkisp2/rkisp2-isp.c     |  826 ++++
- .../rockchip/rkisp2/rkisp2-regs-v2x.h         | 2588 +++++++++++++
- .../rockchip/rkisp2/rkisp2-regs-v3x.h         | 3383 +++++++++++++++++
- .../platform/rockchip/rkisp2/rkisp2-regs.h    | 1736 +++++++++
- .../uapi/linux/media/rockchip/rkisp2-config.h |   20 +
- include/uapi/linux/rkisp1-config.h            |    1 +
+ MAINTAINERS                                              |   10 
+ drivers/media/platform/rockchip/Kconfig                  |    1 
+ drivers/media/platform/rockchip/Makefile                 |    1 
+ drivers/media/platform/rockchip/rkisp2/Kconfig           |   19 
+ drivers/media/platform/rockchip/rkisp2/Makefile          |   11 
+ drivers/media/platform/rockchip/rkisp2/rkisp2-capture.c  | 1540 ++++++
+ drivers/media/platform/rockchip/rkisp2/rkisp2-common.c   |  180 
+ drivers/media/platform/rockchip/rkisp2/rkisp2-common.h   |  465 ++
+ drivers/media/platform/rockchip/rkisp2/rkisp2-debug.c    |  220 
+ drivers/media/platform/rockchip/rkisp2/rkisp2-dev.c      |  342 +
+ drivers/media/platform/rockchip/rkisp2/rkisp2-dmarx.c    |  706 +++
+ drivers/media/platform/rockchip/rkisp2/rkisp2-isp.c      |  826 +++
+ drivers/media/platform/rockchip/rkisp2/rkisp2-regs-v2x.h | 2588 +++++++++++
+ drivers/media/platform/rockchip/rkisp2/rkisp2-regs-v3x.h | 3383 +++++++++++++++
+ drivers/media/platform/rockchip/rkisp2/rkisp2-regs.h     | 1736 +++++++
+ include/uapi/linux/media/rockchip/rkisp2-config.h        |   20 
+ include/uapi/linux/rkisp1-config.h                       |    1 
  17 files changed, 12049 insertions(+)
- create mode 100644 drivers/media/platform/rockchip/rkisp2/Kconfig
- create mode 100644 drivers/media/platform/rockchip/rkisp2/Makefile
- create mode 100644 drivers/media/platform/rockchip/rkisp2/rkisp2-capture.c
- create mode 100644 drivers/media/platform/rockchip/rkisp2/rkisp2-common.c
- create mode 100644 drivers/media/platform/rockchip/rkisp2/rkisp2-common.h
- create mode 100644 drivers/media/platform/rockchip/rkisp2/rkisp2-debug.c
- create mode 100644 drivers/media/platform/rockchip/rkisp2/rkisp2-dev.c
- create mode 100644 drivers/media/platform/rockchip/rkisp2/rkisp2-dmarx.c
- create mode 100644 drivers/media/platform/rockchip/rkisp2/rkisp2-isp.c
- create mode 100644 drivers/media/platform/rockchip/rkisp2/rkisp2-regs-v2x.h
- create mode 100644 drivers/media/platform/rockchip/rkisp2/rkisp2-regs-v3x.h
- create mode 100644 drivers/media/platform/rockchip/rkisp2/rkisp2-regs.h
- create mode 100644 include/uapi/linux/media/rockchip/rkisp2-config.h
 
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
-@@ -22301,6 +22301,16 @@ F:	Documentation/userspace-api/media/v4l
+@@ -24351,6 +24351,16 @@
  F:	drivers/media/platform/rockchip/rkisp1
  F:	include/uapi/linux/rkisp1-config.h
  
@@ -106,14 +93,14 @@ Changes in v2:
  M:	Aurelien Jarno <aurelien@aurel32.net>
 --- a/drivers/media/platform/rockchip/Kconfig
 +++ b/drivers/media/platform/rockchip/Kconfig
-@@ -6,3 +6,4 @@ source "drivers/media/platform/rockchip/
+@@ -6,3 +6,4 @@
  source "drivers/media/platform/rockchip/rkcif/Kconfig"
  source "drivers/media/platform/rockchip/rkisp1/Kconfig"
  source "drivers/media/platform/rockchip/rkvdec/Kconfig"
 +source "drivers/media/platform/rockchip/rkisp2/Kconfig"
 --- a/drivers/media/platform/rockchip/Makefile
 +++ b/drivers/media/platform/rockchip/Makefile
-@@ -3,3 +3,4 @@ obj-y += rga/
+@@ -3,3 +3,4 @@
  obj-y += rkcif/
  obj-y += rkisp1/
  obj-y += rkvdec/
@@ -3627,7 +3614,7 @@ Changes in v2:
 +}
 --- /dev/null
 +++ b/drivers/media/platform/rockchip/rkisp2/rkisp2-isp.c
-@@ -0,0 +1,826 @@
+@@ -0,0 +1,827 @@
 +// SPDX-License-Identifier: (GPL-2.0-or-later OR MIT)
 +/*
 + * Rockchip ISP2 Driver - ISP Subdevice
@@ -4201,6 +4188,7 @@ Changes in v2:
 +}
 +
 +static int rkisp2_isp_set_fmt(struct v4l2_subdev *sd,
++			      const struct v4l2_subdev_client_info *ci,
 +			      struct v4l2_subdev_state *sd_state,
 +			      struct v4l2_subdev_format *fmt)
 +{
@@ -12195,7 +12183,7 @@ Changes in v2:
 +#endif /* _UAPI_RKISP2_CONFIG_H */
 --- a/include/uapi/linux/rkisp1-config.h
 +++ b/include/uapi/linux/rkisp1-config.h
-@@ -202,6 +202,7 @@ enum rkisp1_cif_isp_version {
+@@ -207,6 +207,7 @@
  	RKISP1_V12,
  	RKISP1_V13,
  	RKISP1_V_IMX8MP,

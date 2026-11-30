@@ -1,4 +1,4 @@
-From 8f7a5b649f56e502c9901e79ee3bccb2891581c5 Mon Sep 17 00:00:00 2001
+From ffc2ce81ff682865265804a39cf7887a85dcc5a1 Mon Sep 17 00:00:00 2001
 From: Daniel Golle <daniel@makrotopia.org>
 Date: Fri, 16 Oct 2026 23:54:17 +0100
 Subject: [PATCH] media: rockchip: rkisp2: Read raw frames from VICAP on the
@@ -12,46 +12,29 @@ passed on without user space.
 Move the readback start and stop sequence and the buffer queueing into
 helpers, bind the VICAP subdevice with an async notifier and feed every
 completed frame to the first readback channel when the first capture
-stream starts. The VICAP writes the frames in the 16-bit Bayer format
-of the sensor's order, the MSB-justified words the readback takes. Let
-the link from the first readback node to the ISP decide who supplies
-the frames: the link is created disabled on SoCs with a VICAP frame
-source and takes the VICAP input as long as it stays disabled. Select
-the readback input before the first trigger, as the hardware drops the
-trigger of the write that changes the input mode in about 7 % of the
-stream starts.
-
-The readback engine takes the physical address the VICAP DMA writes the
-frame to. While the ISP IOMMU is on the identity domain that base
-translates 1:1, but a translated domain attached to the ISP faults on
-it, so every shared buffer is mapped into the current domain at its own
-physical address and unmapped at release while the group is still on
-that domain. Detaching or re-attaching the domain instead would
-reprogram the SMMU while the ISP is streaming.
-
-The readback input selection is normally made when the first capture
-output starts streaming, and the in-kernel feed can run without any
-capture output, so the VICAP start selects the readback input as well
-and latches it with the soft update the capture path uses. A mi_raw
-debugfs dump shows the readback configuration.
+stream starts. Let the link from the first readback node to the ISP
+decide who supplies the frames: the link is created disabled on SoCs
+with a VICAP frame source and takes the VICAP input as long as it stays
+disabled. Select the readback input before the first trigger, as the
+hardware drops the trigger of the write that changes the input mode in
+about 7 % of the stream starts.
 
 Assisted-by: LLM
 Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 ---
  .../media/platform/rockchip/rkisp2/Makefile   |   3 +-
  .../platform/rockchip/rkisp2/rkisp2-capture.c |   4 +-
- .../platform/rockchip/rkisp2/rkisp2-common.h  |  37 ++
- .../platform/rockchip/rkisp2/rkisp2-debug.c   |  22 +-
+ .../platform/rockchip/rkisp2/rkisp2-common.h  |  37 +++
  .../platform/rockchip/rkisp2/rkisp2-dev.c     |   9 +-
- .../platform/rockchip/rkisp2/rkisp2-dmarx.c   | 183 ++++++++--
- .../platform/rockchip/rkisp2/rkisp2-isp.c     |  91 +++--
- .../platform/rockchip/rkisp2/rkisp2-vicap.c   | 331 ++++++++++++++++++
- 8 files changed, 617 insertions(+), 63 deletions(-)
+ .../platform/rockchip/rkisp2/rkisp2-dmarx.c   | 183 +++++++++---
+ .../platform/rockchip/rkisp2/rkisp2-isp.c     |  91 ++++--
+ .../platform/rockchip/rkisp2/rkisp2-vicap.c   | 279 ++++++++++++++++++
+ 7 files changed, 544 insertions(+), 62 deletions(-)
  create mode 100644 drivers/media/platform/rockchip/rkisp2/rkisp2-vicap.c
 
 --- a/drivers/media/platform/rockchip/rkisp2/Makefile
 +++ b/drivers/media/platform/rockchip/rkisp2/Makefile
-@@ -7,7 +7,8 @@ rockchip-isp2-y := rkisp2-capture.o \
+@@ -7,7 +7,8 @@
             rkisp2-isp.o \
             rkisp2-params.o \
  	   rkisp2-resizer.o \
@@ -63,7 +46,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
 --- a/drivers/media/platform/rockchip/rkisp2/rkisp2-capture.c
 +++ b/drivers/media/platform/rockchip/rkisp2/rkisp2-capture.c
-@@ -912,6 +912,8 @@ static void rkisp2_cap_stream_enable(str
+@@ -912,6 +912,8 @@
  	if (!other->is_streaming) {
  		u32 reg;
  
@@ -72,7 +55,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  		/* Force cfg update.  */
  		reg = rkisp2_read(rkisp2, RKISP2_CIF_MI_INIT)
  		    & RKISP2_CIF_MI_INIT_MP_OUTPUT_MASK;
-@@ -968,7 +970,7 @@ static void rkisp2_pipeline_stream_disab
+@@ -961,7 +963,7 @@
  	 * If the other capture is streaming, isp and sensor nodes shouldn't
  	 * be disabled, skip them.
  	 */
@@ -91,23 +74,23 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  #include <linux/media/rockchip/rkisp2-config.h>
  #include <media/media-device.h>
  #include <media/media-entity.h>
-@@ -149,6 +150,7 @@ enum rkisp2_feature {
-  * @features: bitmask of rkisp2_feature features implemented by the ISP
+@@ -157,6 +158,7 @@
   * @max_width: maximum input frame width
   * @max_height: maximum input frame height
+  * @rdbk_extra_lines: lines added to the raw readback frame
 + * @vicap_compatible: compatible of the VICAP node that feeds the readback
   *
   * This structure contains information about the ISP specific to a particular
   * ISP model, version, or integration in a particular SoC.
-@@ -162,6 +164,7 @@ struct rkisp2_info {
- 	unsigned int features;
+@@ -171,6 +173,7 @@
  	unsigned int max_width;
  	unsigned int max_height;
+ 	unsigned int rdbk_extra_lines;
 +	const char *vicap_compatible;
  };
  
  /*
-@@ -205,11 +208,13 @@ struct rkisp2_vdev_node {
+@@ -214,11 +217,13 @@
   * @vb:		vb2 buffer
   * @queue:	entry of the buffer in the queue
   * @buff_addr:	dma addresses of each plane, used only by the capture devices: selfpath, mainpath
@@ -121,7 +104,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  };
  
  /*
-@@ -274,6 +279,10 @@ struct rkisp2_dmarx_chan {
+@@ -283,6 +288,10 @@
  	const struct rkisp2_rawrd_cfg *cfg;
  	enum rkisp2_rawrd_id id;
  	bool streaming;
@@ -132,7 +115,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  };
  
  struct rkisp2_dmarx {
-@@ -281,6 +290,14 @@ struct rkisp2_dmarx {
+@@ -290,6 +299,14 @@
  	unsigned int num_chans;
  };
  
@@ -147,7 +130,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  /*
   * struct rkisp2_capture - ISP capture video device
   *
-@@ -470,6 +487,7 @@ struct rkisp2_debug {
+@@ -479,6 +496,7 @@
   * @resizer_devs:  resizer sub-devices
   * @capture_devs:  capture devices
   * @dmarx:	   ISP memory read device
@@ -155,7 +138,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
   * @params:	   ISP parameters metadata output device
   * @stats:	   ISP statistics metadata capture device
   * @pipe:	   media pipeline
-@@ -496,6 +514,7 @@ struct rkisp2_device {
+@@ -505,6 +523,7 @@
  	struct rkisp2_resizer resizer_devs[2];
  	struct rkisp2_capture capture_devs[2];
  	struct rkisp2_dmarx dmarx;
@@ -163,15 +146,15 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	struct rkisp2_params params;
  	struct rkisp2_stats stats;
  	struct media_pipeline pipe;
-@@ -603,6 +622,7 @@ irqreturn_t rkisp2_capture_isr(int irq,
+@@ -611,6 +630,7 @@
+ irqreturn_t rkisp2_capture_isr(int irq, void *ctx);
  irqreturn_t rkisp2_mipi_isr(int irq, void *ctx);
  void rkisp2_dmarx_isr(struct rkisp2_device *rkisp2);
- bool rkisp2_dmarx_input_idle(struct rkisp2_device *rkisp2);
 +void rkisp2_dmarx_select_input(struct rkisp2_device *rkisp2);
  void rkisp2_params_isr(struct rkisp2_params *params);
  irqreturn_t rkisp2_stats_isr_eof(struct rkisp2_stats *stats);
  
-@@ -614,6 +634,23 @@ int rkisp2_isp_register(struct rkisp2_de
+@@ -622,6 +642,23 @@
  void rkisp2_isp_unregister(struct rkisp2_device *rkisp2);
  int rkisp2_dmarx_register(struct rkisp2_device *rkisp2);
  void rkisp2_dmarx_unregister(struct rkisp2_device *rkisp2);
@@ -195,54 +178,9 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  int rkisp2_params_register(struct rkisp2_device *rkisp2);
  void rkisp2_params_unregister(struct rkisp2_device *rkisp2);
---- a/drivers/media/platform/rockchip/rkisp2/rkisp2-debug.c
-+++ b/drivers/media/platform/rockchip/rkisp2/rkisp2-debug.c
-@@ -31,7 +31,7 @@ struct rkisp2_debug_register {
- }
- 
- /* Keep this up-to-date when adding new registers. */
--#define RKISP2_MAX_REG_LENGTH		21
-+#define RKISP2_MAX_REG_LENGTH		22
- 
- static int rkisp2_debug_dump_regs(struct rkisp2_device *rkisp2,
- 				  struct seq_file *m, unsigned int offset,
-@@ -103,6 +103,24 @@ static int rkisp2_debug_dump_isp_regs_sh
- }
- DEFINE_SHOW_ATTRIBUTE(rkisp2_debug_dump_isp_regs);
- 
-+static int rkisp2_debug_dump_mi_raw_show(struct seq_file *m, void *p)
-+{
-+	static const struct rkisp2_debug_register registers[] = {
-+		{ CSI2RX_CTRL0, 0, "CSI2RX_CTRL0" },
-+		{ CSI2RX_DATA_IDS_1, 0, "CSI2RX_DATA_IDS_1" },
-+		{ CSI2RX_RAW_RD_CTRL, 0, "CSI2RX_RAW_RD_CTRL" },
-+		{ CSI2RX_RAW_RD_PIC_SIZE, 0, "CSI2RX_RAW_RD_PIC_SIZE" },
-+		{ MI_RAW2_RD_BASE, MI_RAW2_RD_BASE_SHD, "MI_RAW2_RD_BASE" },
-+		{ MI_RAW2_RD_LENGTH, 0, "MI_RAW2_RD_LENGTH" },
-+		{ MI_RD_CTRL2, 0, "MI_RD_CTRL2" },
-+		{ /* Sentinel */ },
-+	};
-+	struct rkisp2_device *rkisp2 = m->private;
-+
-+	return rkisp2_debug_dump_regs(rkisp2, m, 0, registers);
-+}
-+DEFINE_SHOW_ATTRIBUTE(rkisp2_debug_dump_mi_raw);
-+
- static int rkisp2_debug_dump_mi_mp_show(struct seq_file *m, void *p)
- {
- 	static const struct rkisp2_debug_register registers[] = {
-@@ -226,6 +244,8 @@ void rkisp2_debug_init(struct rkisp2_dev
- 			    &rkisp2_debug_dump_isp_regs_fops);
- 	debugfs_create_file("mi_mp", 0444, regs_dir, rkisp2,
- 			    &rkisp2_debug_dump_mi_mp_fops);
-+	debugfs_create_file("mi_raw", 0444, regs_dir, rkisp2,
-+			    &rkisp2_debug_dump_mi_raw_fops);
- }
- 
- void rkisp2_debug_cleanup(struct rkisp2_device *rkisp2)
 --- a/drivers/media/platform/rockchip/rkisp2/rkisp2-dev.c
 +++ b/drivers/media/platform/rockchip/rkisp2/rkisp2-dev.c
-@@ -115,7 +115,8 @@ static int rkisp2_create_links(struct rk
+@@ -115,7 +115,8 @@
  	for (i = 0; i < rkisp2->dmarx.num_chans; i++) {
  		struct media_entity *source =
  			&rkisp2->dmarx.chan[i].vnode.vdev.entity;
@@ -252,7 +190,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  		ret = media_create_pad_link(source, 0,
  					    &rkisp2->isp.sd.entity,
-@@ -150,6 +151,7 @@ static void rkisp2_entities_unregister(s
+@@ -150,6 +151,7 @@
  {
  	rkisp2_stats_unregister(rkisp2);
  	rkisp2_params_unregister(rkisp2);
@@ -260,7 +198,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	rkisp2_dmarx_unregister(rkisp2);
  	rkisp2_capture_devs_unregister(rkisp2);
  	rkisp2_isp_unregister(rkisp2);
-@@ -173,6 +175,10 @@ static int rkisp2_entities_register(stru
+@@ -173,6 +175,10 @@
  	if (ret)
  		goto error;
  
@@ -271,10 +209,10 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	ret = rkisp2_params_register(rkisp2);
  	if (ret)
  		goto error;
-@@ -227,6 +233,7 @@ static const struct rkisp2_info rv1126_i
- 		    RKISP2_FEATURE_RAWRD_CLK | RKISP2_FEATURE_RAWRD_RESET,
+@@ -228,6 +234,7 @@
  	.max_width = 4416,
  	.max_height = 3312,
+ 	.rdbk_extra_lines = RKISP2_ISP20_RDBK_EXTRA_LINES,
 +	.vicap_compatible = "rockchip,rv1126-vicap",
  };
  
@@ -291,7 +229,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  static const struct rkisp2_dmarx_fmt rkisp2_rawrd_formats[] = {
  	{
  		.fourcc = V4L2_PIX_FMT_SRGGB8,
-@@ -332,19 +335,25 @@ void rkisp2_dmarx_isr(struct rkisp2_devi
+@@ -313,19 +316,25 @@
  		spin_lock(&chan->buf_lock);
  		done = chan->curr_buf;
  		chan->curr_buf = NULL;
@@ -319,7 +257,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  		dev_dbg(rkisp2->dev, "%s: %s buffer %pad done\n",
  			__func__, chan->cfg->name, &done->buff_addr[0]);
  	}
-@@ -391,36 +400,53 @@ static int rkisp2_rawrd_buf_init(struct
+@@ -372,36 +381,53 @@
  	return 0;
  }
  
@@ -386,7 +324,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	/*
  	 * TODO Use stream counter to stop/start all video nodes when all are
  	 * started / one is stopped
-@@ -428,6 +454,19 @@ static void rkisp2_rawrd_stop_streaming(
+@@ -409,6 +435,19 @@
  	 * writing 0 is ok for now
  	 */
  	rkisp2_write(rkisp2, MI_RD_CTRL2, 0);
@@ -406,7 +344,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  	v4l2_pipeline_pm_put(entity);
  	pm_runtime_put(rkisp2->dev);
-@@ -435,18 +474,41 @@ static void rkisp2_rawrd_stop_streaming(
+@@ -416,18 +455,41 @@
  	mutex_unlock(&rkisp2->stream_lock);
  }
  
@@ -450,7 +388,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	ret = video_device_pipeline_start(&chan->vnode.vdev, &rkisp2->pipe);
  	if (ret)
  		goto err_unlock;
-@@ -459,25 +521,7 @@ static int rkisp2_rawrd_start_streaming(
+@@ -440,25 +502,7 @@
  	if (ret)
  		goto err_pm_put;
  
@@ -477,7 +415,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  	mutex_unlock(&rkisp2->stream_lock);
  	return 0;
-@@ -492,6 +536,72 @@ err_unlock:
+@@ -473,6 +517,72 @@
  	return ret;
  }
  
@@ -550,7 +488,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  static const struct vb2_ops rkisp2_rawrd_vb2_ops = {
  	.queue_setup = rkisp2_rawrd_queue_setup,
  	.buf_prepare = rkisp2_rawrd_buf_prepare,
-@@ -691,6 +801,7 @@ int rkisp2_dmarx_register(struct rkisp2_
+@@ -672,6 +782,7 @@
  		chan->fmt_cnt = ARRAY_SIZE(rkisp2_rawrd_formats);
  		chan->id = i;
  		spin_lock_init(&chan->buf_lock);
@@ -569,7 +507,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  {
  	struct media_entity *entity = &isp->sd.entity;
  	struct media_link *link;
-@@ -50,8 +50,23 @@ static u16 rkisp2_isp_get_active_sink_pa
+@@ -50,8 +50,23 @@
  		}
  	}
  
@@ -594,7 +532,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  }
  
  /* ----------------------------------------------------------------------------
-@@ -662,41 +677,62 @@ static const struct v4l2_subdev_pad_ops
+@@ -667,41 +682,62 @@
   * Stream operations
   */
  
@@ -675,7 +613,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	}
  
  	isp->frame_sequence = -1;
-@@ -711,16 +747,25 @@ static int rkisp2_isp_s_stream(struct v4
+@@ -716,16 +752,25 @@
  	if (ret)
  		goto out_unlock;
  
@@ -706,13 +644,13 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
 --- /dev/null
 +++ b/drivers/media/platform/rockchip/rkisp2/rkisp2-vicap.c
-@@ -0,0 +1,331 @@
+@@ -0,0 +1,279 @@
 +// SPDX-License-Identifier: (GPL-2.0-or-later OR MIT)
 +/*
 + * Rockchip ISP2 Driver - raw frames from the VICAP driver
 + */
 +
-+#include <linux/iommu.h>
++#include <linux/dma-mapping.h>
 +#include <linux/of.h>
 +#include <linux/platform_data/media/rkcif-toisp.h>
 +#include <linux/slab.h>
@@ -724,37 +662,25 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 +struct rkisp2_vicap_buf {
 +	struct list_head entry;
 +	struct rkisp2_buffer rbuf;
-+	/* the iommu domain the buffer is mapped into, if any */
-+	struct iommu_domain *iommu;
-+	size_t iommu_size;
++	struct sg_table *sgt;
 +};
 +
-+/* the readback takes unpacked samples MSB-justified in 16-bit words */
-+static const struct rkisp2_vicap_fmt {
++static const struct {
 +	u32 mbus_code;
 +	u32 fourcc;
-+	u32 vicap_fourcc;
 +} rkisp2_vicap_fmts[] = {
-+	{ MEDIA_BUS_FMT_SRGGB8_1X8, V4L2_PIX_FMT_SRGGB8, V4L2_PIX_FMT_SRGGB8 },
-+	{ MEDIA_BUS_FMT_SBGGR8_1X8, V4L2_PIX_FMT_SBGGR8, V4L2_PIX_FMT_SBGGR8 },
-+	{ MEDIA_BUS_FMT_SGRBG8_1X8, V4L2_PIX_FMT_SGRBG8, V4L2_PIX_FMT_SGRBG8 },
-+	{ MEDIA_BUS_FMT_SGBRG8_1X8, V4L2_PIX_FMT_SGBRG8, V4L2_PIX_FMT_SGBRG8 },
-+	{ MEDIA_BUS_FMT_SRGGB10_1X10, V4L2_PIX_FMT_SRGGB10,
-+	  V4L2_PIX_FMT_SRGGB16 },
-+	{ MEDIA_BUS_FMT_SBGGR10_1X10, V4L2_PIX_FMT_SBGGR10,
-+	  V4L2_PIX_FMT_SBGGR16 },
-+	{ MEDIA_BUS_FMT_SGRBG10_1X10, V4L2_PIX_FMT_SGRBG10,
-+	  V4L2_PIX_FMT_SGRBG16 },
-+	{ MEDIA_BUS_FMT_SGBRG10_1X10, V4L2_PIX_FMT_SGBRG10,
-+	  V4L2_PIX_FMT_SGBRG16 },
-+	{ MEDIA_BUS_FMT_SRGGB12_1X12, V4L2_PIX_FMT_SRGGB12,
-+	  V4L2_PIX_FMT_SRGGB16 },
-+	{ MEDIA_BUS_FMT_SBGGR12_1X12, V4L2_PIX_FMT_SBGGR12,
-+	  V4L2_PIX_FMT_SBGGR16 },
-+	{ MEDIA_BUS_FMT_SGRBG12_1X12, V4L2_PIX_FMT_SGRBG12,
-+	  V4L2_PIX_FMT_SGRBG16 },
-+	{ MEDIA_BUS_FMT_SGBRG12_1X12, V4L2_PIX_FMT_SGBRG12,
-+	  V4L2_PIX_FMT_SGBRG16 },
++	{ MEDIA_BUS_FMT_SRGGB8_1X8, V4L2_PIX_FMT_SRGGB8 },
++	{ MEDIA_BUS_FMT_SBGGR8_1X8, V4L2_PIX_FMT_SBGGR8 },
++	{ MEDIA_BUS_FMT_SGRBG8_1X8, V4L2_PIX_FMT_SGRBG8 },
++	{ MEDIA_BUS_FMT_SGBRG8_1X8, V4L2_PIX_FMT_SGBRG8 },
++	{ MEDIA_BUS_FMT_SRGGB10_1X10, V4L2_PIX_FMT_SRGGB10 },
++	{ MEDIA_BUS_FMT_SBGGR10_1X10, V4L2_PIX_FMT_SBGGR10 },
++	{ MEDIA_BUS_FMT_SGRBG10_1X10, V4L2_PIX_FMT_SGRBG10 },
++	{ MEDIA_BUS_FMT_SGBRG10_1X10, V4L2_PIX_FMT_SGBRG10 },
++	{ MEDIA_BUS_FMT_SRGGB12_1X12, V4L2_PIX_FMT_SRGGB12 },
++	{ MEDIA_BUS_FMT_SBGGR12_1X12, V4L2_PIX_FMT_SBGGR12 },
++	{ MEDIA_BUS_FMT_SGRBG12_1X12, V4L2_PIX_FMT_SGRBG12 },
++	{ MEDIA_BUS_FMT_SGBRG12_1X12, V4L2_PIX_FMT_SGBRG12 },
 +};
 +
 +static int rkisp2_vicap_call(struct rkisp2_vicap *vicap, unsigned int cmd,
@@ -778,41 +704,21 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 +{
 +	struct rkisp2_vicap *vicap = priv;
 +	struct rkisp2_vicap_buf *buf;
-+	struct iommu_domain *dom;
++	int ret;
 +
 +	buf = kzalloc(sizeof(*buf), GFP_KERNEL);
 +	if (!buf)
 +		return -ENOMEM;
 +
-+	/*
-+	 * The readback engine programs the physical buffer base (the
-+	 * address the CIF DMA writes the frame to), the same scheme
-+	 * the capture path uses. While the ISP's IOMMU is in the
-+	 * default identity (passthrough) domain, the base translates
-+	 * 1:1. If a translated domain has been attached to the ISP
-+	 * instead, the physical address is not mapped and the
-+	 * readback faults. Map the buffer into the current domain at
-+	 * its own physical address so the base is valid in both
-+	 * cases. The domain must not be detached or re-attached here:
-+	 * that reprograms the SMMU while the ISP is streaming.
-+	 */
-+	dom = iommu_get_domain_for_dev(vicap->rkisp2->dev);
-+	if (dom && (dom->type & __IOMMU_DOMAIN_PAGING) &&
-+	    dom->ops && dom->ops->map_pages) {
-+		buf->iommu = dom;
-+		buf->iommu_size = frame->sgt->sgl[0].length;
-+		if (iommu_map(dom, frame->addr, frame->addr,
-+			      buf->iommu_size, IOMMU_READ | IOMMU_WRITE,
-+			      GFP_KERNEL)) {
-+			dev_warn(vicap->rkisp2->dev,
-+				 "VICAP: could not map readback buf 0x%llx\n",
-+				 (unsigned long long)frame->addr);
-+			buf->iommu = NULL;
-+		}
++	ret = dma_map_sgtable(vicap->rkisp2->dev, frame->sgt, DMA_TO_DEVICE, 0);
++	if (ret) {
++		kfree(buf);
++		return ret;
 +	}
 +
++	buf->sgt = frame->sgt;
 +	buf->rbuf.ext_cookie = frame->cookie;
-+	buf->rbuf.buff_addr[0] = frame->addr;
++	buf->rbuf.buff_addr[0] = sg_dma_address(frame->sgt->sgl);
 +	INIT_LIST_HEAD(&buf->rbuf.queue);
 +	list_add_tail(&buf->entry, &vicap->bufs);
 +
@@ -825,16 +731,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 +	struct rkisp2_vicap_buf *buf, *tmp;
 +
 +	list_for_each_entry_safe(buf, tmp, &vicap->bufs, entry) {
-+		/*
-+		 * Only unmap if the domain is still the one the buffer
-+		 * was mapped into; the group may have been switched to
-+		 * a different domain (or back to the default) in the
-+		 * meantime, in which case the mapping is gone with it.
-+		 */
-+		if (buf->iommu &&
-+		    buf->iommu == iommu_get_domain_for_dev(vicap->rkisp2->dev))
-+			iommu_unmap(buf->iommu, buf->rbuf.buff_addr[0],
-+				    buf->iommu_size);
++		dma_unmap_sgtable(vicap->rkisp2->dev, buf->sgt, DMA_TO_DEVICE, 0);
 +		list_del(&buf->entry);
 +		kfree(buf);
 +	}
@@ -863,15 +760,15 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 +	.frame = rkisp2_vicap_frame,
 +};
 +
-+static const struct rkisp2_vicap_fmt *rkisp2_vicap_find_fmt(u32 mbus_code)
++static u32 rkisp2_vicap_fourcc(u32 mbus_code)
 +{
 +	unsigned int i;
 +
 +	for (i = 0; i < ARRAY_SIZE(rkisp2_vicap_fmts); i++)
 +		if (rkisp2_vicap_fmts[i].mbus_code == mbus_code)
-+			return &rkisp2_vicap_fmts[i];
++			return rkisp2_vicap_fmts[i].fourcc;
 +
-+	return NULL;
++	return 0;
 +}
 +
 +bool rkisp2_vicap_available(struct rkisp2_device *rkisp2)
@@ -891,17 +788,16 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 +		.ops = &rkisp2_vicap_ops,
 +		.priv = vicap,
 +	};
-+	const struct rkisp2_vicap_fmt *vfmt;
 +	struct rkcif_toisp_format format;
-+	u32 reg;
++	u32 fourcc;
 +	int ret;
 +
 +	ret = rkisp2_vicap_call(vicap, RKCIF_TOISP_CMD_FORMAT_GET, &format);
 +	if (ret)
 +		return ret;
 +
-+	vfmt = rkisp2_vicap_find_fmt(format.mbus_code);
-+	if (!vfmt || format.mbus_code != fmt->code ||
++	fourcc = rkisp2_vicap_fourcc(format.mbus_code);
++	if (!fourcc || format.mbus_code != fmt->code ||
 +	    format.width != fmt->width || format.height != fmt->height) {
 +		dev_err(rkisp2->dev,
 +			"VICAP provides %ux%u code 0x%04x, ISP sink is %ux%u code 0x%04x\n",
@@ -910,25 +806,15 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 +		return -EPIPE;
 +	}
 +
-+	ret = rkisp2_dmarx_ext_start(rkisp2, vfmt->fourcc, format.width,
++	ret = rkisp2_dmarx_ext_start(rkisp2, fourcc, format.width,
 +				     format.height);
 +	if (ret)
 +		return ret;
 +
-+	/*
-+	 * The feed can run without a capture output, which is where the
-+	 * readback input is normally selected; the soft update latches
-+	 * the selection like the capture path does.
-+	 */
-+	rkisp2_dmarx_select_input(rkisp2);
-+	reg = rkisp2_read(rkisp2, RKISP2_CIF_MI_INIT) &
-+	      RKISP2_CIF_MI_INIT_MP_OUTPUT_MASK;
-+	reg |= RKISP2_CIF_MI_INIT_SOFT_UPD;
-+	rkisp2_write(rkisp2, RKISP2_CIF_MI_INIT, reg);
-+
-+	start.cfg.pixelformat = vfmt->vicap_fourcc;
++	start.cfg.pixelformat = fourcc;
 +	start.cfg.width = format.width;
 +	start.cfg.height = format.height;
++	start.cfg.extra_lines = rkisp2->info->rdbk_extra_lines;
 +	ret = rkisp2_vicap_call(vicap, RKCIF_TOISP_CMD_START, &start);
 +	if (!ret && start.cfg.bytesperline != chan->pix.plane_fmt[0].bytesperline) {
 +		rkisp2_vicap_call(vicap, RKCIF_TOISP_CMD_STOP, NULL);
