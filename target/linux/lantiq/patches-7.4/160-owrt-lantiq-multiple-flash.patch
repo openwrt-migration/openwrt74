@@ -20,7 +20,7 @@ Signed-off-by: Maikel Bloemendal <openwrt@maikelenyvonne.nl>
  #include <linux/of.h>
  
  #include <lantiq_soc.h>
-@@ -36,13 +37,16 @@ enum {
+@@ -36,13 +37,16 @@
  	LTQ_NOR_NORMAL
  };
  
@@ -40,7 +40,7 @@ Signed-off-by: Maikel Bloemendal <openwrt@maikelenyvonne.nl>
  
  static map_word
  ltq_read16(struct map_info *map, unsigned long adr)
-@@ -105,12 +109,41 @@ ltq_copy_to(struct map_info *map, unsign
+@@ -105,12 +109,41 @@
  	spin_unlock_irqrestore(&ebu_lock, flags);
  }
  
@@ -81,9 +81,9 @@ Signed-off-by: Maikel Bloemendal <openwrt@maikelenyvonne.nl>
 +	};
 +	const char **type;
  
- 	ltq_mtd = devm_kzalloc(&pdev->dev, sizeof(struct ltq_mtd), GFP_KERNEL);
+ 	ltq_mtd = devm_kzalloc_obj(&pdev->dev, struct ltq_mtd);
  	if (!ltq_mtd)
-@@ -118,68 +151,89 @@ ltq_mtd_probe(struct platform_device *pd
+@@ -118,67 +151,89 @@
  
  	platform_set_drvdata(pdev, ltq_mtd);
  
@@ -91,8 +91,7 @@ Signed-off-by: Maikel Bloemendal <openwrt@maikelenyvonne.nl>
 -	if (IS_ERR(ltq_mtd->map->virt))
 -		return PTR_ERR(ltq_mtd->map->virt);
 -
--	ltq_mtd->map = devm_kzalloc(&pdev->dev, sizeof(struct map_info),
--				    GFP_KERNEL);
+-	ltq_mtd->map = devm_kzalloc_obj(&pdev->dev, struct map_info);
 -	if (!ltq_mtd->map)
 -		return -ENOMEM;
 -
@@ -121,7 +120,7 @@ Signed-off-by: Maikel Bloemendal <openwrt@maikelenyvonne.nl>
 +		printk(KERN_NOTICE "lantiq nor flash device: %.8llx at %.8llx\n",
 +		       (unsigned long long)resource_size(&pdev->resource[i]),
 +		       (unsigned long long)pdev->resource[i].start);
-+	
++
 +		if (!devm_request_mem_region(&pdev->dev,
 +			pdev->resource[i].start,
 +			resource_size(&pdev->resource[i]),
