@@ -51,7 +51,7 @@ Signed-off-by: William Qiu <william.qiu@starfivetech.com>
  
  /* CAN registers set */
  enum canfd_device_reg {
-@@ -124,7 +126,7 @@ enum canfd_reg_bitchange {
+@@ -124,7 +126,7 @@
  	CAN_FD_SET_BEIF_MASK        =   0x01,
  	CAN_FD_OFF_EPIE_MASK        =   0xdf,
  	CAN_FD_OFF_BEIE_MASK        =   0xfd,
@@ -60,7 +60,7 @@ Signed-off-by: William Qiu <william.qiu@starfivetech.com>
  	CAN_FD_SET_EWL_MASK         =   0x0b,
  	CAN_FD_SET_KOER_MASK        =   0xe0,
  	CAN_FD_SET_BIT_ERROR_MASK   =   0x20,
-@@ -366,12 +368,8 @@ static int can_rx(struct net_device *nde
+@@ -366,12 +368,8 @@
  	struct can_frame *cf;
  	struct sk_buff *skb;
  	u32 can_id;
@@ -74,7 +74,7 @@ Signed-off-by: William Qiu <william.qiu@starfivetech.com>
  	control = can_ioread8(priv->reg_base + CANFD_RBUF_CTL_OFFSET);
  	can_id = priv->read_reg(priv, CANFD_RUBF_ID_OFFSET);
  	dlc = can_ioread8(priv->reg_base + CANFD_RBUF_CTL_OFFSET) & CAN_FD_SET_DLC_MASK;
-@@ -403,7 +401,7 @@ static int can_rx(struct net_device *nde
+@@ -403,7 +401,7 @@
  	canfd_reigister_set_bit(priv, CANFD_RCTRL_OFFSET, CAN_FD_SET_RREL_MASK);
  	stats->rx_bytes += can_fd_dlc2len(cf->can_dlc);
  	stats->rx_packets++;
@@ -83,7 +83,7 @@ Signed-off-by: William Qiu <william.qiu@starfivetech.com>
  
  	return 1;
  }
-@@ -419,9 +417,9 @@ static int canfd_rx(struct net_device *n
+@@ -419,9 +417,9 @@
  	int i;
  
  	rx_status = can_ioread8(priv->reg_base + CANFD_RCTRL_OFFSET);
@@ -94,7 +94,7 @@ Signed-off-by: William Qiu <william.qiu@starfivetech.com>
  	control = can_ioread8(priv->reg_base + CANFD_RBUF_CTL_OFFSET);
  	can_id = priv->read_reg(priv, CANFD_RUBF_ID_OFFSET);
  	dlc = can_ioread8(priv->reg_base + CANFD_RBUF_CTL_OFFSET) & CAN_FD_SET_DLC_MASK;
-@@ -557,6 +555,8 @@ static netdev_tx_t canfd_driver_start_xm
+@@ -557,6 +555,8 @@
  	if (can_dropped_invalid_skb(ndev, skb))
  		return NETDEV_TX_OK;
  
@@ -103,7 +103,7 @@ Signed-off-by: William Qiu <william.qiu@starfivetech.com>
  	switch (priv->tx_mode) {
  	case XMIT_FULL:
  		return NETDEV_TX_BUSY;
-@@ -837,46 +837,56 @@ static irqreturn_t canfd_interrupt(int i
+@@ -837,46 +837,56 @@
  {
  	struct net_device *ndev = (struct net_device *)dev_id;
  	struct ipms_canfd_priv *priv = netdev_priv(ndev);

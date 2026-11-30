@@ -64,7 +64,7 @@ Signed-off-by: Emil Renner Berthing <emil.renner.berthing@canonical.com>
  #define JH7110_STRAP_HOST		BIT(17)
  #define JH7110_STRAP_DEVICE		BIT(18)
  #define JH7110_STRAP_MASK		GENMASK(18, 16)
-@@ -42,6 +55,36 @@ typedef int (cdns_starfive_mode_init_t)(
+@@ -42,6 +55,36 @@
  
  static int cdns_jh7100_mode_init(struct device *dev, struct cdns_starfive *data)
  {

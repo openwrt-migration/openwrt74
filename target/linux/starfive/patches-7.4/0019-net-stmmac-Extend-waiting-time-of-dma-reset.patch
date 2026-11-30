@@ -12,7 +12,7 @@ Signed-off-by: Hal Feng <hal.feng@starfivetech.com>
 
 --- a/drivers/net/ethernet/stmicro/stmmac/dwmac4_lib.c
 +++ b/drivers/net/ethernet/stmicro/stmmac/dwmac4_lib.c
-@@ -23,7 +23,7 @@ int dwmac4_dma_reset(void __iomem *ioadd
+@@ -23,7 +23,7 @@
  
  	return readl_poll_timeout(ioaddr + DMA_BUS_MODE, value,
  				 !(value & DMA_BUS_MODE_SFT_RESET),

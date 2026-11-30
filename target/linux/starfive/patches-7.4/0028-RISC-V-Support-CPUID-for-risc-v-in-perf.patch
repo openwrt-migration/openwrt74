@@ -45,7 +45,7 @@ Signed-off-by: minda.chen <minda.chen@starfivetech.com>
  static bool riscv_perf_user_access(struct perf_event *event)
  {
  	return ((event->attr.type == PERF_TYPE_HARDWARE) ||
-@@ -407,6 +424,7 @@ struct riscv_pmu *riscv_pmu_alloc(void)
+@@ -407,6 +424,7 @@
  		cpuc->snapshot_addr = NULL;
  	}
  	pmu->pmu = (struct pmu) {
