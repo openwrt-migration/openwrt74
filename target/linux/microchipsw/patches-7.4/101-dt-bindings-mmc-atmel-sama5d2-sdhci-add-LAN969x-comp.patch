@@ -16,7 +16,7 @@ Acked-by: Conor Dooley <conor.dooley@microchip.com>
 
 --- a/Documentation/devicetree/bindings/mmc/atmel,sama5d2-sdhci.yaml
 +++ b/Documentation/devicetree/bindings/mmc/atmel,sama5d2-sdhci.yaml
-@@ -21,6 +21,7 @@ properties:
+@@ -21,6 +21,7 @@
            - microchip,sam9x60-sdhci
        - items:
            - enum:
