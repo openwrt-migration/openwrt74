@@ -9,12 +9,12 @@ to manage NPU isolation and power transitions.
 
 Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 ---
- drivers/pmdomain/rockchip/pm-domains.c | 2 ++
+ drivers/pmdomain/rockchip/pm-domains.c |    2 ++
  1 file changed, 2 insertions(+)
 
 --- a/drivers/pmdomain/rockchip/pm-domains.c
 +++ b/drivers/pmdomain/rockchip/pm-domains.c
-@@ -1118,6 +1118,8 @@ static const struct rockchip_domain_info
+@@ -1143,6 +1143,8 @@
  };
  
  static const struct rockchip_domain_info rv1126_pm_domains[] = {

@@ -9,20 +9,20 @@ no reset lines, so resets are only required for the other SoCs.
 
 Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 ---
- .../bindings/phy/rockchip-inno-csi-dphy.yaml     | 16 ++++++++++++++--
+ Documentation/devicetree/bindings/phy/rockchip-inno-csi-dphy.yaml |   16 ++++++++--
  1 file changed, 14 insertions(+), 2 deletions(-)
 
 --- a/Documentation/devicetree/bindings/phy/rockchip-inno-csi-dphy.yaml
 +++ b/Documentation/devicetree/bindings/phy/rockchip-inno-csi-dphy.yaml
-@@ -22,6 +22,7 @@ properties:
-       - rockchip,rk3368-csi-dphy
+@@ -23,6 +23,7 @@
        - rockchip,rk3568-csi-dphy
+       - rockchip,rk3576-csi-dphy
        - rockchip,rk3588-csi-dphy
 +      - rockchip,rv1126-csi-dphy
  
    reg:
      maxItems: 1
-@@ -62,14 +63,25 @@ required:
+@@ -73,14 +74,25 @@
    - clocks
    - clock-names
    - '#phy-cells'

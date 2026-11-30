@@ -14,12 +14,12 @@ Changes in v3:
 
 No change in v2
 ---
- arch/arm64/boot/dts/rockchip/rk3588-base.dtsi | 57 +++++++++++++++++++
+ arch/arm64/boot/dts/rockchip/rk3588-base.dtsi |   57 ++++++++++++++++++++++++++
  1 file changed, 57 insertions(+)
 
 --- a/arch/arm64/boot/dts/rockchip/rk3588-base.dtsi
 +++ b/arch/arm64/boot/dts/rockchip/rk3588-base.dtsi
-@@ -3546,6 +3546,63 @@
+@@ -3629,6 +3629,63 @@
  			#interrupt-cells = <2>;
  		};
  	};
