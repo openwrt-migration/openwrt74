@@ -32,7 +32,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  #include <linux/usb/ehci_pdriver.h>
  #include <linux/usb/ohci_pdriver.h>
  
-@@ -41,6 +42,7 @@ struct bcma_hcd_device {
+@@ -41,6 +42,7 @@
  	struct platform_device *ehci_dev;
  	struct platform_device *ohci_dev;
  	struct gpio_desc *gpio_desc;
@@ -40,7 +40,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  };
  
  /* Wait for bitmask in a register to get set or cleared.
-@@ -280,14 +282,18 @@ static int bcma_hcd_usb20_ns_init(struct
+@@ -280,14 +282,18 @@
  	return 0;
  }
  
@@ -63,7 +63,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  }
  
  static const struct usb_ehci_pdata ehci_pdata = {
-@@ -416,6 +422,15 @@ static int bcma_hcd_probe(struct bcma_de
+@@ -415,6 +421,15 @@
  		return dev_err_probe(&core->dev, PTR_ERR(usb_dev->gpio_desc),
  				     "error obtaining VCC GPIO");
  
@@ -79,7 +79,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	switch (core->id.id) {
  	case BCMA_CORE_USB20_HOST:
  		if (IS_ENABLED(CONFIG_ARM))
-@@ -434,8 +449,10 @@ static int bcma_hcd_probe(struct bcma_de
+@@ -433,8 +448,10 @@
  	default:
  		return -ENODEV;
  	}
@@ -91,7 +91,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  
  	bcma_set_drvdata(core, usb_dev);
  	return 0;
-@@ -452,12 +469,13 @@ static void bcma_hcd_remove(struct bcma_
+@@ -451,12 +468,13 @@
  	if (ehci_dev)
  		platform_device_unregister(ehci_dev);
  
@@ -106,7 +106,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	bcma_core_disable(dev, 0);
  }
  
-@@ -465,7 +483,11 @@ static void bcma_hcd_shutdown(struct bcm
+@@ -464,7 +482,11 @@
  
  static int bcma_hcd_suspend(struct bcma_device *dev)
  {
@@ -119,7 +119,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	bcma_core_disable(dev, 0);
  
  	return 0;
-@@ -473,7 +495,11 @@ static int bcma_hcd_suspend(struct bcma_
+@@ -472,7 +494,11 @@
  
  static int bcma_hcd_resume(struct bcma_device *dev)
  {
