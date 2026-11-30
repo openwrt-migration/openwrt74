@@ -23,7 +23,7 @@ Signed-off-by: Nicolai Buchwitz <nb@tipi-net.de>
 
 --- a/drivers/net/ethernet/cadence/macb_main.c
 +++ b/drivers/net/ethernet/cadence/macb_main.c
-@@ -1924,7 +1924,11 @@ static int macb_rx_poll(struct napi_stru
+@@ -2029,7 +2029,11 @@
  		 * potentially race with the interrupt handler doing the same
  		 * actions if an interrupt is raised just after enabling them,
  		 * but this should be harmless.
@@ -34,8 +34,8 @@ Signed-off-by: Nicolai Buchwitz <nb@tipi-net.de>
 +		queue_readl(queue, IMR);
  		if (macb_rx_pending(queue)) {
  			queue_writel(queue, IDR, bp->rx_intr_mask);
- 			if (bp->caps & MACB_CAPS_ISR_CLEAR_ON_WRITE)
-@@ -2019,7 +2023,11 @@ static int macb_tx_poll(struct napi_stru
+ 			macb_queue_isr_clear(bp, queue, MACB_BIT(RCOMP));
+@@ -2135,7 +2139,11 @@
  		 * potentially race with the interrupt handler doing the same
  		 * actions if an interrupt is raised just after enabling them,
  		 * but this should be harmless.
@@ -46,4 +46,4 @@ Signed-off-by: Nicolai Buchwitz <nb@tipi-net.de>
 +		queue_readl(queue, IMR);
  		if (macb_tx_complete_pending(queue)) {
  			queue_writel(queue, IDR, MACB_BIT(TCOMP));
- 			if (bp->caps & MACB_CAPS_ISR_CLEAR_ON_WRITE)
+ 			macb_queue_isr_clear(bp, queue, MACB_BIT(TCOMP));

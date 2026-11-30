@@ -100,7 +100,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.org>
 +make sense for developers (since it avoids problems with namespaces).
 --- a/drivers/of/Kconfig
 +++ b/drivers/of/Kconfig
-@@ -126,4 +126,15 @@ config OF_OVERLAY_KUNIT_TEST
+@@ -126,4 +126,15 @@
  config OF_NUMA
  	bool
  
@@ -303,7 +303,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.org>
 +
 +CONFIGFS_BIN_ATTR(cfs_overlay_item_, dtbo, NULL, SZ_1M);
 +
-+static struct configfs_bin_attribute *cfs_overlay_bin_attrs[] = {
++static const struct configfs_bin_attribute * const cfs_overlay_bin_attrs[] = {
 +	&cfs_overlay_item_attr_dtbo,
 +	NULL,
 +};

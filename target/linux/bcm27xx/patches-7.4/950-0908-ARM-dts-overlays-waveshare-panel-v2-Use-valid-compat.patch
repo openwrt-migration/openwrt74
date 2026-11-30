@@ -15,8 +15,8 @@ Signed-off-by: Yu Dukai <646689853@qq.com>
 
 --- a/arch/arm/boot/dts/overlays/vc4-kms-dsi-waveshare-panel-v2-overlay.dts
 +++ b/arch/arm/boot/dts/overlays/vc4-kms-dsi-waveshare-panel-v2-overlay.dts
-@@ -96,16 +96,16 @@
- 			     <&display_mcu>, "pre-power-on?";
+@@ -90,16 +90,16 @@
+ 		8_8_inch_a = <&dsi_panel>, "compatible=waveshare,8.8-dsi-touch-a";
  		9_0_inch_b = <&dsi_panel>, "compatible=waveshare,9.0-dsi-touch-b",
  			     <&touch>, "touchscreen-inverted-x";
 -		9_0_inch_b_4lane = <&dsi_panel>, "compatible=waveshare,9.0-dsi-touch-b,4lane",

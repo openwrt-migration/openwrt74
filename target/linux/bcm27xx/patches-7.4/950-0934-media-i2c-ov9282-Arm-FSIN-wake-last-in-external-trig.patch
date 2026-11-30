@@ -38,27 +38,27 @@ Signed-off-by: Filip Dumitru <filip.stefan.dumitru@gmail.com>
 
 --- a/drivers/media/i2c/ov9282.c
 +++ b/drivers/media/i2c/ov9282.c
-@@ -985,11 +985,6 @@ static int ov9282_apply_trigger_config(s
+@@ -738,10 +738,6 @@
+ 	ret = cci_write(ov9282->regmap, OV9282_REG_POWER_CTRL, 0x01, NULL);
  	if (ret)
  		return ret;
- 
 -	/* External trigger snapshot */
--	ret = ov9282_write_reg(ov9282, OV9282_REG_LOW_POWER_MODE_CTRL, 1, 0x04);
+-	ret = cci_write(ov9282->regmap, OV9282_REG_LOW_POWER_MODE_CTRL, 0x04, NULL);
 -	if (ret)
 -		return ret;
--
  	/* 1 frame per trigger */
- 	ret = ov9282_write_reg(ov9282, OV9282_REG_NUM_FRAME_ON_TRIG, 1, 0x01);
+ 	ret = cci_write(ov9282->regmap, OV9282_REG_NUM_FRAME_ON_TRIG, 0x01, NULL);
  	if (ret)
-@@ -1008,6 +1003,11 @@ static int ov9282_apply_trigger_config(s
- 	if (ret)
+@@ -754,8 +750,11 @@
  		return ret;
- 
-+	/* External trigger snapshot */
-+	ret = ov9282_write_reg(ov9282, OV9282_REG_LOW_POWER_MODE_CTRL, 1, 0x04);
+ 	/* No auto wake */
+ 	ret = cci_write(ov9282->regmap, OV9282_REG_TIMING_23, 0x00, NULL);
 +	if (ret)
 +		return ret;
-+
- 	return 0;
+ 
+-	return ret;
++	/* Arm external trigger snapshot last, after all dependent registers */
++	return cci_write(ov9282->regmap, OV9282_REG_LOW_POWER_MODE_CTRL, 0x04, NULL);
  }
  
+ /**

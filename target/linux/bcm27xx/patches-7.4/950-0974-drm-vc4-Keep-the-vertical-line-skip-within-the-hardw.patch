@@ -28,7 +28,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
 
 --- a/drivers/gpu/drm/vc4/vc4_plane.c
 +++ b/drivers/gpu/drm/vc4/vc4_plane.c
-@@ -1407,6 +1407,47 @@ static u32 vc4_hvs6_get_alpha_mask_mode(
+@@ -1406,6 +1406,47 @@
  	return VC4_SET_FIELD(SCALER6_CTL0_ALPHA_MASK_NONE, SCALER6_CTL0_ALPHA_MASK);
  }
  
@@ -76,7 +76,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
  /* Writes out a full display list for an active plane to the plane's
   * private dlist state.
   */
-@@ -1455,16 +1496,10 @@ static int vc4_plane_mode_set(struct drm
+@@ -1454,16 +1495,10 @@
  		return 0;
  	}
  
@@ -97,7 +97,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
  
  	/* Fetch every pixel the source rectangle touches, including partial ones */
  	width = vc4_src_span(vc4_state->src_x, vc4_state->src_w[0]);
-@@ -2039,16 +2074,10 @@ static int vc6_plane_mode_set(struct drm
+@@ -2038,16 +2073,10 @@
  	width = vc4_src_span(vc4_state->src_x, vc4_state->src_w[0]);
  	height = vc4_src_span(vc4_state->src_y, vc4_state->src_h[0]);
  

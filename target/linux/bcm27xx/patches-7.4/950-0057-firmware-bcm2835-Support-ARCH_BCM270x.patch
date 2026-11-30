@@ -27,7 +27,7 @@ Signed-off-by: Noralf Trønnes <noralf@tronnes.org>
 
 --- a/drivers/firmware/raspberrypi.c
 +++ b/drivers/firmware/raspberrypi.c
-@@ -34,6 +34,8 @@ struct rpi_firmware {
+@@ -35,6 +35,8 @@
  	struct kref consumers;
  };
  
@@ -36,7 +36,7 @@ Signed-off-by: Noralf Trønnes <noralf@tronnes.org>
  static DEFINE_MUTEX(transaction_lock);
  
  static void response_callback(struct mbox_client *cl, void *msg)
-@@ -301,6 +303,7 @@ static int rpi_firmware_probe(struct pla
+@@ -322,6 +324,7 @@
  	kref_init(&fw->consumers);
  
  	platform_set_drvdata(pdev, fw);
@@ -44,15 +44,15 @@ Signed-off-by: Noralf Trønnes <noralf@tronnes.org>
  
  	rpi_firmware_print_firmware_revision(fw);
  	rpi_register_hwmon_driver(dev, fw);
-@@ -329,6 +332,7 @@ static void rpi_firmware_remove(struct p
- 	rpi_clk = NULL;
+@@ -353,6 +356,7 @@
+ 	rpi_rtc = NULL;
  
  	rpi_firmware_put(fw);
 +	g_pdev = NULL;
  }
  
  static const struct of_device_id rpi_firmware_of_match[] = {
-@@ -408,7 +412,18 @@ static struct platform_driver rpi_firmwa
+@@ -432,7 +436,18 @@
  	.shutdown	= rpi_firmware_shutdown,
  	.remove		= rpi_firmware_remove,
  };

@@ -42,16 +42,16 @@ Signed-off-by: Nicolai Buchwitz <nb@tipi-net.de>
 
 --- a/drivers/net/ethernet/cadence/macb_main.c
 +++ b/drivers/net/ethernet/cadence/macb_main.c
-@@ -854,7 +854,7 @@ static void gem_shuffle_tx_one_ring(stru
- 	if (!count) {
- 		queue->tx_head = 0;
- 		queue->tx_tail = 0;
+@@ -887,7 +887,7 @@
+ 	count = CIRC_CNT(head, tail, ring_size);
+ 
+ 	if (!(tail % ring_size))
 -		goto unlock;
 +		goto reset_hw_ptr;
- 	}
  
- 	shift = tail % ring_size;
-@@ -903,6 +903,13 @@ static void gem_shuffle_tx_one_ring(stru
+ 	if (!count) {
+ 		txq->head = 0;
+@@ -941,6 +941,13 @@
  	/* Make descriptor updates visible to hardware */
  	wmb();
  
@@ -61,7 +61,7 @@ Signed-off-by: Nicolai Buchwitz <nb@tipi-net.de>
 +	 * to write directly here as TX is still disabled (called from
 +	 * macb_mac_link_up() before TE is set).
 +	 */
-+	queue_writel(queue, TBQP, lower_32_bits(queue->tx_ring_dma));
++	queue_writel(queue, TBQP, lower_32_bits(txq->ring_dma));
  unlock:
  	spin_unlock_irqrestore(&queue->tx_ptr_lock, flags);
  }

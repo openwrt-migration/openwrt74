@@ -18,7 +18,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
 
 --- a/drivers/dma/dw-axi-dmac/dw-axi-dmac-platform.c
 +++ b/drivers/dma/dw-axi-dmac/dw-axi-dmac-platform.c
-@@ -230,6 +230,32 @@ static inline void axi_chan_disable(stru
+@@ -222,6 +222,32 @@
  	}
  }
  
@@ -51,12 +51,12 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  static inline void axi_chan_enable(struct axi_dma_chan *chan)
  {
  	u64 val;
-@@ -1356,9 +1382,21 @@ static int dma_chan_terminate_all(struct
+@@ -1215,9 +1241,21 @@
  
  	ret = readl_poll_timeout_atomic(chan->chip->regs + DMAC_CHEN, val,
  					!(val & chan_active), 1000, 50000);
 -	if (ret == -ETIMEDOUT)
--		dev_warn(dchan2dev(dchan),
+-		dev_warn(dmaengine_chan_dev(dchan),
 -			 "%s failed to stop\n", axi_chan_name(chan));
 +	if (ret == -ETIMEDOUT) {
 +		/*
@@ -65,12 +65,12 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
 +		 * of the FIFO is permitted when terminating, so this is
 +		 * not an error.
 +		 */
-+		dev_dbg(dchan2dev(dchan), "%s aborting\n", axi_chan_name(chan));
++		dev_dbg(dmaengine_chan_dev(dchan), "%s aborting\n", axi_chan_name(chan));
 +		axi_chan_abort(chan);
 +		ret = readl_poll_timeout_atomic(chan->chip->regs + DMAC_CHEN, val,
 +						!(val & chan_active), 10, 10000);
 +		if (ret == -ETIMEDOUT)
-+			dev_err(dchan2dev(dchan),
++			dev_err(dmaengine_chan_dev(dchan),
 +				"%s failed to abort\n", axi_chan_name(chan));
 +	}
  
@@ -78,7 +78,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  		dw_axi_dma_set_hw_channel(chan, false);
 --- a/drivers/dma/dw-axi-dmac/dw-axi-dmac.h
 +++ b/drivers/dma/dw-axi-dmac/dw-axi-dmac.h
-@@ -221,6 +221,9 @@ static inline struct axi_dma_chan *dchan
+@@ -211,6 +211,9 @@
  #define DMAC_CHAN_SUSP_SHIFT		16
  #define DMAC_CHAN_SUSP_WE_SHIFT		24
  
@@ -88,7 +88,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  /* DMAC_CHEN2 */
  #define DMAC_CHAN_EN2_WE_SHIFT		16
  
-@@ -232,6 +235,10 @@ static inline struct axi_dma_chan *dchan
+@@ -222,6 +225,10 @@
  #define DMAC_CHAN_SUSP2_SHIFT		0
  #define DMAC_CHAN_SUSP2_WE_SHIFT	16
  
@@ -98,4 +98,4 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
 +
  /* CH_CTL_H */
  #define CH_CTL_H_ARLEN_EN		BIT(6)
- #define CH_CTL_H_ARLEN_POS		7
+ #define CH_CTL_H_ARLEN			GENMASK(14, 7)
