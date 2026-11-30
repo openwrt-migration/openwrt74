@@ -10,6 +10,7 @@ FEATURES:=squashfs
 SUBTARGETS:=xrx200 xrx200_legacy xway xway_legacy falcon ase
 
 KERNEL_PATCHVER:=6.18
+KERNEL_TESTING_PATCHVER:=7.4
 
 define Target/Description
 	Build firmware images for Lantiq SoC
