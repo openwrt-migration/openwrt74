@@ -15,7 +15,7 @@ Signed-off-by: Luo Jie <quic_luoj@quicinc.com>
 
 --- a/drivers/net/phy/qcom/qca808x.c
 +++ b/drivers/net/phy/qcom/qca808x.c
-@@ -103,6 +103,14 @@
+@@ -106,6 +106,14 @@
  #define QCA8084_MSE_THRESHOLD			0x800a
  #define QCA8084_MSE_THRESHOLD_2P5G_VAL		0x51c6
  
@@ -30,7 +30,7 @@ Signed-off-by: Luo Jie <quic_luoj@quicinc.com>
  MODULE_DESCRIPTION("Qualcomm Atheros QCA808X PHY driver");
  MODULE_AUTHOR("Matus Ujhelyi, Luo Jie");
  MODULE_LICENSE("GPL");
-@@ -721,6 +729,49 @@ static int qca8084_config_init(struct ph
+@@ -726,6 +734,49 @@
  			     QCA8084_MSE_THRESHOLD_2P5G_VAL);
  }
  
@@ -80,7 +80,7 @@ Signed-off-by: Luo Jie <quic_luoj@quicinc.com>
  static struct phy_driver qca808x_driver[] = {
  {
  	/* Qualcomm QCA8081 */
-@@ -772,6 +823,7 @@ static struct phy_driver qca808x_driver[
+@@ -777,6 +828,7 @@
  	.cable_test_start	= qca808x_cable_test_start,
  	.cable_test_get_status	= qca808x_cable_test_get_status,
  	.config_init		= qca8084_config_init,
