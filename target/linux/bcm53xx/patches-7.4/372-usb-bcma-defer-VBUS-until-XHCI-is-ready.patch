@@ -22,7 +22,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
 
 --- a/drivers/usb/host/bcma-hcd.c
 +++ b/drivers/usb/host/bcma-hcd.c
-@@ -396,8 +396,13 @@ static int bcma_hcd_probe(struct bcma_de
+@@ -396,8 +396,13 @@
  {
  	int err;
  	struct bcma_hcd_device *usb_dev;
@@ -35,5 +35,5 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
 +			return -EPROBE_DEFER;
 +	}
  
- 	usb_dev = devm_kzalloc(&core->dev, sizeof(struct bcma_hcd_device),
- 			       GFP_KERNEL);
+ 	usb_dev = devm_kzalloc_obj(&core->dev, struct bcma_hcd_device);
+ 	if (!usb_dev)
