@@ -17,20 +17,19 @@ Signed-off-by: Manikanta Mylavarapu <quic_mmanikan@quicinc.com>
 
 --- a/include/linux/firmware/qcom/qcom_scm.h
 +++ b/include/linux/firmware/qcom/qcom_scm.h
-@@ -93,6 +93,8 @@ int qcom_scm_pas_mem_setup(u32 pas_id, p
- int qcom_scm_pas_auth_and_reset(u32 pas_id);
- int qcom_scm_pas_shutdown(u32 pas_id);
- bool qcom_scm_pas_supported(u32 pas_id);
+@@ -166,4 +166,7 @@ int qcom_scm_qtee_invoke_smc(phys_addr_t
+ int qcom_scm_qtee_callback_response(phys_addr_t buf, size_t buf_size,
+ 				    u64 *result, u64 *response_type);
+ 
 +int qcom_scm_msa_lock(u32 peripheral);
 +int qcom_scm_msa_unlock(u32 peripheral);
- 
- int qcom_scm_io_readl(phys_addr_t addr, unsigned int *val);
- int qcom_scm_io_writel(phys_addr_t addr, unsigned int val);
++
+ #endif
 --- a/drivers/firmware/qcom/qcom_scm.c
 +++ b/drivers/firmware/qcom/qcom_scm.c
-@@ -851,6 +851,84 @@ bool qcom_scm_pas_supported(u32 pas_id)
+@@ -1018,6 +1018,84 @@ static bool qcom_scm_is_pas_available(vo
+ 	return true;
  }
- EXPORT_SYMBOL_GPL(qcom_scm_pas_supported);
  
 +/**
 + * qcom_scm_msa_lock() - Lock given peripheral firmware region as MSA
@@ -115,10 +114,10 @@ Signed-off-by: Manikanta Mylavarapu <quic_mmanikan@quicinc.com>
  	struct qcom_scm_desc desc = {
 --- a/drivers/firmware/qcom/qcom_scm.h
 +++ b/drivers/firmware/qcom/qcom_scm.h
-@@ -106,6 +106,8 @@ int qcom_scm_shm_bridge_enable(struct de
- #define QCOM_SCM_PIL_PAS_IS_SUPPORTED	0x07
+@@ -107,6 +107,8 @@ int qcom_scm_shm_bridge_enable(struct de
  #define QCOM_SCM_PIL_PAS_MSS_RESET	0x0a
  #define QCOM_SCM_PIL_PAS_INIT_IMAGE_V2	0x1a
+ #define QCOM_SCM_PIL_PAS_GET_RSCTABLE	0x21
 +#define QCOM_SCM_MSA_LOCK		0x24
 +#define QCOM_SCM_MSA_UNLOCK		0x25
  
