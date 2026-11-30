@@ -10,7 +10,7 @@ Signed-off-by: John Crispin <blogic@openwrt.org>
 
 --- a/drivers/mtd/maps/lantiq-flash.c
 +++ b/drivers/mtd/maps/lantiq-flash.c
-@@ -127,7 +127,11 @@ ltq_mtd_probe(struct platform_device *pd
+@@ -126,7 +126,11 @@
  	if (!ltq_mtd->map)
  		return -ENOMEM;
  
