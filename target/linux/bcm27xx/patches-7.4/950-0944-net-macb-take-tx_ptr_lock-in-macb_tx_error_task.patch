@@ -28,7 +28,7 @@ Signed-off-by: Nicolai Buchwitz <nb@tipi-net.de>
 
 --- a/drivers/net/ethernet/cadence/macb_main.c
 +++ b/drivers/net/ethernet/cadence/macb_main.c
-@@ -1313,7 +1313,8 @@ static void macb_tx_error_task(struct wo
+@@ -1369,7 +1369,8 @@
  	 * network engine about the macb/gem being halted.
  	 */
  	napi_disable(&queue->napi_tx);
@@ -37,15 +37,15 @@ Signed-off-by: Nicolai Buchwitz <nb@tipi-net.de>
 +	spin_lock(&bp->lock);
  
  	/* Make sure nobody is trying to queue up new packets */
- 	netif_tx_stop_all_queues(bp->dev);
-@@ -1409,7 +1410,9 @@ static void macb_tx_error_task(struct wo
- 	netif_tx_start_all_queues(bp->dev);
+ 	netif_tx_stop_all_queues(bp->netdev);
+@@ -1463,7 +1464,9 @@
+ 	netif_tx_start_all_queues(bp->netdev);
  	macb_writel(bp, NCR, macb_readl(bp, NCR) | MACB_BIT(TSTART));
  
 -	spin_unlock_irqrestore(&bp->lock, flags);
 +	spin_unlock(&bp->lock);
 +	spin_unlock_irqrestore(&queue->tx_ptr_lock, flags);
 +
+ 
  	napi_enable(&queue->napi_tx);
- }
  

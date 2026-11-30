@@ -20,16 +20,16 @@ Signed-off-by: Nicolai Buchwitz <nb@tipi-net.de>
 
 --- a/drivers/net/ethernet/cadence/macb_main.c
 +++ b/drivers/net/ethernet/cadence/macb_main.c
-@@ -1980,9 +1980,9 @@ static void macb_tx_restart(struct macb_
- 	if (queue->tx_head == queue->tx_tail)
- 		goto out_tx_ptr_unlock;
+@@ -2099,9 +2099,9 @@
+ 	if (txq->head == txq->tail)
+ 		goto out_unlock;
  
--	tbqp = queue_readl(queue, TBQP) / macb_dma_desc_get_size(bp);
--	tbqp = macb_adj_dma_desc_idx(bp, macb_tx_ring_wrap(bp, tbqp));
--	head_idx = macb_adj_dma_desc_idx(bp, macb_tx_ring_wrap(bp, queue->tx_head));
-+	tbqp = queue_readl(queue, TBQP) - lower_32_bits(queue->tx_ring_dma);
-+	tbqp /= macb_dma_desc_get_size(bp);
-+	head_idx = macb_tx_ring_wrap(bp, queue->tx_head);
+-	tbqp = queue_readl(queue, TBQP) / macb_dma_desc_get_size(ctx->info);
+-	tbqp = macb_adj_dma_desc_idx(ctx, macb_tx_ring_wrap(ctx, tbqp));
+-	head_idx = macb_adj_dma_desc_idx(ctx, macb_tx_ring_wrap(ctx, txq->head));
++	tbqp = queue_readl(queue, TBQP) - lower_32_bits(txq->ring_dma);
++	tbqp /= macb_dma_desc_get_size(ctx->info);
++	head_idx = macb_tx_ring_wrap(ctx, txq->head);
  
  	if (tbqp == head_idx)
- 		goto out_tx_ptr_unlock;
+ 		goto out_unlock;

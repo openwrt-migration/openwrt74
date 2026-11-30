@@ -16,31 +16,32 @@ Signed-off-by: Jonathan Bell <jonathan@raspberrypi.com>
 
 --- a/drivers/pci/controller/pcie-brcmstb.c
 +++ b/drivers/pci/controller/pcie-brcmstb.c
-@@ -260,6 +260,12 @@ struct inbound_win {
-  */
- #define CFG_QUIRK_AVOID_BRIDGE_SHUTDOWN		BIT(0)
+@@ -322,6 +322,12 @@
+ /* SoC uses a Broadcom variant of the MIPS-1 ISA */
+ #define CFG_FLG_IS_BMIPS			BIT(2)
  
 +/*
 + * MDIO register map differences and required changes to the defaults mean that refclk
 + * spread-spectrum clocking isn't supportable.
 + */
-+#define CFG_QUIRK_NO_SSC			BIT(1)
++#define CFG_QUIRK_NO_SSC			BIT(7)
 +
  struct pcie_cfg_data {
  	const int *offsets;
- 	const enum pcie_soc_base soc_base;
-@@ -1824,7 +1830,7 @@ static const struct pcie_cfg_data bcm271
- 	.perst_set	= brcm_pcie_perst_set_7278,
+ 	enum pcie_soc_base soc_base;
+@@ -2025,7 +2031,8 @@
  	.bridge_sw_init_set = brcm_pcie_bridge_sw_init_set_generic,
  	.post_setup	= brcm_pcie_post_setup_bcm2712,
--	.quirks		= CFG_QUIRK_AVOID_BRIDGE_SHUTDOWN,
-+	.quirks		= CFG_QUIRK_AVOID_BRIDGE_SHUTDOWN | CFG_QUIRK_NO_SSC,
+ 	.quirks		= CFG_QUIRK_AVOID_BRIDGE_SHUTDOWN |
+-		CFG_QUIRK_NO_RGR1_TIMER,
++		CFG_QUIRK_NO_RGR1_TIMER |
++		CFG_QUIRK_NO_SSC,
  	.num_inbound_wins = 10,
  };
  
-@@ -1941,7 +1947,8 @@ static int brcm_pcie_probe(struct platfo
- 	ret = of_pci_get_max_link_speed(np);
- 	pcie->gen = (ret < 0) ? 0 : ret;
+@@ -2153,7 +2160,8 @@
+ 	else
+ 		pcie->gen = ret;
  
 -	pcie->ssc = of_property_read_bool(np, "brcm,enable-ssc");
 +	pcie->ssc = !(pcie->cfg->quirks & CFG_QUIRK_NO_SSC) &&
