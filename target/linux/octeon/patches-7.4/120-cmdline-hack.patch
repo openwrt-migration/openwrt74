@@ -1,8 +1,8 @@
 --- a/arch/mips/cavium-octeon/setup.c
 +++ b/arch/mips/cavium-octeon/setup.c
-@@ -653,6 +653,35 @@ void octeon_user_io_init(void)
- 	write_c0_derraddr1(0);
+@@ -672,6 +672,35 @@
  }
+ #endif
  
 +#ifdef CONFIG_IMAGE_CMDLINE_HACK
 +extern char __image_cmdline[];
@@ -36,7 +36,7 @@
  /**
   * prom_init - Early entry point for arch setup
   */
-@@ -896,6 +925,8 @@ void __init prom_init(void)
+@@ -915,6 +944,8 @@
  		}
  	}
  
