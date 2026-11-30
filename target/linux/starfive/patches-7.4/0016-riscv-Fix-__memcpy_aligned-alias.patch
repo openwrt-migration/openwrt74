@@ -13,7 +13,7 @@ Signed-off-by: Hal Feng <hal.feng@starfivetech.com>
 
 --- a/arch/riscv/lib/memcpy_aligned.S
 +++ b/arch/riscv/lib/memcpy_aligned.S
-@@ -80,6 +80,5 @@ SYM_FUNC_START(__memcpy_aligned)
+@@ -80,6 +80,5 @@
  6:
  	ret
  SYM_FUNC_END(__memcpy_aligned)
