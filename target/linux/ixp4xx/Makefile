@@ -12,6 +12,7 @@ CPU_TYPE:=xscale
 SUBTARGETS:=generic
 
 KERNEL_PATCHVER:=6.18
+KERNEL_TESTING_PATCHVER:=7.4
 
 define Target/Description
 	Build firmware images for the IXP4xx XScale CPU
