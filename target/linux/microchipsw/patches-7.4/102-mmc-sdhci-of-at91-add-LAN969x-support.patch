@@ -18,7 +18,7 @@ Signed-off-by: Robert Marko <robert.marko@sartura.hr>
 
 --- a/drivers/mmc/host/sdhci-of-at91.c
 +++ b/drivers/mmc/host/sdhci-of-at91.c
-@@ -160,9 +160,17 @@ static const struct sdhci_at91_soc_data
+@@ -160,9 +160,17 @@
  	.pm_runtime_disable_clks = true,
  };
  

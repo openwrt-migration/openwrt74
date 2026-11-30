@@ -31,7 +31,7 @@ Signed-off-by: Aubin Constans <aubin.constans@microchip.com>
 
 --- a/drivers/mmc/host/sdhci-of-at91.c
 +++ b/drivers/mmc/host/sdhci-of-at91.c
-@@ -39,6 +39,7 @@ struct sdhci_at91_soc_data {
+@@ -39,6 +39,7 @@
  	const struct sdhci_pltfm_data *pdata;
  	bool baseclk_is_generated_internally;
  	unsigned int divider_for_baseclk;
@@ -39,7 +39,7 @@ Signed-off-by: Aubin Constans <aubin.constans@microchip.com>
  };
  
  struct sdhci_at91_priv {
-@@ -149,12 +150,14 @@ static const struct sdhci_pltfm_data sdh
+@@ -149,12 +150,14 @@
  static const struct sdhci_at91_soc_data soc_data_sama5d2 = {
  	.pdata = &sdhci_sama5d2_pdata,
  	.baseclk_is_generated_internally = false,
@@ -54,7 +54,7 @@ Signed-off-by: Aubin Constans <aubin.constans@microchip.com>
  };
  
  static const struct of_device_id sdhci_at91_dt_match[] = {
-@@ -164,7 +167,7 @@ static const struct of_device_id sdhci_a
+@@ -164,7 +167,7 @@
  };
  MODULE_DEVICE_TABLE(of, sdhci_at91_dt_match);
  
@@ -63,7 +63,7 @@ Signed-off-by: Aubin Constans <aubin.constans@microchip.com>
  {
  	struct sdhci_host *host = dev_get_drvdata(dev);
  	struct sdhci_pltfm_host *pltfm_host = sdhci_priv(host);
-@@ -174,7 +177,14 @@ static int sdhci_at91_set_clks_presets(s
+@@ -174,7 +177,14 @@
  	unsigned int			gck_rate, clk_base_rate;
  	unsigned int			preset_div;
  
@@ -79,7 +79,7 @@ Signed-off-by: Aubin Constans <aubin.constans@microchip.com>
  	caps0 = readl(host->ioaddr + SDHCI_CAPABILITIES);
  	caps1 = readl(host->ioaddr + SDHCI_CAPABILITIES_1);
  
-@@ -223,8 +233,11 @@ static int sdhci_at91_set_clks_presets(s
+@@ -223,8 +233,11 @@
  	writew(SDHCI_AT91_PRESET_COMMON_CONF | preset_div,
  	       host->ioaddr + SDHCI_PRESET_FOR_DDR50);
  
@@ -93,7 +93,7 @@ Signed-off-by: Aubin Constans <aubin.constans@microchip.com>
  
  	return 0;
  }
-@@ -254,9 +267,11 @@ static int sdhci_at91_runtime_suspend(st
+@@ -254,9 +267,11 @@
  	if (host->tuning_mode != SDHCI_TUNING_MODE_3)
  		mmc_retune_needed(host->mmc);
  
@@ -108,7 +108,7 @@ Signed-off-by: Aubin Constans <aubin.constans@microchip.com>
  
  	return 0;
  }
-@@ -269,7 +284,7 @@ static int sdhci_at91_runtime_resume(str
+@@ -269,7 +284,7 @@
  	int ret;
  
  	if (priv->restore_needed) {
@@ -117,7 +117,7 @@ Signed-off-by: Aubin Constans <aubin.constans@microchip.com>
  		if (ret)
  			return ret;
  
-@@ -277,6 +292,9 @@ static int sdhci_at91_runtime_resume(str
+@@ -277,6 +292,9 @@
  		goto out;
  	}
  
@@ -127,7 +127,7 @@ Signed-off-by: Aubin Constans <aubin.constans@microchip.com>
  	ret = clk_prepare_enable(priv->mainck);
  	if (ret) {
  		dev_err(dev, "can't enable mainck\n");
-@@ -344,7 +362,7 @@ static int sdhci_at91_probe(struct platf
+@@ -344,7 +362,7 @@
  		return dev_err_probe(&pdev->dev, PTR_ERR(priv->gck),
  				     "failed to get multclk\n");
  
