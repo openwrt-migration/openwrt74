@@ -25,7 +25,7 @@ Signed-off-by: John Crispin <blogic@openwrt.org>
 
 --- a/drivers/mmc/host/Kconfig
 +++ b/drivers/mmc/host/Kconfig
-@@ -1129,6 +1129,8 @@ config MMC_LOONGSON2
+@@ -1113,6 +1113,8 @@
  config MMC_SDHCI_EXTERNAL_DMA
  	bool
  
