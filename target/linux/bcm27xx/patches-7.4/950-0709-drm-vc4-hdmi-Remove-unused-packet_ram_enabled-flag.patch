@@ -15,7 +15,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
 
 --- a/drivers/gpu/drm/vc4/vc4_hdmi.c
 +++ b/drivers/gpu/drm/vc4/vc4_hdmi.c
-@@ -840,8 +840,6 @@ static void vc4_hdmi_encoder_post_crtc_d
+@@ -900,8 +900,6 @@
  
  	mutex_lock(&vc4_hdmi->mutex);
  
@@ -24,7 +24,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	if (!drm_dev_enter(drm, &idx))
  		goto out;
  
-@@ -1642,7 +1640,6 @@ static void vc4_hdmi_encoder_post_crtc_e
+@@ -1699,7 +1697,6 @@
  			  VC4_HDMI_SCHEDULER_CONTROL_HDMI_ACTIVE));
  
  		spin_unlock_irqrestore(&vc4_hdmi->hw_lock, flags);
@@ -32,18 +32,3 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  
  		drm_atomic_helper_connector_hdmi_update_infoframes(connector, state);
  	}
---- a/drivers/gpu/drm/vc4/vc4_hdmi.h
-+++ b/drivers/gpu/drm/vc4/vc4_hdmi.h
-@@ -193,12 +193,6 @@ struct vc4_hdmi {
- 	struct drm_display_mode saved_adjusted_mode;
- 
- 	/**
--	 * @packet_ram_enabled: Is the HDMI controller packet RAM currently
--	 * on? Protected by @mutex.
--	 */
--	bool packet_ram_enabled;
--
--	/**
- 	 * @scdc_enabled: Is the HDMI controller currently running with
- 	 * the scrambler on? Protected by @mutex.
- 	 */

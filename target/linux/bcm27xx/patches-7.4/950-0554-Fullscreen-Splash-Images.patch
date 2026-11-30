@@ -60,7 +60,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  
  static inline unsigned int safe_shift(unsigned int d, int n)
  {
-@@ -79,6 +92,32 @@ static void  fb_set_logo_truepalette(str
+@@ -79,6 +92,32 @@
  	}
  }
  
@@ -93,7 +93,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  static void fb_set_logo_directpalette(struct fb_info *info,
  					     const struct linux_logo *logo,
  					     u32 *palette)
-@@ -275,6 +314,171 @@ static void fb_do_show_logo(struct fb_in
+@@ -275,6 +314,171 @@
  	}
  }
  
@@ -265,7 +265,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  static int fb_show_logo_line(struct fb_info *info, int rotate,
  			     const struct linux_logo *logo, int y,
  			     unsigned int n)
-@@ -288,66 +492,87 @@ static int fb_show_logo_line(struct fb_i
+@@ -288,66 +492,87 @@
  	    info->fbops->owner)
  		return 0;
  
@@ -405,7 +405,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	fb_do_show_logo(info, &image, rotate, n);
 --- a/drivers/video/fbdev/core/fbcon.c
 +++ b/drivers/video/fbdev/core/fbcon.c
-@@ -110,6 +110,7 @@ static struct fbcon_display fb_display[M
+@@ -110,6 +110,7 @@
  
  static struct fb_info *fbcon_registered_fb[FB_MAX];
  static int fbcon_num_registered_fb;
@@ -413,7 +413,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  
  #define fbcon_for_each_registered_fb(i)		\
  	for (i = 0; WARN_CONSOLE_UNLOCKED(), i < FB_MAX; i++)		\
-@@ -516,6 +517,15 @@ static int __init fb_console_setup(char
+@@ -576,6 +577,15 @@
  }
  
  __setup("fbcon=", fb_console_setup);
@@ -429,7 +429,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  #endif
  
  static int search_fb_in_map(int idx)
-@@ -599,6 +609,8 @@ static void fbcon_prepare_logo(struct vc
+@@ -659,6 +669,8 @@
  	if (fb_get_color_depth(&info->var, &info->fix) == 1)
  		erase &= ~0x400;
  	logo_height = fb_prepare_logo(info, par->rotate);

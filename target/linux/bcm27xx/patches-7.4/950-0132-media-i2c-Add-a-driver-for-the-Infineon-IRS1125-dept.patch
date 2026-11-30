@@ -164,7 +164,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
 
 --- a/drivers/media/i2c/Kconfig
 +++ b/drivers/media/i2c/Kconfig
-@@ -1426,6 +1426,18 @@ config VIDEO_TW9910
+@@ -1564,6 +1564,18 @@
  	  To compile this driver as a module, choose M here: the
  	  module will be called tw9910.
  
@@ -185,15 +185,15 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  	depends on VIDEO_DEV && I2C
 --- a/drivers/media/i2c/Makefile
 +++ b/drivers/media/i2c/Makefile
-@@ -63,6 +63,7 @@ obj-$(CONFIG_VIDEO_IMX415) += imx415.o
- obj-$(CONFIG_VIDEO_IMX477) += imx477.o
- obj-$(CONFIG_VIDEO_IMX519) += imx519.o
+@@ -66,6 +66,7 @@
+ obj-$(CONFIG_VIDEO_IMX576) += imx576.o
+ obj-$(CONFIG_VIDEO_IMX678) += imx678.o
  obj-$(CONFIG_VIDEO_IR_I2C) += ir-kbd-i2c.o
 +obj-$(CONFIG_VIDEO_IRS1125) += irs1125.o
  obj-$(CONFIG_VIDEO_ISL7998X) += isl7998x.o
+ obj-$(CONFIG_VIDEO_IT6625) += it6625.o
  obj-$(CONFIG_VIDEO_KS0127) += ks0127.o
- obj-$(CONFIG_VIDEO_LM3560) += lm3560.o
---- /dev/null
+--- a/drivers/media/i2c/irs1125.c
 +++ b/drivers/media/i2c/irs1125.c
 @@ -0,0 +1,1197 @@
 +// SPDX-License-Identifier: GPL-2.0
@@ -1393,7 +1393,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
 +MODULE_DESCRIPTION("Infineon irs1125 sensor driver");
 +MODULE_LICENSE("GPL v2");
 +
---- /dev/null
+--- a/drivers/media/i2c/irs1125.h
 +++ b/drivers/media/i2c/irs1125.h
 @@ -0,0 +1,95 @@
 +/* SPDX-License-Identifier: GPL-2.0 */

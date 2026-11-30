@@ -58,7 +58,7 @@ Signed-off-by: Richard Oliver <richard.oliver@raspberrypi.com>
 
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
-@@ -21546,6 +21546,7 @@ RASPBERRY PI RP2040 GPIO BRIDGE DRIVER
+@@ -23446,6 +23446,7 @@
  M:	Raspberry Pi Kernel Maintenance <kernel-list@raspberrypi.com>
  S:	Maintained
  F:	Documentation/devicetree/bindings/spi/raspberrypi,rp2040-gpio-bridge.yaml
@@ -68,7 +68,7 @@ Signed-off-by: Richard Oliver <richard.oliver@raspberrypi.com>
  M:	Jacopo Mondi <jacopo.mondi@ideasonboard.com>
 --- a/drivers/spi/Kconfig
 +++ b/drivers/spi/Kconfig
-@@ -932,6 +932,18 @@ config SPI_RB4XX
+@@ -975,6 +975,18 @@
  	help
  	  SPI controller driver for the Mikrotik RB4xx series boards.
  
@@ -89,15 +89,15 @@ Signed-off-by: Richard Oliver <richard.oliver@raspberrypi.com>
  	depends on RENESAS_RPCIF
 --- a/drivers/spi/Makefile
 +++ b/drivers/spi/Makefile
-@@ -126,6 +126,7 @@ obj-$(CONFIG_SPI_ROCKCHIP_SFC)		+= spi-r
+@@ -132,6 +132,7 @@
  obj-$(CONFIG_SPI_RB4XX)			+= spi-rb4xx.o
  obj-$(CONFIG_MACH_REALTEK_RTL)		+= spi-realtek-rtl.o
  obj-$(CONFIG_SPI_REALTEK_SNAND)		+= spi-realtek-rtl-snand.o
 +obj-$(CONFIG_SPI_RP2040_GPIO_BRIDGE)	+= spi-rp2040-gpio-bridge.o
  obj-$(CONFIG_SPI_RPCIF)			+= spi-rpc-if.o
  obj-$(CONFIG_SPI_RSPI)			+= spi-rspi.o
- obj-$(CONFIG_SPI_RZV2H_RSPI)		+= spi-rzv2h-rspi.o
---- /dev/null
+ obj-$(CONFIG_SPI_RTK_NOR)		+= spi-rtk-nor.o
+--- a/drivers/spi/spi-rp2040-gpio-bridge.c
 +++ b/drivers/spi/spi-rp2040-gpio-bridge.c
 @@ -0,0 +1,1250 @@
 +// SPDX-License-Identifier: GPL-2.0+
