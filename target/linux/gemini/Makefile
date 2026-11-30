@@ -12,6 +12,7 @@ CPU_TYPE:=fa526
 SUBTARGETS:=generic
 
 KERNEL_PATCHVER:=6.18
+KERNEL_TESTING_PATCHVER:=7.4
 
 define Target/Description
 	Build firmware images for the StorLink/Cortina Gemini CS351x ARM FA526 CPU
