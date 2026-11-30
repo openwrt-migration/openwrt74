@@ -31,7 +31,7 @@
   * 1 doesn't work properly. The following code disables 2nd order
 --- a/arch/mips/cavium-octeon/smp.c
 +++ b/arch/mips/cavium-octeon/smp.c
-@@ -92,6 +92,8 @@ static irqreturn_t mailbox_interrupt(int
+@@ -92,6 +92,8 @@
  	return IRQ_HANDLED;
  }
  
@@ -50,7 +50,7 @@
  #include <asm/cacheops.h>
  #include <asm/cpu-features.h>
  #include <asm/cpu-type.h>
---- /dev/null
+--- a/arch/mips/include/asm/c-octeon.h
 +++ b/arch/mips/include/asm/c-octeon.h
 @@ -0,0 +1,9 @@
 +#ifndef __C_OCTEON_H__
@@ -62,7 +62,7 @@
 +extern void cache_parity_error_octeon_non_recoverable(void);
 +
 +#endif
---- /dev/null
+--- a/drivers/watchdog/octeon-wdt-main.h
 +++ b/drivers/watchdog/octeon-wdt-main.h
 @@ -0,0 +1,5 @@
 +#ifdef CONFIG_OCTEON_WDT
@@ -72,7 +72,7 @@
 +#endif
 --- a/drivers/watchdog/octeon-wdt-main.c
 +++ b/drivers/watchdog/octeon-wdt-main.c
-@@ -64,6 +64,8 @@
+@@ -65,6 +65,8 @@
  #include <asm/octeon/cvmx-ciu2-defs.h>
  #include <asm/octeon/cvmx-rst-defs.h>
  
@@ -96,7 +96,7 @@
  /*
   * pcibios_map_irq() is defined inside pci-octeon.c. All it does is
   * call the Octeon specific version pointed to by this variable. This
---- /dev/null
+--- a/arch/mips/include/asm/octeon/cvmx-interrupt-decodes.h
 +++ b/arch/mips/include/asm/octeon/cvmx-interrupt-decodes.h
 @@ -0,0 +1,6 @@
 +#ifndef __CVMX_INTERRUPT_DECODES_H__
@@ -105,7 +105,7 @@
 +extern void __cvmx_interrupt_gmxx_rxx_int_en_enable(int index, int block);
 +
 +#endif
---- /dev/null
+--- a/arch/mips/include/asm/octeon/octeon-platform.h
 +++ b/arch/mips/include/asm/octeon/octeon-platform.h
 @@ -0,0 +1,6 @@
 +#ifndef __OCTEON_PLATFORM_H__
