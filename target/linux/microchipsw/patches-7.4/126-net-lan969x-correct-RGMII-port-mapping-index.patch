@@ -19,7 +19,7 @@ Signed-off-by: Robert Marko <robert.marko@sartura.hr>
 
 --- a/drivers/net/ethernet/microchip/sparx5/lan969x/lan969x.c
 +++ b/drivers/net/ethernet/microchip/sparx5/lan969x/lan969x.c
-@@ -142,6 +142,15 @@ static u32 lan969x_get_dev_mode_bit(stru
+@@ -142,6 +142,15 @@
  
  static u32 lan969x_port_dev_mapping(struct sparx5 *sparx5, int port)
  {
