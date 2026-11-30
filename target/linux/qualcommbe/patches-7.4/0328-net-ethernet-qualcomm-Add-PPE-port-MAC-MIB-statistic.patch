@@ -141,7 +141,7 @@ Signed-off-by: Lei Wei <quic_leiwei@quicinc.com>
  /* PPE port clock and reset name */
  static const char * const ppe_port_clk_rst_name[] = {
  	[PPE_PORT_CLK_RST_MAC] = "mac",
-@@ -30,6 +146,322 @@ static const char * const ppe_port_clk_r
+@@ -30,6 +146,322 @@
  	[PPE_PORT_CLK_RST_TX] = "tx",
  };
  
@@ -464,7 +464,7 @@ Signed-off-by: Lei Wei <quic_leiwei@quicinc.com>
  /* PPE port and MAC reset */
  static int ppe_port_mac_reset(struct ppe_port *ppe_port)
  {
-@@ -261,6 +693,9 @@ static void ppe_port_mac_link_up(struct
+@@ -261,6 +693,9 @@
  	int ret, port = ppe_port->port_id;
  	u32 reg, val;
  
@@ -474,7 +474,7 @@ Signed-off-by: Lei Wei <quic_leiwei@quicinc.com>
  	if (mac_type == PPE_MAC_TYPE_GMAC)
  		ret = ppe_port_gmac_link_up(ppe_port,
  					    speed, duplex, tx_pause, rx_pause);
-@@ -306,6 +741,9 @@ static void ppe_port_mac_link_down(struc
+@@ -306,6 +741,9 @@
  	int ret, port = ppe_port->port_id;
  	u32 reg;
  
@@ -484,7 +484,7 @@ Signed-off-by: Lei Wei <quic_leiwei@quicinc.com>
  	/* Disable PPE port TX */
  	reg = PPE_PORT_BRIDGE_CTRL_ADDR + PPE_PORT_BRIDGE_CTRL_INC * port;
  	ret = regmap_update_bits(ppe_dev->regmap, reg,
-@@ -627,6 +1065,27 @@ static int ppe_port_mac_hw_init(struct p
+@@ -627,6 +1065,27 @@
  	return ret;
  }
  
@@ -512,7 +512,7 @@ Signed-off-by: Lei Wei <quic_leiwei@quicinc.com>
  /**
   * ppe_port_mac_init() - Initialization of PPE ports for the PPE device
   * @ppe_dev: PPE device
-@@ -693,6 +1152,12 @@ int ppe_port_mac_init(struct ppe_device
+@@ -693,6 +1152,12 @@
  			goto err_port_node;
  		}
  
@@ -536,7 +536,7 @@ Signed-off-by: Lei Wei <quic_leiwei@quicinc.com>
  /**
   * enum ppe_port_clk_rst_type - PPE port clock and reset ID type
   * @PPE_PORT_CLK_RST_MAC: The clock and reset ID for port MAC
-@@ -44,6 +46,9 @@ enum ppe_mac_type {
+@@ -44,6 +46,9 @@
   * @port_id: Port ID
   * @clks: Port clocks
   * @rstcs: Port resets
@@ -546,7 +546,7 @@ Signed-off-by: Lei Wei <quic_leiwei@quicinc.com>
   */
  struct ppe_port {
  	struct phylink *phylink;
-@@ -56,6 +61,9 @@ struct ppe_port {
+@@ -56,6 +61,9 @@
  	int port_id;
  	struct clk *clks[PPE_PORT_CLK_RST_MAX];
  	struct reset_control *rstcs[PPE_PORT_CLK_RST_MAX];
@@ -556,7 +556,7 @@ Signed-off-by: Lei Wei <quic_leiwei@quicinc.com>
  };
  
  /**
-@@ -73,4 +81,9 @@ void ppe_port_mac_deinit(struct ppe_devi
+@@ -73,4 +81,9 @@
  int ppe_port_phylink_setup(struct ppe_port *ppe_port,
  			   struct net_device *netdev);
  void ppe_port_phylink_destroy(struct ppe_port *ppe_port);
@@ -568,7 +568,7 @@ Signed-off-by: Lei Wei <quic_leiwei@quicinc.com>
  #endif
 --- a/drivers/net/ethernet/qualcomm/ppe/ppe_regs.h
 +++ b/drivers/net/ethernet/qualcomm/ppe/ppe_regs.h
-@@ -618,6 +618,48 @@
+@@ -671,6 +671,48 @@
  #define GMAC_MIB_CTRL_MASK			\
  	(GMAC_MIB_RD_CLR | GMAC_MIB_RST | GMAC_MIB_EN)
  
@@ -617,7 +617,7 @@ Signed-off-by: Lei Wei <quic_leiwei@quicinc.com>
  /* XGMAC TX configuration register */
  #define XGMAC_TX_CONFIG_ADDR			0x0
  #define XGMAC_SPEED_M				GENMASK(31, 29)
-@@ -680,6 +722,55 @@
+@@ -733,6 +775,55 @@
  #define XGMAC_MCF				BIT(3)
  #define XGMAC_CNTRST				BIT(0)
  

@@ -13,10 +13,11 @@ Signed-off-by: Christian Marangi <ansuelsmth@gmail.com>
 
 --- a/arch/arm64/boot/dts/qcom/ipq9574-rdp-common.dtsi
 +++ b/arch/arm64/boot/dts/qcom/ipq9574-rdp-common.dtsi
-@@ -189,6 +189,35 @@
+@@ -249,6 +249,36 @@
  		nand-ecc-engine = <&qpic_nand>;
  		nand-ecc-strength = <4>;
  		nand-ecc-step-size = <512>;
++
 +
 +		partitions {
 +			compatible = "fixed-partitions";
@@ -46,6 +47,6 @@ Signed-off-by: Christian Marangi <ansuelsmth@gmail.com>
 +				reg = <0x3cc0000 0x3c00000>;
 +			};
 +		};
+ 		spi-rx-bus-width = <4>;
+ 		spi-tx-bus-width = <4>;
  	};
- };
- 
