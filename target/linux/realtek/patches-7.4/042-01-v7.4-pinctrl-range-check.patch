@@ -23,7 +23,7 @@ Signed-off-by: Bartosz Golaszewski <bartosz.golaszewski@oss.qualcomm.com>
 
 --- a/drivers/gpio/gpio-mmio.c
 +++ b/drivers/gpio/gpio-mmio.c
-@@ -361,6 +361,11 @@ static int bgpio_dir_return(struct gpio_
+@@ -354,6 +354,11 @@
  	if (!chip->pinctrl)
  		return 0;
  

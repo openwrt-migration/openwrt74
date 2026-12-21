@@ -15,7 +15,7 @@ Signed-off-by: Taiga Ogawa <zectaiga@gmail.com>
 
 --- a/drivers/net/dsa/Kconfig
 +++ b/drivers/net/dsa/Kconfig
-@@ -88,6 +88,8 @@ source "drivers/net/dsa/realtek/Kconfig"
+@@ -100,6 +100,8 @@
  
  source "drivers/net/dsa/rtl_otto/Kconfig"
  
@@ -26,7 +26,7 @@ Signed-off-by: Taiga Ogawa <zectaiga@gmail.com>
  	depends on OF && (ARCH_RZN1 || COMPILE_TEST)
 --- a/drivers/net/dsa/Makefile
 +++ b/drivers/net/dsa/Makefile
-@@ -25,5 +25,6 @@ obj-y				+= ocelot/
+@@ -27,5 +27,6 @@
  obj-y				+= qca/
  obj-y				+= realtek/
  obj-y				+= rtl_otto/
