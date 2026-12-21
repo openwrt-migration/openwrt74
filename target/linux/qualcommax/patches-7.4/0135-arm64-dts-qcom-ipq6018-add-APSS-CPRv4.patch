@@ -286,7 +286,7 @@ Signed-off-by: Julius Bairaktaris <julius@bairaktaris.de>
  		};
  
  		prng: qrng@e3000 {
-@@ -753,6 +859,44 @@
+@@ -742,6 +848,44 @@
  			timeout-sec = <10>;
  		};
  

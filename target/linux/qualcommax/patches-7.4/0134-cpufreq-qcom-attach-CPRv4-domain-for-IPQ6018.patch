@@ -22,7 +22,7 @@ Signed-off-by: Julius Bairaktaris <julius@bairaktaris.de>
 
 --- a/drivers/cpufreq/qcom-cpufreq-nvmem.c
 +++ b/drivers/cpufreq/qcom-cpufreq-nvmem.c
-@@ -421,6 +421,8 @@ static const struct qcom_cpufreq_match_d
+@@ -452,6 +452,8 @@ static const struct qcom_cpufreq_match_d
  
  static const struct qcom_cpufreq_match_data match_data_ipq6018 = {
  	.get_version = qcom_cpufreq_ipq6018_name_version,
@@ -31,7 +31,7 @@ Signed-off-by: Julius Bairaktaris <julius@bairaktaris.de>
  };
  
  static const struct qcom_cpufreq_match_data match_data_ipq8064 = {
-@@ -523,7 +525,12 @@ static int qcom_cpufreq_probe(struct pla
+@@ -554,7 +556,12 @@ static int qcom_cpufreq_probe(struct pla
  			}
  		}
  

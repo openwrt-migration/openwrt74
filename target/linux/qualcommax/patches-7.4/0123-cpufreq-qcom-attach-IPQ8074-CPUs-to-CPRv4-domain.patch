@@ -14,7 +14,7 @@ Signed-off-by: Robert Marko <robimarko@gmail.com>
 
 --- a/drivers/cpufreq/qcom-cpufreq-nvmem.c
 +++ b/drivers/cpufreq/qcom-cpufreq-nvmem.c
-@@ -429,6 +429,8 @@ static const struct qcom_cpufreq_match_d
+@@ -460,6 +460,8 @@ static const struct qcom_cpufreq_match_d
  
  static const struct qcom_cpufreq_match_data match_data_ipq8074 = {
  	.get_version = qcom_cpufreq_ipq8074_name_version,

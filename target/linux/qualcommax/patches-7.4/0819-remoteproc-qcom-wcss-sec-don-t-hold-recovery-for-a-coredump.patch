@@ -15,6 +15,8 @@ recovered.
 Default to no coredump; it can still be enabled through the coredump
 sysfs attribute.
 
+[7.4: on wcss-sec v14 (generic 830-02), whose probe takes auto_boot from
+ its descriptor.]
 Signed-off-by: Christopher Griffin <christophergriffin05@gmail.com>
 ---
  drivers/remoteproc/qcom_q6v5_wcss_sec.c | 6 +++++-
@@ -22,10 +24,10 @@ Signed-off-by: Christopher Griffin <christophergriffin05@gmail.com>
 
 --- a/drivers/remoteproc/qcom_q6v5_wcss_sec.c
 +++ b/drivers/remoteproc/qcom_q6v5_wcss_sec.c
-@@ -376,7 +376,11 @@ static int wcss_sec_probe(struct platfor
+@@ -315,7 +315,11 @@ static int wcss_sec_probe(struct platfor
  	qcom_add_ssr_subdev(rproc, &wcss->ssr_subdev, desc->ss_name);
  
- 	rproc->auto_boot = false;
+ 	rproc->auto_boot = desc->auto_boot;
 -	rproc->dump_conf = RPROC_COREDUMP_INLINE;
 +	/* An inline coredump holds the recovery until userspace reads the
 +	 * devcoredump, or for 5 minutes when nothing does. Leave dumps
@@ -34,4 +36,4 @@ Signed-off-by: Christopher Griffin <christophergriffin05@gmail.com>
 +	rproc->dump_conf = RPROC_COREDUMP_DISABLED;
  	rproc_coredump_set_elf_info(rproc, ELFCLASS32, EM_NONE);
  
- 	if (desc->use_tmelcom) {
+ 	ret = rproc_add(rproc);

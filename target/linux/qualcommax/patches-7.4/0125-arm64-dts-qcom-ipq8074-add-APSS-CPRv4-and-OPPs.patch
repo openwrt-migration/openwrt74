@@ -167,7 +167,7 @@ Signed-off-by: Robert Marko <robimarko@gmail.com>
  	pmu {
  		compatible = "arm,cortex-a53-pmu";
  		interrupts = <GIC_PPI 7 (GIC_CPU_MASK_SIMPLE(4) | IRQ_TYPE_LEVEL_HIGH)>;
-@@ -878,6 +982,40 @@
+@@ -868,6 +972,40 @@
  			timeout-sec = <30>;
  		};
  
