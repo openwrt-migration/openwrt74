@@ -67,7 +67,7 @@ Signed-off-by: Josef Schlehofer <pepe.schlehofer@gmail.com>
 +		Format: %u
 --- a/drivers/leds/Kconfig
 +++ b/drivers/leds/Kconfig
-@@ -214,6 +214,19 @@ config LEDS_EL15203000
+@@ -227,6 +227,19 @@
  	  To compile this driver as a module, choose M here: the module
  	  will be called leds-el15203000.
  
@@ -84,12 +84,12 @@ Signed-off-by: Josef Schlehofer <pepe.schlehofer@gmail.com>
 +	  To compile this driver as a module, choose M here: the module
 +	  will be called leds-turris-1x.
 +
- config LEDS_EXPRESSWIRE
- 	bool
- 	depends on GPIOLIB
+ config LEDS_TURRIS_OMNIA
+ 	tristate "LED support for CZ.NIC's Turris Omnia"
+ 	depends on LEDS_CLASS_MULTICOLOR
 --- a/drivers/leds/Makefile
 +++ b/drivers/leds/Makefile
-@@ -93,6 +93,7 @@ obj-$(CONFIG_LEDS_TCA6507)		+= leds-tca6
+@@ -95,6 +95,7 @@
  obj-$(CONFIG_LEDS_TI_LMU_COMMON)	+= leds-ti-lmu-common.o
  obj-$(CONFIG_LEDS_TLC591XX)		+= leds-tlc591xx.o
  obj-$(CONFIG_LEDS_TPS6105X)		+= leds-tps6105x.o
@@ -732,7 +732,7 @@ Signed-off-by: Josef Schlehofer <pepe.schlehofer@gmail.com>
 +MODULE_LICENSE("GPL");
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
-@@ -6791,6 +6791,16 @@ L:	linux-input@vger.kernel.org
+@@ -7165,6 +7165,16 @@
  S:	Maintained
  F:	drivers/input/touchscreen/cyttsp*
  
@@ -747,7 +747,7 @@ Signed-off-by: Josef Schlehofer <pepe.schlehofer@gmail.com>
 +F:	drivers/leds/leds-turris-1x.c
 +
  D-LINK DIR-685 TOUCHKEYS DRIVER
- M:	Linus Walleij <linus.walleij@linaro.org>
+ M:	Linus Walleij <linusw@kernel.org>
  L:	linux-input@vger.kernel.org
 --- a/Documentation/ABI/testing/sysfs-class-led-driver-turris-omnia
 +++ b/Documentation/ABI/testing/sysfs-class-led-driver-turris-omnia
@@ -762,7 +762,7 @@ Signed-off-by: Josef Schlehofer <pepe.schlehofer@gmail.com>
  Description:	(RW) On the front panel of the Turris Omnia router there is also
  		a button which can be used to control the intensity of all the
  		LEDs at once, so that if they are too bright, user can dim them.
-@@ -11,6 +11,13 @@ Description:	(RW) On the front panel of
+@@ -11,6 +11,13 @@
  		integer value between 0 and 100. It is therefore convenient to be
  		able to change this setting from software.
  

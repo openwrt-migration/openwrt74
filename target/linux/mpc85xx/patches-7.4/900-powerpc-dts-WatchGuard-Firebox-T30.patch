@@ -22,7 +22,7 @@ Signed-off-by: Lefteris Koutrakis <lefteris.koutrakis@gmail.com>
 
 --- a/Documentation/devicetree/bindings/vendor-prefixes.yaml
 +++ b/Documentation/devicetree/bindings/vendor-prefixes.yaml
-@@ -1785,6 +1785,8 @@ patternProperties:
+@@ -1889,6 +1889,8 @@
      description: Wanchanglong Electronics Technology（SHENZHEN）Co.，Ltd.
    "^wand,.*":
      description: Wandbord (Technexion)
