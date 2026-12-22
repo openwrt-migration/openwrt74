@@ -14,7 +14,7 @@ Signed-off-by: David Bauer <mail@david-bauer.net>
 
 --- a/drivers/reset/reset-ath79.c
 +++ b/drivers/reset/reset-ath79.c
-@@ -12,8 +12,11 @@
+@@ -11,24 +11,25 @@
  #include <linux/platform_device.h>
  #include <linux/reset-controller.h>
  #include <linux/reboot.h>
@@ -24,9 +24,8 @@ Signed-off-by: David Bauer <mail@david-bauer.net>
  struct ath79_reset {
 +	struct platform_device *pdev;
  	struct reset_controller_dev rcdev;
- 	struct notifier_block restart_nb;
  	void __iomem *base;
-@@ -21,16 +24,13 @@ struct ath79_reset {
+ 	spinlock_t lock;
  };
  
  #define FULL_CHIP_RESET 24
@@ -41,12 +40,12 @@ Signed-off-by: David Bauer <mail@david-bauer.net>
 -		container_of(rcdev, struct ath79_reset, rcdev);
 -	unsigned long flags;
  	u32 val;
--
+ 
 -	spin_lock_irqsave(&ath79_reset->lock, flags);
  	val = readl(ath79_reset->base);
  	if (assert)
  		val |= BIT(id);
-@@ -39,6 +39,17 @@ static int ath79_reset_update(struct res
+@@ -37,6 +38,17 @@
  	writel(val, ath79_reset->base);
  	/* Flush cache */
  	readl(ath79_reset->base);
@@ -64,10 +63,10 @@ Signed-off-by: David Bauer <mail@david-bauer.net>
  	spin_unlock_irqrestore(&ath79_reset->lock, flags);
  
  	return 0;
-@@ -79,8 +90,28 @@ static int ath79_reset_restart_handler(s
+@@ -75,8 +87,28 @@
+ static int ath79_reset_restart_handler(struct sys_off_data *data)
  {
- 	struct ath79_reset *ath79_reset =
- 		container_of(nb, struct ath79_reset, restart_nb);
+ 	struct ath79_reset *ath79_reset = data->cb_data;
 +	unsigned long flags;
  
 -	ath79_reset_assert(&ath79_reset->rcdev, FULL_CHIP_RESET);
@@ -94,7 +93,7 @@ Signed-off-by: David Bauer <mail@david-bauer.net>
  
  	return NOTIFY_DONE;
  }
-@@ -95,6 +126,8 @@ static int ath79_reset_probe(struct plat
+@@ -91,6 +123,8 @@
  	if (!ath79_reset)
  		return -ENOMEM;
  

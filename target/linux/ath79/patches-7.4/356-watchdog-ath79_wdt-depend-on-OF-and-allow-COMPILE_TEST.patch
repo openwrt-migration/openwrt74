@@ -9,7 +9,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
 ---
 --- a/drivers/watchdog/Kconfig
 +++ b/drivers/watchdog/Kconfig
-@@ -1811,7 +1811,8 @@ config M54xx_WATCHDOG
+@@ -1825,7 +1825,8 @@
  
  config ATH79_WDT
  	tristate "Atheros AR71XX/AR724X/AR913X hardware watchdog"
@@ -21,7 +21,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	  AR71XX/AR724X/AR913X SoCs.
 --- a/drivers/watchdog/ath79_wdt.c
 +++ b/drivers/watchdog/ath79_wdt.c
-@@ -295,13 +295,11 @@ static void ath79_wdt_shutdown(struct pl
+@@ -295,13 +295,11 @@
  	ath79_wdt_disable();
  }
  
@@ -35,7 +35,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  
  static struct platform_driver ath79_wdt_driver = {
  	.probe		= ath79_wdt_probe,
-@@ -309,7 +307,7 @@ static struct platform_driver ath79_wdt_
+@@ -309,7 +307,7 @@
  	.shutdown	= ath79_wdt_shutdown,
  	.driver		= {
  		.name	= DRIVER_NAME,

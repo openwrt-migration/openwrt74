@@ -46,7 +46,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
 ---
 --- a/drivers/watchdog/Kconfig
 +++ b/drivers/watchdog/Kconfig
-@@ -1813,6 +1813,7 @@ config ATH79_WDT
+@@ -1827,6 +1827,7 @@
  	tristate "Atheros AR71XX/AR724X/AR913X hardware watchdog"
  	depends on ATH79 || COMPILE_TEST
  	depends on OF
@@ -87,7 +87,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  
  #define DRIVER_NAME	"ath79-wdt"
  
-@@ -52,42 +45,45 @@ module_param(nowayout, bool, 0);
+@@ -52,42 +45,45 @@
  MODULE_PARM_DESC(nowayout, "Watchdog cannot be stopped once started "
  			   "(default=" __MODULE_STRING(WATCHDOG_NOWAYOUT) ")");
  
@@ -154,7 +154,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  
  	/*
  	 * Updating the TIMER register requires a few microseconds
-@@ -97,202 +93,80 @@ static inline void ath79_wdt_enable(void
+@@ -97,202 +93,80 @@
  	 */
  	udelay(2);
  
@@ -402,7 +402,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  }
  
  static const struct of_device_id ath79_wdt_match[] = {
-@@ -303,8 +177,6 @@ MODULE_DEVICE_TABLE(of, ath79_wdt_match)
+@@ -303,8 +177,6 @@
  
  static struct platform_driver ath79_wdt_driver = {
  	.probe		= ath79_wdt_probe,

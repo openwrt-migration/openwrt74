@@ -18,7 +18,7 @@ Assisted-by: LLM
 ---
 --- a/arch/mips/Kconfig
 +++ b/arch/mips/Kconfig
-@@ -238,6 +238,7 @@ config ATH79
+@@ -239,6 +239,7 @@
  	select COMMON_CLK
  	select IRQ_MIPS_CPU
  	select PCI_DRIVERS_GENERIC
@@ -45,7 +45,7 @@ Assisted-by: LLM
  
  static void ath79_halt(void)
  {
-@@ -189,17 +192,53 @@ static void __init ath79_detect_sys_type
+@@ -189,17 +192,53 @@
  	if (ver == 1)
  		ath79_soc_rev = rev;
  
