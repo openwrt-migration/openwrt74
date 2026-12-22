@@ -11,7 +11,7 @@ domain via chained interrupts.
 Signed-off-by: David Woodhouse <dwmw2@infradead.org>
 --- a/drivers/irqchip/Kconfig
 +++ b/drivers/irqchip/Kconfig
-@@ -567,6 +567,14 @@ config IMX_MU_MSI
+@@ -586,6 +586,14 @@
  
  	  If unsure, say N
  
@@ -28,7 +28,7 @@ Signed-off-by: David Woodhouse <dwmw2@infradead.org>
  	depends on MACH_LOONGSON32
 --- a/drivers/irqchip/Makefile
 +++ b/drivers/irqchip/Makefile
-@@ -115,6 +115,7 @@ obj-$(CONFIG_IMX_INTMUX)		+= irq-imx-int
+@@ -114,6 +114,7 @@
  obj-$(CONFIG_IMX_MU_MSI)		+= irq-imx-mu-msi.o
  obj-$(CONFIG_MADERA_IRQ)		+= irq-madera.o
  obj-$(CONFIG_LAN966X_OIC)		+= irq-lan966x-oic.o
