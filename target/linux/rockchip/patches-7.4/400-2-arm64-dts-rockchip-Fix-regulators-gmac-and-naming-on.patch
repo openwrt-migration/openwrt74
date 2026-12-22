@@ -178,7 +178,7 @@ Signed-off-by: Sebastian Kropatsch <seb-dev@mail.de>
  	tx_delay = <0x42>;
  	status = "okay";
  };
-@@ -268,13 +254,13 @@
+@@ -272,13 +258,13 @@
  		compatible = "rockchip,rk8602";
  		reg = <0x42>;
  		fcs,suspend-voltage-selector = <1>;
@@ -194,7 +194,7 @@ Signed-off-by: Sebastian Kropatsch <seb-dev@mail.de>
  
  		regulator-state-mem {
  			regulator-off-in-suspend;
-@@ -285,13 +271,13 @@
+@@ -289,13 +275,13 @@
  		compatible = "rockchip,rk8603", "rockchip,rk8602";
  		reg = <0x43>;
  		fcs,suspend-voltage-selector = <1>;
@@ -210,7 +210,7 @@ Signed-off-by: Sebastian Kropatsch <seb-dev@mail.de>
  
  		regulator-state-mem {
  			regulator-off-in-suspend;
-@@ -306,13 +292,13 @@
+@@ -310,13 +296,13 @@
  		compatible = "rockchip,rk8602";
  		reg = <0x42>;
  		fcs,suspend-voltage-selector = <1>;
@@ -228,7 +228,7 @@ Signed-off-by: Sebastian Kropatsch <seb-dev@mail.de>
  
  		regulator-state-mem {
  			regulator-off-in-suspend;
-@@ -331,10 +317,10 @@
+@@ -335,10 +321,10 @@
  		reg = <0x51>;
  		#clock-cells = <0>;
  		clock-output-names = "hym8563";
@@ -241,7 +241,7 @@ Signed-off-by: Sebastian Kropatsch <seb-dev@mail.de>
  		wakeup-source;
  	};
  };
-@@ -343,31 +329,35 @@
+@@ -347,31 +333,35 @@
  	status = "okay";
  };
  
@@ -280,7 +280,7 @@ Signed-off-by: Sebastian Kropatsch <seb-dev@mail.de>
  	status = "okay";
  };
  
-@@ -429,23 +419,23 @@
+@@ -439,23 +429,23 @@
  			rockchip,pins = <0 RK_PA4 RK_FUNC_GPIO &pcfg_pull_up>;
  		};
  
@@ -308,7 +308,7 @@ Signed-off-by: Sebastian Kropatsch <seb-dev@mail.de>
  			rockchip,pins = <3 RK_PB7 RK_FUNC_GPIO &pcfg_pull_none>;
  		};
  	};
-@@ -486,15 +476,19 @@
+@@ -496,15 +486,19 @@
  	status = "okay";
  };
  
@@ -330,7 +330,7 @@ Signed-off-by: Sebastian Kropatsch <seb-dev@mail.de>
  &sdmmc {
  	bus-width = <4>;
  	cap-sd-highspeed;
-@@ -512,16 +506,15 @@
+@@ -522,16 +516,15 @@
  };
  
  &spi2 {
@@ -350,7 +350,7 @@ Signed-off-by: Sebastian Kropatsch <seb-dev@mail.de>
  		reg = <0x0>;
  
  		interrupt-parent = <&gpio0>;
-@@ -531,23 +524,24 @@
+@@ -541,23 +534,24 @@
  		pinctrl-0 = <&pmic_pins>, <&rk806_dvs1_null>,
  			    <&rk806_dvs2_null>, <&rk806_dvs3_null>;
  
@@ -387,7 +387,7 @@ Signed-off-by: Sebastian Kropatsch <seb-dev@mail.de>
  
  		gpio-controller;
  		#gpio-cells = <2>;
-@@ -855,10 +849,11 @@
+@@ -865,10 +859,11 @@
  };
  
  &u2phy2_host {
@@ -399,7 +399,7 @@ Signed-off-by: Sebastian Kropatsch <seb-dev@mail.de>
 +/* Debug UART */
  &uart2 {
  	pinctrl-0 = <&uart2m0_xfer>;
- 	status = "okay";
+ 	pinctrl-names = "default";
 --- a/arch/arm64/boot/dts/rockchip/rk3588s-nanopi-r6c.dts
 +++ b/arch/arm64/boot/dts/rockchip/rk3588s-nanopi-r6c.dts
 @@ -7,8 +7,36 @@

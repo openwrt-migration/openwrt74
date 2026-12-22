@@ -65,7 +65,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
-@@ -22317,6 +22317,7 @@ L:	linux-media@vger.kernel.org
+@@ -23732,6 +23732,7 @@
  L:	linux-rockchip@lists.infradead.org
  S:	Maintained
  F:	Documentation/devicetree/bindings/media/rockchip-ispp.yaml
@@ -75,7 +75,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  M:	Daniel Golle <daniel@makrotopia.org>
 --- a/drivers/media/platform/rockchip/rkisp2/rkisp2-capture.c
 +++ b/drivers/media/platform/rockchip/rkisp2/rkisp2-capture.c
-@@ -736,6 +736,12 @@ irqreturn_t rkisp2_capture_isr(int irq,
+@@ -736,6 +736,12 @@
  
  		if (!(status & RKISP2_CIF_MI_FRAME(cap)))
  			continue;
@@ -88,7 +88,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  		if (!cap->is_stopping) {
  			rkisp2_handle_buffer(cap);
  			continue;
-@@ -1047,6 +1053,14 @@ rkisp2_vb2_start_streaming(struct vb2_qu
+@@ -1047,6 +1053,14 @@
  
  	mutex_lock(&cap->rkisp2->stream_lock);
  
@@ -103,7 +103,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	ret = video_device_pipeline_start(&cap->vnode.vdev, &cap->rkisp2->pipe);
  	if (ret) {
  		dev_err(cap->rkisp2->dev, "start pipeline failed %d\n", ret);
-@@ -1113,6 +1127,7 @@ rkisp2_fill_pixfmt(const struct rkisp2_c
+@@ -1113,6 +1127,7 @@
  	unsigned int i;
  	u32 stride;
  
@@ -111,7 +111,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	info = v4l2_format_info(pixm->pixelformat);
  	pixm->num_planes = info->mem_planes;
  
-@@ -1123,7 +1138,6 @@ rkisp2_fill_pixfmt(const struct rkisp2_c
+@@ -1123,7 +1138,6 @@
  	stride = clamp(DIV_ROUND_UP(plane_y->bytesperline, info->bpp[0]),
  		       pixm->width, 65536U);
  
@@ -137,7 +137,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  struct reset_control;
  struct regmap;
  
-@@ -96,6 +98,9 @@ enum rkisp2_rawrd_id {
+@@ -96,6 +98,9 @@
  	RKISP2_RAWRD_MAX,
  };
  
@@ -147,7 +147,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  /* enum for the isp pads */
  enum rkisp2_isp_pad {
  	RKISP2_ISP_PAD_SINK_VIDEO_DMA_BASE,
-@@ -108,6 +113,7 @@ enum rkisp2_isp_pad {
+@@ -108,6 +113,7 @@
  	RKISP2_ISP_PAD_SOURCE_VIDEO_MAIN,
  	RKISP2_ISP_PAD_SOURCE_VIDEO_SELF,
  	RKISP2_ISP_PAD_SOURCE_STATS,
@@ -155,7 +155,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	RKISP2_ISP_PAD_MAX
  };
  
-@@ -176,6 +182,15 @@ struct rkisp2_info {
+@@ -176,6 +182,15 @@
   * @sink_fmt:			input format
   * @frame_sequence:		used to synchronize frame_id between video devices.
   * @dphy_errctrl_disabled:	flag to re-enable DPHY errctrl interrupt after error
@@ -171,7 +171,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
   */
  struct rkisp2_isp {
  	struct v4l2_subdev sd;
-@@ -184,6 +199,31 @@ struct rkisp2_isp {
+@@ -184,6 +199,31 @@
  	const struct rkisp2_mbus_info *sink_fmt;
  	__u32 frame_sequence;
  	bool dphy_errctrl_disabled;
@@ -203,7 +203,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  };
  
  /*
-@@ -648,6 +688,9 @@ int rkisp2_vicap_register(struct rkisp2_
+@@ -648,6 +688,9 @@
  void rkisp2_vicap_unregister(struct rkisp2_device *rkisp2);
  bool rkisp2_vicap_available(struct rkisp2_device *rkisp2);
  bool rkisp2_isp_dma_linked(struct rkisp2_isp *isp);
@@ -213,7 +213,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  int rkisp2_vicap_start(struct rkisp2_device *rkisp2,
  		       const struct v4l2_mbus_framefmt *fmt);
  void rkisp2_vicap_drain(struct rkisp2_device *rkisp2);
-@@ -671,6 +714,9 @@ void rkisp2_resizer_pre_configure(struct
+@@ -671,6 +714,9 @@
  				  const struct v4l2_mbus_framefmt *mp_src_frm,
  				  const struct v4l2_mbus_framefmt *sp_src_frm);
  void rkisp2_resizer_devs_init(struct rkisp2_device *rkisp2);
@@ -242,7 +242,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  #include <media/v4l2-event.h>
  
  #include "rkisp2-common.h"
-@@ -117,6 +120,7 @@ static int rkisp2_config_isp(struct rkis
+@@ -117,6 +120,7 @@
  	const struct v4l2_mbus_framefmt *mp_src_frm;
  	const struct v4l2_mbus_framefmt *sp_src_frm;
  	const struct v4l2_mbus_framefmt *sink_frm;
@@ -250,7 +250,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  	/* All the video sink formats and crops are kept equal */
  	sink_frm = v4l2_subdev_state_get_format(sd_state,
-@@ -126,8 +130,10 @@ static int rkisp2_config_isp(struct rkis
+@@ -126,8 +130,10 @@
  	 * or yuv -> yuv so we only need to check the main path source pad
  	 * format
  	 */
@@ -263,7 +263,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  	sink_fmt = rkisp2_mbus_info_get_by_code(sink_frm->code);
  	mp_src_fmt = rkisp2_mbus_info_get_by_code(mp_src_frm->code);
-@@ -309,7 +315,10 @@ static void rkisp2_config_clk(struct rki
+@@ -309,7 +315,10 @@
  
  	val = RKISP2_CIF_CLK_CTRL_ISP_3A | RKISP2_CIF_CLK_CTRL_ISP_RAW;
  	if (rkisp2_has_feature(rkisp2, RAWRD_CLK))
@@ -275,7 +275,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	rkisp2_write(rkisp2, RKISP2_CIF_VI_ISP_CLK_CTRL_V12, val);
  
  	rkisp2_sws_config(rkisp2);
-@@ -355,6 +364,13 @@ static int rkisp2_isp_enum_mbus_code(str
+@@ -355,6 +364,13 @@
  	unsigned int i, dir;
  	int pos = 0;
  
@@ -289,7 +289,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	if (code->pad == RKISP2_ISP_PAD_SINK_VIDEO_DMA_0 ||
  	    code->pad == RKISP2_ISP_PAD_SINK_VIDEO_DMA_1 ||
  	    code->pad == RKISP2_ISP_PAD_SINK_VIDEO_DMA_2) {
-@@ -414,7 +430,8 @@ static int rkisp2_isp_enum_frame_size(st
+@@ -414,7 +430,8 @@
  
  	if (!(mbus_info->direction & RKISP2_ISP_SD_SRC) &&
  	    (fse->pad == RKISP2_ISP_PAD_SOURCE_VIDEO_MAIN ||
@@ -299,7 +299,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  		return -EINVAL;
  
  	fse->min_width = RKISP2_ISP_MIN_WIDTH;
-@@ -455,6 +472,17 @@ static int rkisp2_isp_init_state(struct
+@@ -455,6 +472,17 @@
  		src_fmt->quantization = V4L2_QUANTIZATION_LIM_RANGE;
  	}
  
@@ -317,7 +317,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	return 0;
  }
  
-@@ -582,6 +610,7 @@ static void rkisp2_isp_set_sink_fmt(stru
+@@ -582,6 +610,7 @@
  {
  	const struct rkisp2_mbus_info *mbus_info;
  	struct v4l2_mbus_framefmt *sink_fmt;
@@ -325,7 +325,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	bool is_yuv;
  	enum rkisp2_isp_pad pad;
  
-@@ -638,6 +667,42 @@ static void rkisp2_isp_set_sink_fmt(stru
+@@ -638,6 +667,42 @@
  		sink_fmt = v4l2_subdev_state_get_format(sd_state, pad);
  		*sink_fmt = *format;
  	}
@@ -368,7 +368,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  }
  
  static int rkisp2_isp_set_fmt(struct v4l2_subdev *sd,
-@@ -653,6 +718,8 @@ static int rkisp2_isp_set_fmt(struct v4l
+@@ -653,6 +718,8 @@
  	else if (fmt->pad == RKISP2_ISP_PAD_SOURCE_VIDEO_MAIN ||
  		 fmt->pad == RKISP2_ISP_PAD_SOURCE_VIDEO_SELF)
  		rkisp2_isp_set_src_fmt(isp, sd_state, &fmt->format, fmt->pad);
@@ -377,7 +377,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	else
  		fmt->format = *v4l2_subdev_state_get_format(sd_state,
  							    fmt->pad);
-@@ -706,6 +773,431 @@ static int rkisp2_isp_source_find(struct
+@@ -706,6 +773,431 @@
  	return 0;
  }
  
@@ -809,7 +809,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  /* the second frame failure is a per-attempt coin flip */
  #define RKISP2_RAWRD_PREFLIGHT_ATTEMPTS	4
  
-@@ -717,8 +1209,12 @@ static int rkisp2_pipeline_restart(struc
+@@ -717,8 +1209,12 @@
  	struct v4l2_subdev_state *sd_state;
  	int ret;
  
@@ -822,7 +822,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  	isp->frame_sequence = -1;
  
-@@ -726,13 +1222,21 @@ static int rkisp2_pipeline_restart(struc
+@@ -726,13 +1222,21 @@
  	ret = rkisp2_config_cif(isp, sd_state);
  	if (!ret)
  		ret = rkisp2_isp_start(isp, sd_state, NULL);
@@ -844,7 +844,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	}
  
  	return ret;
-@@ -750,22 +1254,42 @@ static int rkisp2_isp_s_stream(struct v4
+@@ -750,22 +1254,42 @@
  	int ret;
  
  	if (!enable) {
@@ -888,7 +888,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	}
  
  	isp->frame_sequence = -1;
-@@ -774,11 +1298,25 @@ static int rkisp2_isp_s_stream(struct v4
+@@ -774,11 +1298,25 @@
  
  	ret = rkisp2_config_cif(isp, sd_state);
  	if (ret)
@@ -916,7 +916,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  	sink_fmt = *v4l2_subdev_state_get_format(sd_state,
  						 RKISP2_ISP_PAD_SINK_VIDEO_DMA_0);
-@@ -786,41 +1324,77 @@ static int rkisp2_isp_s_stream(struct v4
+@@ -786,41 +1324,77 @@
  	if (rkisp2->source) {
  		ret = v4l2_subdev_call(rkisp2->source, video, s_stream, true);
  		if (ret)
@@ -1017,7 +1017,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  }
  
  static int rkisp2_isp_subs_evt(struct v4l2_subdev *sd, struct v4l2_fh *fh,
-@@ -865,9 +1439,12 @@ int rkisp2_isp_register(struct rkisp2_de
+@@ -865,9 +1439,12 @@
  	struct rkisp2_isp *isp = &rkisp2->isp;
  	struct media_pad *pads = isp->pads;
  	struct v4l2_subdev *sd = &isp->sd;
@@ -1030,7 +1030,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  	v4l2_subdev_init(sd, &rkisp2_isp_ops);
  	sd->internal_ops = &rkisp2_isp_internal_ops;
-@@ -885,6 +1462,7 @@ int rkisp2_isp_register(struct rkisp2_de
+@@ -885,6 +1462,7 @@
  	pads[RKISP2_ISP_PAD_SOURCE_VIDEO_MAIN].flags = MEDIA_PAD_FL_SOURCE;
  	pads[RKISP2_ISP_PAD_SOURCE_VIDEO_SELF].flags = MEDIA_PAD_FL_SOURCE;
  	pads[RKISP2_ISP_PAD_SOURCE_STATS].flags = MEDIA_PAD_FL_SOURCE;
@@ -1038,7 +1038,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  	ret = media_entity_pads_init(&sd->entity, RKISP2_ISP_PAD_MAX, pads);
  	if (ret)
-@@ -900,6 +1478,16 @@ int rkisp2_isp_register(struct rkisp2_de
+@@ -900,6 +1478,16 @@
  		goto err_subdev_cleanup;
  	}
  
@@ -1055,7 +1055,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	return 0;
  
  err_subdev_cleanup:
-@@ -917,6 +1505,11 @@ void rkisp2_isp_unregister(struct rkisp2
+@@ -917,6 +1505,11 @@
  	if (!isp->sd.v4l2_dev)
  		return;
  
@@ -1067,7 +1067,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	v4l2_device_unregister_subdev(&isp->sd);
  	v4l2_subdev_cleanup(&isp->sd);
  	media_entity_cleanup(&isp->sd.entity);
-@@ -953,6 +1546,7 @@ irqreturn_t rkisp2_isp_isr(int irq, void
+@@ -953,6 +1546,7 @@
  	if (status & RKISP2_CIF_ISP_V_START) {
  		rkisp2->isp.frame_sequence++;
  		rkisp2_isp_queue_event_sof(&rkisp2->isp);
@@ -1077,7 +1077,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  			rkisp2->debug.irq_delay++;
 --- a/drivers/media/platform/rockchip/rkisp2/rkisp2-params.c
 +++ b/drivers/media/platform/rockchip/rkisp2/rkisp2-params.c
-@@ -496,6 +496,12 @@ static void __rkisp2_params_crop(struct
+@@ -496,6 +496,12 @@
  			.width = window->h_size,
  			.height = window->v_size
  		};
@@ -1092,7 +1092,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  		 * Resizer (and dual crop if applicable) always needs to be
 --- a/drivers/media/platform/rockchip/rkisp2/rkisp2-resizer.c
 +++ b/drivers/media/platform/rockchip/rkisp2/rkisp2-resizer.c
-@@ -379,6 +379,35 @@ void rkisp2_resizer_configure(struct rki
+@@ -379,6 +379,35 @@
  					  &rsz->source_format);
  }
  
@@ -1130,7 +1130,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  				  const struct v4l2_mbus_framefmt *mp_src_frm,
 --- a/drivers/media/platform/rockchip/rkisp2/rkisp2-vicap.c
 +++ b/drivers/media/platform/rockchip/rkisp2/rkisp2-vicap.c
-@@ -206,6 +206,9 @@ int rkisp2_vicap_start(struct rkisp2_dev
+@@ -206,6 +206,9 @@
  	if (ret)
  		return ret;
  

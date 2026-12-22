@@ -13,7 +13,7 @@ Signed-off-by: Vladislav Leonov <vlad@zlab.su>
 
 --- a/drivers/net/ethernet/stmicro/stmmac/dwmac-rk.c
 +++ b/drivers/net/ethernet/stmicro/stmmac/dwmac-rk.c
-@@ -1281,6 +1281,58 @@ static const struct rk_gmac_ops rk3588_o
+@@ -1034,6 +1034,58 @@
  	},
  };
  
@@ -72,7 +72,7 @@ Signed-off-by: Vladislav Leonov <vlad@zlab.su>
  #define RV1108_GRF_GMAC_CON0		0X0900
  
  /* RV1108_GRF_GMAC_CON0 */
-@@ -1816,6 +1868,7 @@ static const struct of_device_id rk_gmac
+@@ -1631,6 +1683,7 @@
  	{ .compatible = "rockchip,rk3568-gmac", .data = &rk3568_ops },
  	{ .compatible = "rockchip,rk3576-gmac", .data = &rk3576_ops },
  	{ .compatible = "rockchip,rk3588-gmac", .data = &rk3588_ops },

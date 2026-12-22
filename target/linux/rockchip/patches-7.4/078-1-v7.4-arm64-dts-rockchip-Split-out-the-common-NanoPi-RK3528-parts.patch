@@ -168,7 +168,7 @@ Signed-off-by: Heiko Stuebner <heiko@sntech.de>
  	usb2_host_5v: regulator-5v0-usb2-host {
  		compatible = "regulator-fixed";
  		enable-active-high;
-@@ -154,187 +43,18 @@
+@@ -154,138 +43,15 @@
  		regulator-max-microvolt = <5000000>;
  		vin-supply = <&vcc5v0_sys>;
  	};
@@ -311,10 +311,10 @@ Signed-off-by: Heiko Stuebner <heiko@sntech.de>
  	usb {
  		usb20_host1_pwren: usb20-host1-pwren {
  			rockchip,pins = <4 RK_PB5 RK_FUNC_GPIO &pcfg_pull_none>;
- 		};
+@@ -293,52 +59,6 @@
  	};
  };
--
+ 
 -&pwm1 {
 -	pinctrl-names = "default";
 -	pinctrl-0 = <&pwm1m0_pins>;
@@ -360,6 +360,10 @@ Signed-off-by: Heiko Stuebner <heiko@sntech.de>
 -	pinctrl-0 = <&uart0m0_xfer>;
 -	status = "okay";
 -};
+-
+ &usb_host0_ehci {
+ 	status = "okay";
+ };
 --- /dev/null
 +++ b/arch/arm64/boot/dts/rockchip/rk3528-nanopi.dtsi
 @@ -0,0 +1,291 @@

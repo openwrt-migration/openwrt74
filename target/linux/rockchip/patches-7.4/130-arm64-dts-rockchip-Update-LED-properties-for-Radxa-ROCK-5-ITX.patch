@@ -17,10 +17,9 @@
  
 -		power-led1 {
 +		power_led: power-led1 {
-+			default-state = "on";
+ 			default-state = "on";
 +			function = LED_FUNCTION_POWER;
  			gpios = <&gpio0 RK_PB7 GPIO_ACTIVE_HIGH>;
--			linux,default-trigger = "default-on";
  		};
  
  		hdd-led2 {

@@ -15,7 +15,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 
 --- a/Documentation/devicetree/bindings/phy/rockchip,inno-usb2phy.yaml
 +++ b/Documentation/devicetree/bindings/phy/rockchip,inno-usb2phy.yaml
-@@ -25,6 +25,7 @@ properties:
+@@ -26,6 +26,7 @@
        - rockchip,rk3576-usb2phy
        - rockchip,rk3588-usb2phy
        - rockchip,rv1108-usb2phy
@@ -23,18 +23,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
    reg:
      maxItems: 1
-@@ -44,7 +45,9 @@ properties:
-     minItems: 1
-     items:
-       - const: phyclk
--      - const: aclk
-+      - enum:
-+          - aclk
-+          - pclk
-       - const: aclk_slv
- 
-   assigned-clocks:
-@@ -78,7 +81,8 @@ properties:
+@@ -86,7 +87,8 @@
      description:
        Phandle to the syscon managing the 'usb general register files'.
        When set the driver will request its phandle as one companion-grf
@@ -44,7 +33,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
    host-port:
      type: object
-@@ -217,6 +221,25 @@ allOf:
+@@ -253,6 +255,25 @@
          clock-names:
            minItems: 3
  

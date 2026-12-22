@@ -38,14 +38,14 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 
 --- a/Documentation/userspace-api/media/v4l/meta-formats.rst
 +++ b/Documentation/userspace-api/media/v4l/meta-formats.rst
-@@ -20,6 +20,7 @@ These formats are used for the :ref:`met
+@@ -22,6 +22,7 @@
      metafmt-pisp-fe
      metafmt-rkisp1
      metafmt-rkisp2
 +    metafmt-rkispp-fec-mesh
+     metafmt-rppx1
      metafmt-uvc
      metafmt-uvc-msxu-1-5
-     metafmt-vivid
 --- /dev/null
 +++ b/Documentation/userspace-api/media/v4l/metafmt-rkispp-fec-mesh.rst
 @@ -0,0 +1,39 @@
@@ -90,7 +90,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 +:c:type:`rkispp_fec_mesh` in the rkisp2 uAPI header.
 --- a/drivers/media/v4l2-core/v4l2-ioctl.c
 +++ b/drivers/media/v4l2-core/v4l2-ioctl.c
-@@ -1469,6 +1469,9 @@ static void v4l_fill_fmtdesc(struct v4l2
+@@ -1469,6 +1469,9 @@
  	case V4L2_META_FMT_RK_ISP1_EXT_PARAMS:	descr = "Rockchip ISP1 Ext 3A Params"; break;
  	case V4L2_META_FMT_RKISP2_PARAMS:	descr = "Rockchip ISP2 3A Parameters"; break;
  	case V4L2_META_FMT_RKISP2_STATS:	descr = "Rockchip ISP2 3A Statistics"; break;
@@ -99,7 +99,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 +		break;
  	case V4L2_META_FMT_C3ISP_PARAMS:	descr = "Amlogic C3 ISP Parameters"; break;
  	case V4L2_META_FMT_C3ISP_STATS:		descr = "Amlogic C3 ISP Statistics"; break;
- 	case V4L2_PIX_FMT_NV12_8L128:	descr = "NV12 (8x128 Linear)"; break;
+ 	case V4L2_META_FMT_MALI_C55_PARAMS:	descr = "ARM Mali-C55 ISP Parameters"; break;
 --- a/include/uapi/linux/media/rockchip/rkisp2-config.h
 +++ b/include/uapi/linux/media/rockchip/rkisp2-config.h
 @@ -1,6 +1,6 @@
@@ -118,7 +118,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  #include <linux/media/v4l2-isp.h>
  
-@@ -674,4 +675,624 @@ struct rkisp2_params_awb_meas {
+@@ -674,4 +675,624 @@
  	sizeof(struct rkisp2_params_hist_big) * 3		+\
  	sizeof(struct rkisp2_params_awb_meas))
  
@@ -745,7 +745,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  #endif /* _UAPI_RKISP2_CONFIG_H */
 --- a/include/uapi/linux/videodev2.h
 +++ b/include/uapi/linux/videodev2.h
-@@ -878,6 +878,8 @@ struct v4l2_pix_format {
+@@ -879,6 +879,8 @@
  /* Vendor specific - used for RKISP2 camera sub-system */
  #define V4L2_META_FMT_RKISP2_PARAMS	v4l2_fourcc('R', 'K', '2', 'P') /* Rockchip ISP2 Parameters */
  #define V4L2_META_FMT_RKISP2_STATS	v4l2_fourcc('R', 'K', '2', 'S') /* Rockchip ISP2 3A Statistics */

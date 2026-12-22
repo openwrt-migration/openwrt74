@@ -129,7 +129,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 +...
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
-@@ -22338,6 +22338,13 @@ S:	Maintained
+@@ -23753,6 +23753,13 @@
  F:	Documentation/devicetree/bindings/media/rockchip,vdec.yaml
  F:	drivers/media/platform/rockchip/rkvdec/
  

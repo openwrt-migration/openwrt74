@@ -30,7 +30,7 @@ Signed-off-by: Tomasz Maciej Nowak <tmn505@gmail.com>
 
 --- a/drivers/phy/rockchip/phy-rockchip-inno-usb2.c
 +++ b/drivers/phy/rockchip/phy-rockchip-inno-usb2.c
-@@ -679,6 +679,24 @@ static const struct phy_ops rockchip_usb
+@@ -680,6 +680,24 @@
  	.owner		= THIS_MODULE,
  };
  
@@ -55,7 +55,7 @@ Signed-off-by: Tomasz Maciej Nowak <tmn505@gmail.com>
  static void rockchip_usb2phy_otg_sm_work(struct work_struct *work)
  {
  	struct rockchip_usb2phy_port *rport =
-@@ -702,7 +720,7 @@ static void rockchip_usb2phy_otg_sm_work
+@@ -703,7 +721,7 @@
  	case OTG_STATE_UNDEFINED:
  		rport->state = OTG_STATE_B_IDLE;
  		if (!vbus_attach)
@@ -64,7 +64,7 @@ Signed-off-by: Tomasz Maciej Nowak <tmn505@gmail.com>
  		fallthrough;
  	case OTG_STATE_B_IDLE:
  		if (extcon_get_state(rphy->edev, EXTCON_USB_HOST) > 0) {
-@@ -733,7 +751,7 @@ static void rockchip_usb2phy_otg_sm_work
+@@ -734,7 +752,7 @@
  					break;
  				case POWER_SUPPLY_TYPE_USB_DCP:
  					dev_dbg(&rport->phy->dev, "dcp cable is connected\n");
@@ -73,7 +73,7 @@ Signed-off-by: Tomasz Maciej Nowak <tmn505@gmail.com>
  					notify_charger = true;
  					sch_work = true;
  					cable = EXTCON_CHG_USB_DCP;
-@@ -779,7 +797,7 @@ static void rockchip_usb2phy_otg_sm_work
+@@ -780,7 +798,7 @@
  			rphy->chg_type = POWER_SUPPLY_TYPE_UNKNOWN;
  			rport->state = OTG_STATE_B_IDLE;
  			delay = 0;
@@ -82,7 +82,7 @@ Signed-off-by: Tomasz Maciej Nowak <tmn505@gmail.com>
  		}
  		sch_work = true;
  		break;
-@@ -787,7 +805,7 @@ static void rockchip_usb2phy_otg_sm_work
+@@ -788,7 +806,7 @@
  		if (extcon_get_state(rphy->edev, EXTCON_USB_HOST) == 0) {
  			dev_dbg(&rport->phy->dev, "usb otg host disconnect\n");
  			rport->state = OTG_STATE_B_IDLE;
@@ -91,7 +91,7 @@ Signed-off-by: Tomasz Maciej Nowak <tmn505@gmail.com>
  		}
  		break;
  	default:
-@@ -852,7 +870,7 @@ static void rockchip_chg_detect_work(str
+@@ -853,7 +871,7 @@
  	switch (rphy->chg_state) {
  	case USB_CHG_STATE_UNDEFINED:
  		if (!rport->suspended && !vbus_attach)
