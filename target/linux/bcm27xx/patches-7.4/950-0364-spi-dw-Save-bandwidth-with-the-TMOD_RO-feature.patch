@@ -16,7 +16,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
 
 --- a/drivers/spi/spi-dw-core.c
 +++ b/drivers/spi/spi-dw-core.c
-@@ -369,18 +369,18 @@ static void dw_spi_irq_setup(struct dw_s
+@@ -424,18 +424,18 @@
  	 * will be adjusted at the final stage of the IRQ-based SPI transfer
  	 * execution so not to lose the leftover of the incoming data.
  	 */
@@ -38,8 +38,8 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
 +		dw_writel(dws, DW_SPI_DR, 0);
  }
  
- /*
-@@ -403,13 +403,18 @@ static int dw_spi_poll_transfer(struct d
+ static void dw_spi_enh_irq_setup(struct dw_spi *dws)
+@@ -485,13 +485,18 @@
  	delay.unit = SPI_DELAY_UNIT_SCK;
  	nbits = dws->n_bytes * BITS_PER_BYTE;
  
@@ -60,22 +60,18 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  
  		ret = dw_spi_check_status(dws, true);
  		if (ret)
-@@ -429,6 +434,7 @@ static int dw_spi_transfer_one(struct sp
- 		.dfs = transfer->bits_per_word,
+@@ -512,6 +517,7 @@
  		.freq = transfer->speed_hz,
+ 		.spi_frf = DW_SPI_CTRLR0_SPI_FRF_STD_SPI,
  	};
 +	int buswidth;
  	int ret;
  
  	dws->dma_mapped = 0;
-@@ -443,6 +449,18 @@ static int dw_spi_transfer_one(struct sp
+@@ -526,6 +532,14 @@
  		cfg.tmode = DW_SPI_CTRLR0_TMOD_TO;
  	}
  
-+	if (!dws->rx) {
-+		dws->rx_len = 0;
-+		cfg.tmode = DW_SPI_CTRLR0_TMOD_TO;
-+	}
 +	if (!dws->tx) {
 +		dws->tx_len = 0;
 +		cfg.tmode = DW_SPI_CTRLR0_TMOD_RO;
@@ -87,11 +83,11 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  	/* Ensure the data above is visible for all CPUs */
  	smp_mb();
  
-@@ -979,7 +997,6 @@ int dw_spi_add_host(struct device *dev,
+@@ -1376,7 +1390,6 @@
  			dev_warn(dev, "DMA init failed\n");
  		} else {
- 			host->can_dma = dws->dma_ops->can_dma;
--			host->flags |= SPI_CONTROLLER_MUST_TX;
+ 			ctlr->can_dma = dws->dma_ops->can_dma;
+-			ctlr->flags |= SPI_CONTROLLER_MUST_TX;
  		}
  	}
  
@@ -105,7 +101,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  #include <linux/dma-mapping.h>
  #include <linux/dmaengine.h>
  #include <linux/irqreturn.h>
-@@ -471,13 +472,12 @@ static int dw_spi_dma_setup(struct dw_sp
+@@ -472,13 +473,12 @@
  	u16 imr, dma_ctrl;
  	int ret;
  
@@ -124,7 +120,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  
  	if (xfer->rx_buf) {
  		ret = dw_spi_dma_config_rx(dws);
-@@ -486,13 +486,17 @@ static int dw_spi_dma_setup(struct dw_sp
+@@ -487,13 +487,17 @@
  	}
  
  	/* Set the DMA handshaking interface */
@@ -144,7 +140,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  	if (xfer->rx_buf)
  		imr |= DW_SPI_INT_RXUI | DW_SPI_INT_RXOI;
  	dw_spi_umask_intr(dws, imr);
-@@ -509,15 +513,16 @@ static int dw_spi_dma_transfer_all(struc
+@@ -510,15 +514,16 @@
  {
  	int ret;
  
@@ -167,7 +163,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  		if (ret)
  			goto err_clear_dmac;
  
-@@ -525,7 +530,15 @@ static int dw_spi_dma_transfer_all(struc
+@@ -526,7 +531,15 @@
  		dma_async_issue_pending(dws->rxchan);
  	}
  

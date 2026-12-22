@@ -28,7 +28,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
 
 --- a/drivers/power/reset/gpio-poweroff.c
 +++ b/drivers/power/reset/gpio-poweroff.c
-@@ -55,6 +55,17 @@ static int gpio_poweroff_do_poweroff(str
+@@ -54,6 +54,17 @@
  	return NOTIFY_DONE;
  }
  
@@ -46,7 +46,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  static int gpio_poweroff_probe(struct platform_device *pdev)
  {
  	struct gpio_poweroff *gpio_poweroff;
-@@ -99,8 +110,22 @@ static int gpio_poweroff_probe(struct pl
+@@ -98,8 +109,22 @@
  		gpiod_export_link(&pdev->dev, "poweroff-gpio", gpio_poweroff->reset_gpio);
  	}
  
@@ -73,7 +73,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  		return dev_err_probe(&pdev->dev, ret, "Cannot register poweroff handler\n");
 --- a/kernel/reboot.c
 +++ b/kernel/reboot.c
-@@ -317,6 +317,9 @@ static void kernel_shutdown_prepare(enum
+@@ -317,6 +317,9 @@
  	usermodehelper_disable();
  	device_shutdown();
  }
@@ -83,7 +83,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  /**
   *	kernel_halt - halt the system
   *
-@@ -325,6 +328,8 @@ static void kernel_shutdown_prepare(enum
+@@ -325,6 +328,8 @@
  void kernel_halt(void)
  {
  	kernel_shutdown_prepare(SYSTEM_HALT);

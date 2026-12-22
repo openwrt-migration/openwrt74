@@ -21,7 +21,7 @@ Signed-off-by: Noralf Trønnes <noralf@tronnes.org>
 
 --- a/drivers/watchdog/bcm2835_wdt.c
 +++ b/drivers/watchdog/bcm2835_wdt.c
-@@ -32,13 +32,7 @@
+@@ -33,13 +33,7 @@
  #define PM_RSTC_WRCFG_SET		0x00000030
  #define PM_RSTC_WRCFG_FULL_RESET	0x00000020
  #define PM_RSTC_RESET			0x00000102
@@ -36,7 +36,7 @@ Signed-off-by: Noralf Trønnes <noralf@tronnes.org>
  
  #define SECS_TO_WDOG_TICKS(x) ((x) << 16)
  #define WDOG_TICKS_TO_SECS(x) ((x) >> 16)
-@@ -98,9 +92,24 @@ static unsigned int bcm2835_wdt_get_time
+@@ -97,9 +91,24 @@
  	return WDOG_TICKS_TO_SECS(ret & PM_WDOG_TIME_SET);
  }
  
@@ -63,7 +63,7 @@ Signed-off-by: Noralf Trønnes <noralf@tronnes.org>
  
  	/* use a timeout of 10 ticks (~150us) */
  	writel_relaxed(10 | PM_PASSWORD, wdt->base + PM_WDOG);
-@@ -118,7 +127,13 @@ static int bcm2835_restart(struct watchd
+@@ -117,7 +126,13 @@
  {
  	struct bcm2835_wdt *wdt = watchdog_get_drvdata(wdog);
  
@@ -78,10 +78,10 @@ Signed-off-by: Noralf Trønnes <noralf@tronnes.org>
  
  	return 0;
  }
-@@ -153,19 +168,9 @@ static struct watchdog_device bcm2835_wd
- static void bcm2835_power_off(void)
+@@ -152,19 +167,9 @@
+ static int bcm2835_power_off(struct sys_off_data *data)
  {
- 	struct bcm2835_wdt *wdt = bcm2835_power_off_wdt;
+ 	struct bcm2835_wdt *wdt = data->cb_data;
 -	u32 val;
 -
 -	/*
@@ -97,6 +97,6 @@ Signed-off-by: Noralf Trønnes <noralf@tronnes.org>
 -	__bcm2835_restart(wdt);
 +	/* Partition 63 tells the firmware that this is a halt */
 +	__bcm2835_restart(wdt, 63);
- }
  
- static int bcm2835_wdt_probe(struct platform_device *pdev)
+ 	return NOTIFY_DONE;
+ }

@@ -13,7 +13,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
 
 --- a/drivers/gpu/drm/vc4/vc4_dsi.c
 +++ b/drivers/gpu/drm/vc4/vc4_dsi.c
-@@ -411,7 +411,8 @@
+@@ -412,7 +412,8 @@
  # define DSI1_CTRL_DISABLE_DISP_ECCC	BIT(1)
  # define DSI0_CTRL_CTRL0		BIT(0)
  # define DSI1_CTRL_EN			BIT(0)
@@ -23,7 +23,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  					 DSI0_CTRL_CLR_PBCF | \
  					 DSI0_CTRL_CLR_CPBCF |	\
  					 DSI0_CTRL_CLR_PDF | \
-@@ -963,12 +964,17 @@ static void vc4_dsi_bridge_pre_enable(st
+@@ -964,12 +965,17 @@
  
  	hs_clock = clk_get_rate(dsi->pll_phy_clock);
  
@@ -42,7 +42,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  		       DSI_CTRL_HSDT_EOT_DISABLE |
  		       DSI_CTRL_RX_LPDT_EOT_DISABLE);
  
-@@ -1142,12 +1148,6 @@ static void vc4_dsi_bridge_pre_enable(st
+@@ -1143,12 +1149,6 @@
  					     DSI_DISP1_PFORMAT) |
  			       DSI_DISP1_ENABLE);
  

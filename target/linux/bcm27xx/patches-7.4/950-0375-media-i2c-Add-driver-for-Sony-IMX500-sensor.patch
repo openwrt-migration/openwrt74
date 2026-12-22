@@ -120,17 +120,17 @@ Signed-off-by: Richard Oliver <richard.oliver@raspberrypi.com>
 
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
-@@ -24104,6 +24104,7 @@ L:	linux-media@vger.kernel.org
+@@ -25641,6 +25641,7 @@
  S:	Maintained
  T:	git git://linuxtv.org/media_tree.git
  F:	Documentation/devicetree/bindings/media/i2c/sony,imx500.yaml
 +F:	drivers/media/i2c/imx500.c
  
- SONY IMX519 SENSOR DRIVER
- M:	Arducam Kernel Maintenance <info@arducam.com>
+ SONY IMX678 SENSOR DRIVER
+ M:	Jai Luthra <jai.luthra@ideasonboard.com>
 --- a/drivers/media/i2c/Kconfig
 +++ b/drivers/media/i2c/Kconfig
-@@ -313,6 +313,18 @@ config VIDEO_IMX477
+@@ -325,6 +325,18 @@
  	  To compile this driver as a module, choose M here: the
  	  module will be called imx477.
  
@@ -151,14 +151,14 @@ Signed-off-by: Richard Oliver <richard.oliver@raspberrypi.com>
  	depends on I2C && VIDEO_DEV
 --- a/drivers/media/i2c/Makefile
 +++ b/drivers/media/i2c/Makefile
-@@ -65,6 +65,7 @@ obj-$(CONFIG_VIDEO_IMX355) += imx355.o
+@@ -66,6 +66,7 @@
  obj-$(CONFIG_VIDEO_IMX412) += imx412.o
  obj-$(CONFIG_VIDEO_IMX415) += imx415.o
  obj-$(CONFIG_VIDEO_IMX477) += imx477.o
 +obj-$(CONFIG_VIDEO_IMX500) += imx500.o
  obj-$(CONFIG_VIDEO_IMX519) += imx519.o
- obj-$(CONFIG_VIDEO_IMX708) += imx708.o
- obj-$(CONFIG_VIDEO_IR_I2C) += ir-kbd-i2c.o
+ obj-$(CONFIG_VIDEO_IMX678) += imx678.o
+ obj-$(CONFIG_VIDEO_IMX471) += imx471.o
 --- /dev/null
 +++ b/drivers/media/i2c/imx500.c
 @@ -0,0 +1,3772 @@
@@ -3936,7 +3936,7 @@ Signed-off-by: Richard Oliver <richard.oliver@raspberrypi.com>
 +MODULE_LICENSE("GPL");
 --- a/include/uapi/linux/v4l2-controls.h
 +++ b/include/uapi/linux/v4l2-controls.h
-@@ -232,6 +232,12 @@ enum v4l2_colorfx {
+@@ -238,6 +238,12 @@
   * We reserve 16 controls for this driver. */
  #define V4L2_CID_USER_BCM2835_ISP_BASE		(V4L2_CID_USER_BASE + 0x10e0)
  

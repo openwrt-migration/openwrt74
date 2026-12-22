@@ -12,7 +12,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
 
 --- a/drivers/w1/w1.c
 +++ b/drivers/w1/w1.c
-@@ -733,8 +733,10 @@ int w1_attach_slave_device(struct w1_mas
+@@ -738,8 +738,10 @@
  	atomic_set(&sl->refcnt, 1);
  	atomic_inc(&sl->master->refcnt);
  	dev->slave_count++;

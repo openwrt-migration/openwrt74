@@ -16,7 +16,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
 
 --- a/drivers/gpu/drm/vc4/vc4_plane.c
 +++ b/drivers/gpu/drm/vc4/vc4_plane.c
-@@ -815,11 +815,8 @@ static unsigned int vc4_lbm_channel_size
+@@ -813,11 +813,8 @@
  					 unsigned int channel)
  {
  	const struct drm_format_info *info = state->fb->format;
@@ -28,7 +28,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
  
  	/* LBM is meant to use the smaller of source or dest width, but there
  	 * is a issue with UV scaling that the size required for the second
-@@ -846,13 +843,6 @@ static unsigned int vc4_lbm_channel_size
+@@ -844,13 +841,6 @@
  
  	lines = DIV_ROUND_UP(words, 128 / info->hsub);
  

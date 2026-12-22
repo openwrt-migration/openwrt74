@@ -24,7 +24,7 @@ Signed-off-by: Jacopo Mondi <jacopo.mondi@ideasonboard.com>
 
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
-@@ -1382,6 +1382,7 @@ M:	Philippe Baetens <philippebaetens@gma
+@@ -1460,6 +1460,7 @@
  L:	linux-media@vger.kernel.org
  S:	Maintained
  F:	Documentation/devicetree/bindings/media/i2c/ams,mira016.yaml
@@ -34,9 +34,9 @@ Signed-off-by: Jacopo Mondi <jacopo.mondi@ideasonboard.com>
  M:	Jacopo Mondi <jacopo.mondi@ideasonboard.com>
 --- a/drivers/media/i2c/Kconfig
 +++ b/drivers/media/i2c/Kconfig
-@@ -360,6 +360,18 @@ select VIDEO_SONY_STARVIS2
- 	  IMX678 camera. This sensor is now supported by the common
- 	  Sony Starvis 2 sensor driver.
+@@ -381,6 +381,18 @@
+ 	  To compile this driver as a module, choose M here: the
+ 	  module will be called imx708.
  
 +config VIDEO_MIRA016
 +	tristate "ams OSRAM MIRA016 sensor support"
@@ -55,7 +55,7 @@ Signed-off-by: Jacopo Mondi <jacopo.mondi@ideasonboard.com>
  
 --- a/drivers/media/i2c/Makefile
 +++ b/drivers/media/i2c/Makefile
-@@ -80,6 +80,7 @@ obj-$(CONFIG_VIDEO_MAX9271_LIB) += max92
+@@ -82,6 +82,7 @@
  obj-$(CONFIG_VIDEO_MAX9286) += max9286.o
  obj-$(CONFIG_VIDEO_MAX96714) += max96714.o
  obj-$(CONFIG_VIDEO_MAX96717) += max96717.o

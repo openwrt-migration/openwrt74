@@ -22,7 +22,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
 
 --- a/include/uapi/linux/v4l2-controls.h
 +++ b/include/uapi/linux/v4l2-controls.h
-@@ -230,7 +230,7 @@ enum v4l2_colorfx {
+@@ -236,7 +236,7 @@
  
  /* The base for the bcm2835-isp driver controls.
   * We reserve 16 controls for this driver. */

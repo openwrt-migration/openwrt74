@@ -20,7 +20,7 @@ Signed-off-by: Nicolai Buchwitz <nb@tipi-net.de>
 
 --- a/drivers/net/ethernet/cadence/macb_main.c
 +++ b/drivers/net/ethernet/cadence/macb_main.c
-@@ -1980,9 +1980,9 @@ static void macb_tx_restart(struct macb_
+@@ -1977,9 +1977,9 @@
  	if (queue->tx_head == queue->tx_tail)
  		goto out_tx_ptr_unlock;
  

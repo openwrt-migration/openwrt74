@@ -14,7 +14,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
 
 --- a/drivers/gpu/drm/vc4/vc4_plane.c
 +++ b/drivers/gpu/drm/vc4/vc4_plane.c
-@@ -2759,6 +2759,14 @@ static bool vc4_format_mod_supported(str
+@@ -2757,6 +2757,14 @@
  				     uint32_t format,
  				     uint64_t modifier)
  {

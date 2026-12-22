@@ -33,29 +33,26 @@ Link: https://github.com/raspberrypi/linux/issues/5349
 Fixes: 01732af7d1a3 ("media: i2c: ov9282: Add external FSIN trigger snapshot mode")
 Signed-off-by: Filip Dumitru <filip.stefan.dumitru@gmail.com>
 ---
- drivers/media/i2c/ov9282.c | 10 +++++-----
- 1 file changed, 5 insertions(+), 5 deletions(-)
-
 --- a/drivers/media/i2c/ov9282.c
 +++ b/drivers/media/i2c/ov9282.c
-@@ -985,11 +985,6 @@ static int ov9282_apply_trigger_config(s
+@@ -908,11 +908,6 @@
  	if (ret)
  		return ret;
  
 -	/* External trigger snapshot */
--	ret = ov9282_write_reg(ov9282, OV9282_REG_LOW_POWER_MODE_CTRL, 1, 0x04);
+-	ret = cci_write(ov9282->regmap, OV9282_REG_LOW_POWER_MODE_CTRL, 0x04, NULL);
 -	if (ret)
 -		return ret;
 -
  	/* 1 frame per trigger */
- 	ret = ov9282_write_reg(ov9282, OV9282_REG_NUM_FRAME_ON_TRIG, 1, 0x01);
+ 	ret = cci_write(ov9282->regmap, OV9282_REG_NUM_FRAME_ON_TRIG, 0x01, NULL);
  	if (ret)
-@@ -1008,6 +1003,11 @@ static int ov9282_apply_trigger_config(s
+@@ -931,6 +926,11 @@
  	if (ret)
  		return ret;
  
 +	/* External trigger snapshot */
-+	ret = ov9282_write_reg(ov9282, OV9282_REG_LOW_POWER_MODE_CTRL, 1, 0x04);
++	ret = cci_write(ov9282->regmap, OV9282_REG_LOW_POWER_MODE_CTRL, 0x04, NULL);
 +	if (ret)
 +		return ret;
 +

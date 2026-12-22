@@ -11,13 +11,9 @@ sub-drivers, with a shared I2C regmap.
 
 Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
 ---
- drivers/mfd/Kconfig          | 10 ++++++++++
- drivers/mfd/simple-mfd-i2c.c | 10 ++++++++++
- 2 files changed, 20 insertions(+)
-
 --- a/drivers/mfd/Kconfig
 +++ b/drivers/mfd/Kconfig
-@@ -1305,6 +1305,16 @@ config MFD_SY7636A
+@@ -1315,6 +1315,16 @@
  	  To enable support for building sub-devices as modules,
  	  choose M here.
  
@@ -36,7 +32,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	select MFD_CORE
 --- a/drivers/mfd/simple-mfd-i2c.c
 +++ b/drivers/mfd/simple-mfd-i2c.c
-@@ -29,6 +29,15 @@ static const struct regmap_config regmap
+@@ -34,6 +34,15 @@
  	.val_bits = 8,
  };
  
@@ -52,11 +48,11 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  static int simple_mfd_i2c_probe(struct i2c_client *i2c)
  {
  	const struct simple_mfd_data *simple_mfd_data;
-@@ -118,6 +127,7 @@ static const struct of_device_id simple_
- 	{ .compatible = "maxim,max5970", .data = &maxim_max5970},
- 	{ .compatible = "maxim,max5978", .data = &maxim_max5970},
- 	{ .compatible = "maxim,max77705-battery", .data = &maxim_mon_max77705},
+@@ -124,6 +133,7 @@
+ 	{ .compatible = "maxim,max5970", .data = &maxim_max5970 },
+ 	{ .compatible = "maxim,max5978", .data = &maxim_max5970 },
+ 	{ .compatible = "maxim,max77705-battery", .data = &maxim_mon_max77705 },
 +	{ .compatible = "raspberrypi,poe-core", &rpi_poe_core },
  	{ .compatible = "raspberrypi,sensehat" },
- 	{ .compatible = "silergy,sy7636a", .data = &silergy_sy7636a},
- 	{ .compatible = "spacemit,p1", .data = &spacemit_p1, },
+ 	{ .compatible = "silergy,sy7636a", .data = &silergy_sy7636a },
+ 	{ .compatible = "spacemit,p1", .data = &spacemit_p1 },

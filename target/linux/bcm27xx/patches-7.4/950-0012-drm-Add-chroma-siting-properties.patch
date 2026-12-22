@@ -14,7 +14,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
 
 --- a/drivers/gpu/drm/drm_atomic_state_helper.c
 +++ b/drivers/gpu/drm/drm_atomic_state_helper.c
-@@ -268,6 +268,20 @@ void __drm_atomic_helper_plane_state_res
+@@ -301,6 +301,20 @@
  			plane_state->color_range = val;
  	}
  
@@ -32,12 +32,12 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
 +			plane_state->chroma_siting_v = val;
 +	}
 +
- 	if (plane->zpos_property) {
- 		if (!drm_object_property_get_default_value(&plane->base,
- 							   plane->zpos_property,
+ 	if (plane->color_pipeline_property) {
+ 		/* default is always NULL, i.e., bypass */
+ 		plane_state->color_pipeline = NULL;
 --- a/drivers/gpu/drm/drm_atomic_uapi.c
 +++ b/drivers/gpu/drm/drm_atomic_uapi.c
-@@ -540,6 +540,10 @@ static int drm_atomic_plane_set_property
+@@ -603,6 +603,10 @@
  		state->color_encoding = val;
  	} else if (property == plane->color_range_property) {
  		state->color_range = val;
@@ -45,10 +45,10 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
 +		state->chroma_siting_h = val;
 +	} else if (property == plane->chroma_siting_v_property) {
 +		state->chroma_siting_v = val;
- 	} else if (property == config->prop_fb_damage_clips) {
- 		ret = drm_property_replace_blob_from_id(dev,
- 					&state->fb_damage_clips,
-@@ -622,6 +626,10 @@ drm_atomic_plane_get_property(struct drm
+ 	} else if (property == plane->color_pipeline_property) {
+ 		/* find DRM colorop object */
+ 		struct drm_colorop *colorop = NULL;
+@@ -694,6 +698,10 @@
  		*val = state->color_encoding;
  	} else if (property == plane->color_range_property) {
  		*val = state->color_range;
@@ -56,12 +56,12 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
 +		*val = state->chroma_siting_h;
 +	} else if (property == plane->chroma_siting_v_property) {
 +		*val = state->chroma_siting_v;
+ 	} else if (property == plane->color_pipeline_property) {
+ 		*val = (state->color_pipeline) ? state->color_pipeline->base.id : 0;
  	} else if (property == config->prop_fb_damage_clips) {
- 		*val = (state->fb_damage_clips) ?
- 			state->fb_damage_clips->base.id : 0;
 --- a/drivers/gpu/drm/drm_color_mgmt.c
 +++ b/drivers/gpu/drm/drm_color_mgmt.c
-@@ -595,6 +595,42 @@ int drm_plane_create_color_properties(st
+@@ -595,6 +595,42 @@
  EXPORT_SYMBOL(drm_plane_create_color_properties);
  
  /**
@@ -106,7 +106,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
   * @tests: bitmask of tests to run
 --- a/include/drm/drm_color_mgmt.h
 +++ b/include/drm/drm_color_mgmt.h
-@@ -91,6 +91,9 @@ int drm_plane_create_color_properties(st
+@@ -119,6 +119,9 @@
  				      enum drm_color_encoding default_encoding,
  				      enum drm_color_range default_range);
  
@@ -118,7 +118,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
   *
 --- a/include/drm/drm_plane.h
 +++ b/include/drm/drm_plane.h
-@@ -184,6 +184,24 @@ struct drm_plane_state {
+@@ -184,6 +184,24 @@
  	enum drm_color_range color_range;
  
  	/**
@@ -143,7 +143,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
  	 * @fb_damage_clips:
  	 *
  	 * Blob representing damage (area in plane framebuffer that changed
-@@ -803,6 +821,24 @@ struct drm_plane {
+@@ -835,6 +853,24 @@
  	 * @kmsg_panic: Used to register a panic notifier for this plane
  	 */
  	struct kmsg_dumper kmsg_panic;

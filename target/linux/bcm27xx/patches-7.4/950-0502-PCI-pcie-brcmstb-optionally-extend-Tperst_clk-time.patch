@@ -28,7 +28,7 @@ Signed-off-by: Jonathan Bell <jonathan@raspberrypi.com>
 
 --- a/drivers/pci/controller/pcie-brcmstb.c
 +++ b/drivers/pci/controller/pcie-brcmstb.c
-@@ -135,6 +135,7 @@
+@@ -140,6 +140,7 @@
  		PCIE_MISC_CPU_2_PCIE_MEM_WIN0_LIMIT_HI + ((win) * 8)
  
  #define  PCIE_MISC_HARD_PCIE_HARD_DEBUG_CLKREQ_DEBUG_ENABLE_MASK	0x2
@@ -36,15 +36,15 @@ Signed-off-by: Jonathan Bell <jonathan@raspberrypi.com>
  #define  PCIE_MISC_HARD_PCIE_HARD_DEBUG_L1SS_ENABLE_MASK		0x200000
  #define  PCIE_MISC_HARD_PCIE_HARD_DEBUG_SERDES_IDDQ_MASK		0x08000000
  #define  PCIE_BMIPS_MISC_HARD_PCIE_HARD_DEBUG_SERDES_IDDQ_MASK		0x00800000
-@@ -360,6 +361,7 @@ struct brcm_pcie {
- 	struct subdev_regulators *sr;
- 	bool			ep_wakeup_capable;
- 	const struct pcie_cfg_data	*cfg;
+@@ -402,6 +403,7 @@
+ 	struct notifier_block	die_notifier;
+ 	struct notifier_block	panic_notifier;
+ 	spinlock_t		bridge_lock;
 +	u32			tperst_clk_ms;
  };
  
  static inline bool is_bmips(const struct brcm_pcie *pcie)
-@@ -1504,13 +1506,32 @@ static int brcm_pcie_start_link(struct b
+@@ -1564,13 +1566,32 @@
  	u16 nlw, cls, lnksta, tmp16;
  	bool ssc_good = false;
  	int ret, i;
@@ -78,7 +78,7 @@ Signed-off-by: Jonathan Bell <jonathan@raspberrypi.com>
  	if (ret)
  		return ret;
  
-@@ -2070,6 +2091,8 @@ static int brcm_pcie_probe(struct platfo
+@@ -2254,6 +2275,8 @@
  	pcie->ssc = !(pcie->cfg->quirks & CFG_QUIRK_NO_SSC) &&
  		    of_property_read_bool(np, "brcm,enable-ssc");
  

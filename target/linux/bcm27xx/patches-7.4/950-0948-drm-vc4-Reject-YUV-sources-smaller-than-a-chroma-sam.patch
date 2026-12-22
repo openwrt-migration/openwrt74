@@ -16,7 +16,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
 
 --- a/drivers/gpu/drm/vc4/vc4_plane.c
 +++ b/drivers/gpu/drm/vc4/vc4_plane.c
-@@ -624,6 +624,14 @@ static int vc4_plane_setup_clipping_and_
+@@ -622,6 +622,14 @@
  			       vc4_state->y_scaling[0] == VC4_SCALING_NONE);
  
  	if (num_planes > 1) {

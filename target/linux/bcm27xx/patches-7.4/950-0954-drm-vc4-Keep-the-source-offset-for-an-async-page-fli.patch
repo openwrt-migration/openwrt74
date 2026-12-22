@@ -20,7 +20,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
 
 --- a/drivers/gpu/drm/vc4/vc4_drv.h
 +++ b/drivers/gpu/drm/vc4/vc4_drv.h
-@@ -450,6 +450,8 @@ struct vc4_plane_state {
+@@ -450,6 +450,8 @@
  	u32 pos0_offset;
  	u32 pos2_offset;
  	u32 ptr0_offset[DRM_FORMAT_MAX_PLANES];
@@ -31,7 +31,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
  	/* Offset where the plane's dlist was last stored in the
 --- a/drivers/gpu/drm/vc4/vc4_plane.c
 +++ b/drivers/gpu/drm/vc4/vc4_plane.c
-@@ -1841,6 +1841,7 @@ static int vc4_plane_mode_set(struct drm
+@@ -1839,6 +1839,7 @@
  	 * The pointers may be any byte address.
  	 */
  	vc4_state->ptr0_offset[0] = vc4_state->dlist_count;
@@ -39,7 +39,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
  
  	for (i = 0; i < num_planes; i++) {
  		struct drm_gem_dma_object *bo = drm_fb_dma_get_gem_obj(fb, i);
-@@ -2307,6 +2308,8 @@ static int vc6_plane_mode_set(struct drm
+@@ -2305,6 +2306,8 @@
  
  		/* Pointer Word 0 */
  		vc4_state->ptr0_offset[i] = vc4_state->dlist_count;
@@ -48,7 +48,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
  		vc4_dlist_write(vc4_state,
  				(rotation & DRM_MODE_REFLECT_Y ? SCALER6_PTR0_VFLIP : 0) |
  				/*
-@@ -2540,22 +2543,13 @@ void vc4_plane_async_set_fb(struct drm_p
+@@ -2538,22 +2541,13 @@
  	struct vc4_plane_state *vc4_state = to_vc4_plane_state(state);
  	struct drm_gem_dma_object *bo = drm_fb_dma_get_gem_obj(fb, 0);
  	struct vc4_dev *vc4 = to_vc4_dev(plane->dev);

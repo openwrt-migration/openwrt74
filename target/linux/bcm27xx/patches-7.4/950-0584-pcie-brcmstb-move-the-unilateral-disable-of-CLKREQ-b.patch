@@ -15,7 +15,7 @@ Signed-off-by: Jonathan Bell <jonathan@raspberrypi.com>
 
 --- a/drivers/pci/controller/pcie-brcmstb.c
 +++ b/drivers/pci/controller/pcie-brcmstb.c
-@@ -1575,7 +1575,7 @@ static void brcm_config_clkreq(struct br
+@@ -1635,7 +1635,7 @@
  {
  	static const char err_msg[] = "invalid 'brcm,clkreq-mode' DT string\n";
  	const char *mode = "default";
@@ -24,7 +24,7 @@ Signed-off-by: Jonathan Bell <jonathan@raspberrypi.com>
  	int ret, tmp;
  
  	ret = of_property_read_string(pcie->np, "brcm,clkreq-mode", &mode);
-@@ -1584,10 +1584,6 @@ static void brcm_config_clkreq(struct br
+@@ -1644,10 +1644,6 @@
  		mode = "safe";
  	}
  
@@ -35,7 +35,7 @@ Signed-off-by: Jonathan Bell <jonathan@raspberrypi.com>
  	if (strcmp(mode, "no-l1ss") == 0) {
  		/*
  		 * "no-l1ss" -- Provides Clock Power Management, L0s, and
-@@ -1784,6 +1780,11 @@ static int brcm_pcie_start_link(struct b
+@@ -1844,6 +1840,11 @@
  
  	brcm_pcie_stats_trigger(pcie, 0);
  

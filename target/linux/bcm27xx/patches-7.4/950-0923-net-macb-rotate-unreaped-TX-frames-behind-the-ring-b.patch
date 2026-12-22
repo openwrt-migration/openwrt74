@@ -33,7 +33,7 @@ Signed-off-by: Nicolai Buchwitz <nb@tipi-net.de>
 
 --- a/drivers/net/ethernet/cadence/macb_main.c
 +++ b/drivers/net/ethernet/cadence/macb_main.c
-@@ -829,7 +829,7 @@ static void macb_mac_link_down(struct ph
+@@ -813,7 +813,7 @@
  /* Use juggling algorithm to left rotate tx ring and tx skb array */
  static void gem_shuffle_tx_one_ring(struct macb_queue *queue)
  {
@@ -42,7 +42,7 @@ Signed-off-by: Nicolai Buchwitz <nb@tipi-net.de>
  	struct macb_tx_skb tx_skb, *skb_curr, *skb_next;
  	struct macb_dma_desc *desc_curr, *desc_next;
  	unsigned int i, cycles, shift, curr, next;
-@@ -848,8 +848,19 @@ static void gem_shuffle_tx_one_ring(stru
+@@ -832,8 +832,19 @@
  	ring_size = bp->tx_ring_size;
  	count = CIRC_CNT(head, tail, ring_size);
  
@@ -64,7 +64,7 @@ Signed-off-by: Nicolai Buchwitz <nb@tipi-net.de>
  
  	if (!count) {
  		queue->tx_head = 0;
-@@ -857,7 +868,7 @@ static void gem_shuffle_tx_one_ring(stru
+@@ -841,7 +852,7 @@
  		goto reset_hw_ptr;
  	}
  
@@ -73,7 +73,7 @@ Signed-off-by: Nicolai Buchwitz <nb@tipi-net.de>
  	cycles = gcd(ring_size, shift);
  
  	for (i = 0; i < cycles; i++) {
-@@ -897,24 +908,23 @@ static void gem_shuffle_tx_one_ring(stru
+@@ -881,24 +892,23 @@
  		       sizeof(struct macb_tx_skb));
  	}
  
@@ -105,7 +105,7 @@ Signed-off-by: Nicolai Buchwitz <nb@tipi-net.de>
  static void gem_shuffle_tx_rings(struct macb *bp)
  {
  	struct macb_queue *queue;
-@@ -987,6 +997,15 @@ static void macb_mac_link_up(struct phyl
+@@ -971,6 +981,15 @@
  
  	macb_writel(bp, NCR, ctrl | MACB_BIT(RE) | MACB_BIT(TE));
  
@@ -118,6 +118,6 @@ Signed-off-by: Nicolai Buchwitz <nb@tipi-net.de>
 +		local_bh_enable();
 +	}
 +
- 	netif_tx_wake_all_queues(ndev);
+ 	netif_tx_wake_all_queues(netdev);
  }
  

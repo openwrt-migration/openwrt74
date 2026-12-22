@@ -70,10 +70,10 @@ This reverts commit 5c635c793591bb06bc51c4ac464bde529382ab43.
 -			reg = <0x7d510700 0x20>;
 -		};
 -
- 		interrupt-controller@7d517000 {
- 			compatible = "brcm,bcm7271-l2-intc";
- 			reg = <0x7d517000 0x10>;
-@@ -313,21 +264,6 @@
+ 		random: rng@7d208000 {
+ 			compatible = "brcm,bcm2711-rng200";
+ 			reg = <0x7d208000 0x28>;
+@@ -319,21 +270,6 @@
  			 */
  		};
  
@@ -95,7 +95,7 @@ This reverts commit 5c635c793591bb06bc51c4ac464bde529382ab43.
  		gicv2: interrupt-controller@7fff9000 {
  			compatible = "arm,gic-400";
  			reg = <0x7fff9000 0x1000>,
-@@ -699,5 +635,6 @@
+@@ -712,5 +648,6 @@
  		interrupts = <2>, <9>, <16>;
  		interrupt-names = "ch0-eof", "ch1-eof", "ch2-eof";
  		status = "disabled";

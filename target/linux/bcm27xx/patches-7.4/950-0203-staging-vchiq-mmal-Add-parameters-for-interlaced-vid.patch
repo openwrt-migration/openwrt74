@@ -13,9 +13,9 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  .../vchiq-mmal/mmal-parameters.h              | 37 +++++++++++++++++++
  1 file changed, 37 insertions(+)
 
---- a/drivers/staging/vc04_services/vchiq-mmal/mmal-parameters.h
-+++ b/drivers/staging/vc04_services/vchiq-mmal/mmal-parameters.h
-@@ -811,6 +811,43 @@ struct mmal_parameter_displayregion {
+--- a/drivers/platform/raspberrypi/vchiq-mmal/mmal-parameters.h
++++ b/drivers/platform/raspberrypi/vchiq-mmal/mmal-parameters.h
+@@ -810,6 +810,43 @@
  	u32 alpha;
  };
  

@@ -13,7 +13,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
 
 --- a/drivers/media/i2c/Kconfig
 +++ b/drivers/media/i2c/Kconfig
-@@ -343,6 +343,8 @@ config VIDEO_IMX708
+@@ -372,6 +372,8 @@
  	select MEDIA_CONTROLLER
  	select VIDEO_V4L2_SUBDEV_API
  	select V4L2_FWNODE
@@ -40,7 +40,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
  #include <media/v4l2-ctrls.h>
  #include <media/v4l2-device.h>
  #include <media/v4l2-event.h>
-@@ -28,18 +28,15 @@ static int qbc_adjust = 2;
+@@ -28,18 +28,15 @@
  module_param(qbc_adjust, int, 0644);
  MODULE_PARM_DESC(qbc_adjust, "Quad Bayer broken line correction strength [0,2-5]");
  
@@ -62,7 +62,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
  
  #define IMX708_INCLK_FREQ		24000000
  
-@@ -47,15 +44,15 @@ MODULE_PARM_DESC(qbc_adjust, "Quad Bayer
+@@ -47,15 +44,15 @@
  #define IMX708_INITIAL_PIXEL_RATE	590000000
  
  /* V_TIMING internal */
@@ -81,7 +81,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
  #define IMX708_EXPOSURE_OFFSET		48
  #define IMX708_EXPOSURE_DEFAULT		0x640
  #define IMX708_EXPOSURE_STEP		1
-@@ -64,29 +61,29 @@ MODULE_PARM_DESC(qbc_adjust, "Quad Bayer
+@@ -64,29 +61,29 @@
  					 IMX708_EXPOSURE_OFFSET)
  
  /* Analog gain control */
@@ -116,7 +116,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
  #define IMX708_TEST_PATTERN_DISABLE	0
  #define IMX708_TEST_PATTERN_SOLID_COLOR	1
  #define IMX708_TEST_PATTERN_COLOR_BARS	2
-@@ -94,32 +91,32 @@ MODULE_PARM_DESC(qbc_adjust, "Quad Bayer
+@@ -94,32 +91,32 @@
  #define IMX708_TEST_PATTERN_PN9		4
  
  /* Test pattern colour components */
@@ -162,7 +162,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
  
  /*
   * Metadata buffer holds a variety of data, all sent with the same VC/DT (0x12).
-@@ -144,14 +141,9 @@ enum pad_types {
+@@ -144,14 +141,9 @@
  #define IMX708_PIXEL_ARRAY_WIDTH	4608U
  #define IMX708_PIXEL_ARRAY_HEIGHT	2592U
  
@@ -178,7 +178,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
  };
  
  /* Mode : resolution and related config&values */
-@@ -213,19 +205,19 @@ static const s64 link_freqs[] = {
+@@ -213,19 +205,19 @@
  };
  
  /* 450MHz is the nominal "default" link frequency */
@@ -207,7 +207,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
  };
  
  static const struct imx708_reg_list link_freq_regs[] = {
-@@ -243,434 +235,418 @@ static const struct imx708_reg_list link
+@@ -243,434 +235,418 @@
  	},
  };
  
@@ -1051,7 +1051,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
  };
  
  /* Mode configs. Keep separate lists for when HDR is enabled or not. */
-@@ -828,6 +804,7 @@ static const char * const imx708_supply_
+@@ -828,6 +804,7 @@
  struct imx708 {
  	struct v4l2_subdev sd;
  	struct media_pad pad[NUM_PADS];
@@ -1059,7 +1059,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
  
  	struct v4l2_mbus_framefmt fmt;
  
-@@ -903,79 +880,6 @@ static inline void get_mode_table(unsign
+@@ -903,79 +880,6 @@
  	}
  }
  
@@ -1139,7 +1139,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
  /* Get bayer order based on flip setting. */
  static u32 imx708_get_format_code(struct imx708 *imx708)
  {
-@@ -1057,9 +961,8 @@ static int imx708_set_exposure(struct im
+@@ -1057,9 +961,8 @@
  	 * In HDR mode this will set the longest exposure. The sensor
  	 * will automatically divide the medium and short ones by 4,16.
  	 */
@@ -1151,7 +1151,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
  }
  
  static void imx708_adjust_exposure_range(struct imx708 *imx708,
-@@ -1078,21 +981,16 @@ static void imx708_adjust_exposure_range
+@@ -1078,21 +981,16 @@
  
  static int imx708_set_analogue_gain(struct imx708 *imx708, unsigned int val)
  {
@@ -1175,7 +1175,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
  
  	imx708->long_exp_shift = 0;
  
-@@ -1101,13 +999,11 @@ static int imx708_set_frame_length(struc
+@@ -1101,13 +999,11 @@
  		val >>= 1;
  	}
  
@@ -1193,7 +1193,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
  }
  
  static void imx708_set_framing_limits(struct imx708 *imx708)
-@@ -1186,49 +1082,44 @@ static int imx708_set_ctrl(struct v4l2_c
+@@ -1186,49 +1082,44 @@
  		ret = imx708_set_exposure(imx708, ctrl->val);
  		break;
  	case V4L2_CID_DIGITAL_GAIN:
@@ -1260,7 +1260,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
  		break;
  	case V4L2_CID_WIDE_DYNAMIC_RANGE:
  		/* Already handled above. */
-@@ -1492,42 +1383,38 @@ static int imx708_start_streaming(struct
+@@ -1492,42 +1383,38 @@
  {
  	struct i2c_client *client = v4l2_get_subdevdata(&imx708->sd);
  	const struct imx708_reg_list *reg_list, *freq_regs;
@@ -1317,7 +1317,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
  			}
  		}
  		if (ret) {
-@@ -1541,7 +1428,8 @@ static int imx708_start_streaming(struct
+@@ -1541,7 +1428,8 @@
  
  	/* Apply default values of current mode */
  	reg_list = &imx708->mode->reg_list;
@@ -1327,7 +1327,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
  	if (ret) {
  		dev_err(&client->dev, "%s failed to set mode\n", __func__);
  		return ret;
-@@ -1549,8 +1437,8 @@ static int imx708_start_streaming(struct
+@@ -1549,8 +1437,8 @@
  
  	/* Update the link frequency registers */
  	freq_regs = &link_freq_regs[imx708->link_freq_idx];
@@ -1338,7 +1338,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
  	if (ret) {
  		dev_err(&client->dev, "%s failed to set link frequency registers\n",
  			__func__);
-@@ -1559,17 +1447,12 @@ static int imx708_start_streaming(struct
+@@ -1559,17 +1447,12 @@
  
  	/* Quad Bayer re-mosaic adjustments (for full-resolution mode only) */
  	if (imx708->mode->remosaic && qbc_adjust > 0) {
@@ -1361,7 +1361,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
  	}
  
  	/* Apply customized values from user */
-@@ -1578,8 +1461,10 @@ static int imx708_start_streaming(struct
+@@ -1578,8 +1461,10 @@
  		return ret;
  
  	/* set stream on register */
@@ -1374,7 +1374,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
  }
  
  /* Stop streaming */
-@@ -1589,8 +1474,8 @@ static void imx708_stop_streaming(struct
+@@ -1589,8 +1474,8 @@
  	int ret;
  
  	/* set stream off register */
@@ -1385,7 +1385,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
  	if (ret)
  		dev_err(&client->dev, "%s failed to set stream\n", __func__);
  }
-@@ -1746,11 +1631,10 @@ static int imx708_get_regulators(struct
+@@ -1746,11 +1631,10 @@
  static int imx708_identify_module(struct imx708 *imx708)
  {
  	struct i2c_client *client = v4l2_get_subdevdata(&imx708->sd);
@@ -1400,7 +1400,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
  	if (ret) {
  		dev_err(&client->dev, "failed to read chip id %x, with error %d\n",
  			IMX708_CHIP_ID, ret);
-@@ -1758,14 +1642,14 @@ static int imx708_identify_module(struct
+@@ -1758,14 +1642,14 @@
  	}
  
  	if (val != IMX708_CHIP_ID) {
@@ -1418,7 +1418,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
  		snprintf(imx708->sd.name, sizeof(imx708->sd.name), "imx708%s%s",
  			 val & 0x02 ? "_wide" : "",
  			 val & 0x80 ? "_noir" : "");
-@@ -2010,6 +1894,11 @@ static int imx708_probe(struct i2c_clien
+@@ -2010,6 +1894,11 @@
  
  	v4l2_i2c_subdev_init(&imx708->sd, client, &imx708_subdev_ops);
  

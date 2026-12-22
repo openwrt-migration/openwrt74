@@ -14,15 +14,15 @@ Signed-off-by: Jonathan Bell <jonathan@raspberrypi.com>
 
 --- a/Documentation/devicetree/bindings/mmc/snps,dwcmshc-sdhci.yaml
 +++ b/Documentation/devicetree/bindings/mmc/snps,dwcmshc-sdhci.yaml
-@@ -23,6 +23,7 @@ properties:
-           - const: sophgo,sg2044-dwcmshc
-           - const: sophgo,sg2042-dwcmshc
-       - enum:
+@@ -26,6 +26,7 @@
+           - canaan,k230-emmc
+           - canaan,k230-sdio
+           - hpe,gsc-dwcmshc
 +          - raspberrypi,rp1-dwcmshc
            - rockchip,rk3568-dwcmshc
            - rockchip,rk3588-dwcmshc
            - snps,dwcmshc-sdhci
-@@ -101,6 +102,8 @@ allOf:
+@@ -177,6 +178,8 @@
              - description: axi clock for rockchip specified
              - description: block clock for rockchip specified
              - description: timer clock for rockchip specified
@@ -31,7 +31,7 @@ Signed-off-by: Jonathan Bell <jonathan@raspberrypi.com>
          clock-names:
            minItems: 1
            items:
-@@ -109,6 +112,8 @@ allOf:
+@@ -185,6 +188,8 @@
              - const: axi
              - const: block
              - const: timer

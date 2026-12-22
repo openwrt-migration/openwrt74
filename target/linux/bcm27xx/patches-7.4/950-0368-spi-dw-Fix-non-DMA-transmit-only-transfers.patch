@@ -17,7 +17,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
 
 --- a/drivers/spi/spi-dw-core.c
 +++ b/drivers/spi/spi-dw-core.c
-@@ -222,6 +222,32 @@ int dw_spi_check_status(struct dw_spi *d
+@@ -222,6 +222,32 @@
  }
  EXPORT_SYMBOL_NS_GPL(dw_spi_check_status, "SPI_DW_CORE");
  
@@ -31,13 +31,13 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
 +	struct dw_spi *dws = container_of(hr, struct dw_spi, hrtimer);
 +
 +	if (!dw_spi_ctlr_busy(dws)) {
-+		spi_finalize_current_transfer(dws->host);
++		spi_finalize_current_transfer(dws->ctlr);
 +		return HRTIMER_NORESTART;
 +	}
 +
 +	if (!dws->idle_wait_retries) {
-+		dev_err(&dws->host->dev, "controller stuck at busy\n");
-+		spi_finalize_current_transfer(dws->host);
++		dev_err(&dws->ctlr->dev, "controller stuck at busy\n");
++		spi_finalize_current_transfer(dws->ctlr);
 +		return HRTIMER_NORESTART;
 +	}
 +
@@ -50,11 +50,11 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  static irqreturn_t dw_spi_transfer_handler(struct dw_spi *dws)
  {
  	u16 irq_status = dw_readl(dws, DW_SPI_ISR);
-@@ -248,7 +274,22 @@ static irqreturn_t dw_spi_transfer_handl
+@@ -248,7 +274,22 @@
  		}
  	} else if (!dws->tx_len) {
  		dw_spi_mask_intr(dws, DW_SPI_INT_TXEI);
--		spi_finalize_current_transfer(dws->host);
+-		spi_finalize_current_transfer(dws->ctlr);
 +		if (dw_spi_ctlr_busy(dws)) {
 +			ktime_t period = ns_to_ktime(DIV_ROUND_UP(NSEC_PER_SEC, dws->current_freq));
 +
@@ -68,13 +68,13 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
 +			dws->idle_wait_retries = 10;
 +			dws->idle_wait_interval = period;
 +		} else {
-+			spi_finalize_current_transfer(dws->host);
++			spi_finalize_current_transfer(dws->ctlr);
 +		}
 +		return IRQ_HANDLED;
  	}
  
  	/*
-@@ -257,9 +298,13 @@ static irqreturn_t dw_spi_transfer_handl
+@@ -257,9 +298,13 @@
  	 * have the TXE IRQ flood at the final stage of the transfer.
  	 */
  	if (irq_status & DW_SPI_INT_TXEI) {
@@ -90,7 +90,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  	}
  
  	return IRQ_HANDLED;
-@@ -430,7 +475,7 @@ static int dw_spi_poll_transfer(struct d
+@@ -512,7 +557,7 @@
  		ret = dw_spi_check_status(dws, true);
  		if (ret)
  			return ret;
@@ -99,7 +99,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  
  	return 0;
  }
-@@ -650,11 +695,6 @@ static int dw_spi_write_then_read(struct
+@@ -788,11 +833,6 @@
  	return 0;
  }
  
@@ -111,26 +111,26 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  static int dw_spi_wait_mem_op_done(struct dw_spi *dws)
  {
  	int retry = DW_SPI_WAIT_RETRIES;
-@@ -1011,6 +1051,8 @@ int dw_spi_add_host(struct device *dev,
+@@ -1404,6 +1444,8 @@
  		}
  	}
  
 +	hrtimer_setup(&dws->hrtimer, dw_spi_hrtimer_handler, CLOCK_MONOTONIC, HRTIMER_MODE_ABS);
 +
- 	ret = spi_register_controller(host);
+ 	ret = spi_register_controller(ctlr);
  	if (ret) {
- 		dev_err_probe(dev, ret, "problem registering spi host\n");
-@@ -1036,6 +1078,7 @@ void dw_spi_remove_host(struct dw_spi *d
+ 		dev_err_probe(dev, ret, "problem registering spi controller\n");
+@@ -1429,6 +1471,7 @@
  {
  	dw_spi_debugfs_remove(dws);
  
 +	hrtimer_cancel(&dws->hrtimer);
- 	spi_unregister_controller(dws->host);
+ 	spi_unregister_controller(dws->ctlr);
  
  	if (dws->dma_ops && dws->dma_ops->dma_exit)
 --- a/drivers/spi/spi-dw.h
 +++ b/drivers/spi/spi-dw.h
-@@ -180,6 +180,9 @@ struct dw_spi {
+@@ -218,6 +218,9 @@
  	u32			current_freq;	/* frequency in hz */
  	u32			cur_rx_sample_dly;
  	u32			def_rx_sample_dly_ns;

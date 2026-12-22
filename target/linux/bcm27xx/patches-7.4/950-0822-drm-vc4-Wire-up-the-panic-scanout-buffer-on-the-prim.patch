@@ -30,7 +30,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
 
 --- a/drivers/gpu/drm/vc4/vc4_plane.c
 +++ b/drivers/gpu/drm/vc4/vc4_plane.c
-@@ -2685,6 +2685,16 @@ static const struct drm_plane_helper_fun
+@@ -2682,6 +2682,16 @@
  	.atomic_async_update = vc4_plane_atomic_async_update,
  };
  
@@ -47,7 +47,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
  static const struct drm_plane_helper_funcs vc5_plane_helper_funcs = {
  	.atomic_check = vc4_plane_atomic_check,
  	.atomic_update = vc4_plane_atomic_update,
-@@ -2692,6 +2702,14 @@ static const struct drm_plane_helper_fun
+@@ -2689,6 +2699,14 @@
  	.atomic_async_update = vc4_plane_atomic_async_update,
  };
  
@@ -62,7 +62,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
  static bool vc4_format_mod_supported(struct drm_plane *plane,
  				     uint32_t format,
  				     uint64_t modifier)
-@@ -2810,9 +2828,13 @@ struct drm_plane *vc4_plane_init(struct
+@@ -2807,9 +2825,13 @@
  	plane = &vc4_plane->base;
  
  	if (vc4->gen >= VC4_GEN_5)

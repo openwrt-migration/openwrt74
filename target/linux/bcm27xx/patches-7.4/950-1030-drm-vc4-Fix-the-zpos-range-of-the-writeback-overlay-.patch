@@ -42,7 +42,7 @@ Signed-off-by: Roy <rongh7426@gmail.com>
 
 --- a/drivers/gpu/drm/vc4/vc4_plane.c
 +++ b/drivers/gpu/drm/vc4/vc4_plane.c
-@@ -2980,7 +2980,7 @@ int vc4_plane_create_additional_planes(s
+@@ -2978,7 +2978,7 @@
  		 * 1 cursor plane on a crtc.
  		 */
  		drm_plane_create_zpos_property(plane, i + 1, 1,

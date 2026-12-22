@@ -33,21 +33,21 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
 
 --- a/drivers/net/ethernet/cadence/macb.h
 +++ b/drivers/net/ethernet/cadence/macb.h
-@@ -797,6 +797,11 @@
+@@ -806,6 +806,11 @@
   * read-back to guarantee delivery.  Currently set only on RP1.
   */
- #define MACB_CAPS_PCIE_POSTED_WRITES		0x00004000
+ #define MACB_CAPS_PCIE_POSTED_WRITES		BIT(29)
 +/* The MAC cannot act as a system wakeup source, because the interrupt it
 + * would raise cannot be armed as a wakeup by the parent irqchip.  Refuse
 + * WoL rather than arming hardware that will never wake anything.
 + */
-+#define MACB_CAPS_NO_WOL			0x00008000
- #define MACB_CAPS_PCS				0x01000000
- #define MACB_CAPS_HIGH_SPEED			0x02000000
- #define MACB_CAPS_CLK_HW_CHG			0x04000000
++#define MACB_CAPS_NO_WOL			BIT(30)
+ 
+ /* LSO settings */
+ #define MACB_LSO_UFO_ENABLE			0x01
 --- a/drivers/net/ethernet/cadence/macb_main.c
 +++ b/drivers/net/ethernet/cadence/macb_main.c
-@@ -3854,7 +3854,8 @@ static void macb_get_wol(struct net_devi
+@@ -3810,7 +3810,8 @@
  	struct macb *bp = netdev_priv(netdev);
  
  	phylink_ethtool_get_wol(bp->phylink, wol);
@@ -57,7 +57,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
  
  	/* Add macb wolopts to phy wolopts */
  	wol->wolopts |= bp->wolopts;
-@@ -3865,6 +3866,9 @@ static int macb_set_wol(struct net_devic
+@@ -3821,6 +3822,9 @@
  	struct macb *bp = netdev_priv(netdev);
  	int ret;
  
@@ -67,15 +67,15 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
  	/* Pass the order to phylink layer */
  	ret = phylink_ethtool_set_wol(bp->phylink, wol);
  	/* Don't manage WoL on MAC, if PHY set_wol() fails */
-@@ -5809,6 +5813,7 @@ static const struct macb_config raspberr
+@@ -5904,6 +5908,7 @@
  		MACB_CAPS_JUMBO |
  		MACB_CAPS_GEM_HAS_PTP |
  		MACB_CAPS_PCIE_POSTED_WRITES |
 +		MACB_CAPS_NO_WOL |
- 		MACB_CAPS_EEE,
+ 		MACB_CAPS_EEE |
+ 		MACB_CAPS_USRIO_HAS_MII,
  	.dma_burst_length = 16,
- 	.clk_init = macb_clk_init,
-@@ -5946,7 +5951,6 @@ static int macb_probe(struct platform_de
+@@ -6039,7 +6044,6 @@
  		bp->max_tx_length = GEM_MAX_TX_LEN;
  
  	bp->wol = 0;
@@ -83,7 +83,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
  
  	bp->usrio = macb_config->usrio;
  
-@@ -5981,6 +5985,9 @@ static int macb_probe(struct platform_de
+@@ -6081,6 +6085,9 @@
  	/* setup capabilities */
  	macb_configure_caps(bp, macb_config);
  

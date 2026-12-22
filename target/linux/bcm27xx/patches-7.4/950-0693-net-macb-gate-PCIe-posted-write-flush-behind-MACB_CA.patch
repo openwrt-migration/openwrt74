@@ -29,20 +29,20 @@ Signed-off-by: Lukasz Raczylo <lukasz@raczylo.com>
 
 --- a/drivers/net/ethernet/cadence/macb.h
 +++ b/drivers/net/ethernet/cadence/macb.h
-@@ -793,6 +793,10 @@
- #define MACB_CAPS_QUEUE_DISABLE			0x00000800
- #define MACB_CAPS_QBV				0x00001000
- #define MACB_CAPS_EEE				0x00002000
+@@ -802,6 +802,10 @@
+ #define MACB_CAPS_USRIO_HAS_MII			BIT(26)
+ #define MACB_CAPS_USRIO_HAS_REFCLK_SOURCE	BIT(27)
+ #define MACB_CAPS_USRIO_HAS_TSUCLK_SOURCE	BIT(28)
 +/* Register writes are posted on the parent fabric and need a non-posted
 + * read-back to guarantee delivery.  Currently set only on RP1.
 + */
-+#define MACB_CAPS_PCIE_POSTED_WRITES		0x00004000
- #define MACB_CAPS_PCS				0x01000000
- #define MACB_CAPS_HIGH_SPEED			0x02000000
- #define MACB_CAPS_CLK_HW_CHG			0x04000000
++#define MACB_CAPS_PCIE_POSTED_WRITES		BIT(29)
+ 
+ /* LSO settings */
+ #define MACB_LSO_UFO_ENABLE			0x01
 --- a/drivers/net/ethernet/cadence/macb_main.c
 +++ b/drivers/net/ethernet/cadence/macb_main.c
-@@ -1951,12 +1951,13 @@ static void macb_tx_restart(struct macb_
+@@ -1948,12 +1948,13 @@
  
  	spin_lock(&bp->lock);
  	macb_writel(bp, NCR, macb_readl(bp, NCR) | MACB_BIT(TSTART));
@@ -61,9 +61,9 @@ Signed-off-by: Lukasz Raczylo <lukasz@raczylo.com>
  	spin_unlock(&bp->lock);
  
  out_tx_ptr_unlock:
-@@ -2632,10 +2633,12 @@ static netdev_tx_t macb_start_xmit(struc
- 		queue->tx_pending = 1;
+@@ -2622,10 +2623,12 @@
  
+ 	macb_tx_lpi_wake(bp);
  	macb_writel(bp, NCR, macb_readl(bp, NCR) | MACB_BIT(TSTART));
 -	/* Flush the PCIe posted-write queue; see the comment in
 -	 * macb_tx_restart() for the reasoning.
@@ -77,11 +77,11 @@ Signed-off-by: Lukasz Raczylo <lukasz@raczylo.com>
  	spin_unlock(&bp->lock);
  
  	if (CIRC_SPACE(queue->tx_head, queue->tx_tail, bp->tx_ring_size) < 1)
-@@ -5770,6 +5773,7 @@ static const struct macb_config raspberr
+@@ -5867,6 +5870,7 @@
  	.caps = MACB_CAPS_GIGABIT_MODE_AVAILABLE | MACB_CAPS_CLK_HW_CHG |
  		MACB_CAPS_JUMBO |
  		MACB_CAPS_GEM_HAS_PTP |
 +		MACB_CAPS_PCIE_POSTED_WRITES |
- 		MACB_CAPS_EEE,
+ 		MACB_CAPS_EEE |
+ 		MACB_CAPS_USRIO_HAS_MII,
  	.dma_burst_length = 16,
- 	.clk_init = macb_clk_init,

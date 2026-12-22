@@ -15,7 +15,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
 
 --- a/drivers/media/platform/raspberrypi/rp1_cfe/cfe.c
 +++ b/drivers/media/platform/raspberrypi/rp1_cfe/cfe.c
-@@ -2086,16 +2086,6 @@ static int cfe_link_node_pads(struct cfe
+@@ -2078,16 +2078,6 @@
  					    &node->video_dev.entity, 0, 0);
  		if (ret)
  			return ret;
@@ -32,7 +32,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
  	}
  
  	for (; i < NUM_NODES; i++) {
-@@ -2122,7 +2112,10 @@ static int cfe_link_node_pads(struct cfe
+@@ -2114,7 +2104,10 @@
  			return ret;
  	}
  

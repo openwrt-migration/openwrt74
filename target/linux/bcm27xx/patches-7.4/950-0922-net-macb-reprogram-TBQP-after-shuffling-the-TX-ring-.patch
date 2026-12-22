@@ -42,7 +42,7 @@ Signed-off-by: Nicolai Buchwitz <nb@tipi-net.de>
 
 --- a/drivers/net/ethernet/cadence/macb_main.c
 +++ b/drivers/net/ethernet/cadence/macb_main.c
-@@ -854,7 +854,7 @@ static void gem_shuffle_tx_one_ring(stru
+@@ -838,7 +838,7 @@
  	if (!count) {
  		queue->tx_head = 0;
  		queue->tx_tail = 0;
@@ -51,7 +51,7 @@ Signed-off-by: Nicolai Buchwitz <nb@tipi-net.de>
  	}
  
  	shift = tail % ring_size;
-@@ -903,6 +903,13 @@ static void gem_shuffle_tx_one_ring(stru
+@@ -887,6 +887,13 @@
  	/* Make descriptor updates visible to hardware */
  	wmb();
  

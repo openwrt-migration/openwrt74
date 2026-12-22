@@ -14,16 +14,12 @@ Signed-off-by: Marta Momotko <marta.momotko@raspberrypi.com>
 
 --- a/drivers/spi/spi-dw-core.c
 +++ b/drivers/spi/spi-dw-core.c
-@@ -503,13 +503,7 @@ static int dw_spi_transfer_one(struct sp
+@@ -586,9 +586,7 @@
  	if (!dws->rx) {
  		dws->rx_len = 0;
  		cfg.tmode = DW_SPI_CTRLR0_TMOD_TO;
 -	}
 -
--	if (!dws->rx) {
--		dws->rx_len = 0;
--		cfg.tmode = DW_SPI_CTRLR0_TMOD_TO;
--	}
 -	if (!dws->tx) {
 +	} else if (!dws->tx) {
  		dws->tx_len = 0;

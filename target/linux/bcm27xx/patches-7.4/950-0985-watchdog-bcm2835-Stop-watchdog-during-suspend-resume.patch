@@ -13,7 +13,7 @@ Signed-off-by: Peter Bailey <peter.bailey@raspberrypi.com>
 
 --- a/drivers/watchdog/bcm2835_wdt.c
 +++ b/drivers/watchdog/bcm2835_wdt.c
-@@ -209,6 +209,7 @@ static int bcm2835_wdt_probe(struct plat
+@@ -210,6 +210,7 @@
  	watchdog_set_restart_priority(&bcm2835_wdt_wdd, 128);
  
  	watchdog_stop_on_reboot(&bcm2835_wdt_wdd);
@@ -21,8 +21,8 @@ Signed-off-by: Peter Bailey <peter.bailey@raspberrypi.com>
  	err = devm_watchdog_register_device(dev, &bcm2835_wdt_wdd);
  	if (err)
  		return err;
-@@ -232,11 +233,31 @@ static void bcm2835_wdt_remove(struct pl
- 		pm_power_off = NULL;
+@@ -223,10 +224,30 @@
+ 	return 0;
  }
  
 +static int bcm2835_wdt_suspend(struct device *dev)
@@ -46,7 +46,6 @@ Signed-off-by: Peter Bailey <peter.bailey@raspberrypi.com>
 +
  static struct platform_driver bcm2835_wdt_driver = {
  	.probe		= bcm2835_wdt_probe,
- 	.remove		= bcm2835_wdt_remove,
  	.driver = {
  		.name =		"bcm2835-wdt",
 +		.pm   =		pm_sleep_ptr(&bcm2835_wdt_pm_ops),

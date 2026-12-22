@@ -37,7 +37,7 @@ Signed-off-by: Hans Verkuil <hverkuil@kernel.org>
 
 --- a/drivers/dma/dw-axi-dmac/dw-axi-dmac-platform.c
 +++ b/drivers/dma/dw-axi-dmac/dw-axi-dmac-platform.c
-@@ -555,7 +555,8 @@ static void axi_chan_block_xfer_start(st
+@@ -557,7 +557,8 @@
  
  	write_chan_llp(chan, first->hw_desc[0].llp | lms);
  
@@ -47,7 +47,7 @@ Signed-off-by: Hans Verkuil <hverkuil@kernel.org>
  	axi_chan_irq_sig_set(chan, irq_mask);
  
  	/* Generate 'suspend' status but don't generate interrupt */
-@@ -701,6 +702,15 @@ static void set_desc_last(struct axi_dma
+@@ -703,6 +704,15 @@
  	desc->lli->ctl_hi = cpu_to_le32(val);
  }
  
@@ -63,7 +63,7 @@ Signed-off-by: Hans Verkuil <hverkuil@kernel.org>
  static void write_desc_sar(struct axi_dma_hw_desc *desc, dma_addr_t adr)
  {
  	desc->lli->sar = cpu_to_le64(adr);
-@@ -883,19 +893,20 @@ dw_axi_dma_chan_prep_cyclic(struct dma_c
+@@ -885,19 +895,20 @@
  	size_t axi_block_len;
  	u32 total_segments;
  	u32 segment_len;
@@ -86,7 +86,7 @@ Signed-off-by: Hans Verkuil <hverkuil@kernel.org>
  
  	total_segments = num_periods * num_segments;
  
-@@ -909,26 +920,34 @@ dw_axi_dma_chan_prep_cyclic(struct dma_c
+@@ -911,26 +922,34 @@
  	desc->length = 0;
  	desc->period_len = period_len;
  
@@ -131,7 +131,7 @@ Signed-off-by: Hans Verkuil <hverkuil@kernel.org>
  
  	/* Managed transfer list */
  	do {
-@@ -1205,18 +1224,14 @@ out:
+@@ -1205,18 +1224,14 @@
  	spin_unlock_irqrestore(&chan->vc.lock, flags);
  }
  
@@ -152,7 +152,7 @@ Signed-off-by: Hans Verkuil <hverkuil@kernel.org>
  		dev_err(chan2dev(chan), "BUG: %s caught DWAXIDMAC_IRQ_DMA_TRF, but channel not idle!\n",
  			axi_chan_name(chan));
  		axi_chan_disable(chan);
-@@ -1233,22 +1248,52 @@ static void axi_chan_block_xfer_complete
+@@ -1233,22 +1248,52 @@
  	if (chan->cyclic) {
  		desc = vd_to_axi_desc(vd);
  		if (desc) {
@@ -220,7 +220,7 @@ Signed-off-by: Hans Verkuil <hverkuil@kernel.org>
  		}
  	} else {
  		/* Remove the completed descriptor from issued list before completing */
-@@ -1285,8 +1330,8 @@ static irqreturn_t dw_axi_dma_interrupt(
+@@ -1285,8 +1330,8 @@
  
  		if (status & DWAXIDMAC_IRQ_ALL_ERR)
  			axi_chan_handle_err(chan, status);
@@ -233,7 +233,7 @@ Signed-off-by: Hans Verkuil <hverkuil@kernel.org>
  	/* Re-enable interrupts */
 --- a/drivers/dma/dw-axi-dmac/dw-axi-dmac.h
 +++ b/drivers/dma/dw-axi-dmac/dw-axi-dmac.h
-@@ -251,6 +251,7 @@ enum {
+@@ -252,6 +252,7 @@
  	DWAXIDMAC_ARWLEN_MAX		= DWAXIDMAC_ARWLEN_256
  };
  

@@ -371,8 +371,8 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  	};
  
  	cpus: cpus {
-@@ -243,6 +251,48 @@
- 			status = "disabled";
+@@ -249,6 +257,48 @@
+ 			status = "okay";
  		};
  
 +		pm: watchdog@7d200000 {
@@ -420,7 +420,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  		interrupt-controller@7d517000 {
  			compatible = "brcm,bcm7271-l2-intc";
  			reg = <0x7d517000 0x10>;
-@@ -263,6 +313,21 @@
+@@ -269,6 +319,21 @@
  			 */
  		};
  
@@ -442,9 +442,9 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  		gicv2: interrupt-controller@7fff9000 {
  			compatible = "arm,gic-400";
  			reg = <0x7fff9000 0x1000>,
-@@ -581,6 +646,19 @@
- 			msi-ranges = <&gicv2 GIC_SPI 247 IRQ_TYPE_EDGE_RISING 8>;
- 			brcm,msi-offset = <8>;
+@@ -594,6 +659,19 @@
+ 		     interrupts = <GIC_SPI 72 IRQ_TYPE_LEVEL_HIGH>;
+ 		     clocks = <&firmware_clocks 7>;
  		};
 +
 +		v3d: gpu@1002000000 {
@@ -462,7 +462,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  	};
  
  	vc4: gpu {
-@@ -621,6 +699,5 @@
+@@ -634,6 +712,5 @@
  		interrupts = <2>, <9>, <16>;
  		interrupt-names = "ch0-eof", "ch1-eof", "ch2-eof";
  		status = "disabled";

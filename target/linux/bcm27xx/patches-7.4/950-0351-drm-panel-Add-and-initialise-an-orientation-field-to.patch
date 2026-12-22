@@ -8,7 +8,7 @@ Subject: [PATCH] drm/panel: Add and initialise an orientation field to
 therefore it would be logical to process that from within the core
 code should a panel driver not implement the get_orientation hook.
 
-Call of_drm_get_panel_orientation from
+Call drm_of_get_panel_orientation from
 drm_connector_set_orientation_from_panel to get that information.
 
 This removes the need for any boiler-plate in panel drivers for calling
@@ -22,7 +22,16 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
 
 --- a/drivers/gpu/drm/drm_connector.c
 +++ b/drivers/gpu/drm/drm_connector.c
-@@ -3076,10 +3076,15 @@ int drm_connector_set_orientation_from_p
+@@ -27,6 +27,7 @@
+ #include <drm/drm_encoder.h>
+ #include <drm/drm_file.h>
+ #include <drm/drm_managed.h>
++#include <drm/drm_of.h>
+ #include <drm/drm_panel.h>
+ #include <drm/drm_print.h>
+ #include <drm/drm_privacy_screen_consumer.h>
+
+@@ -3261,10 +3261,15 @@
  {
  	enum drm_panel_orientation orientation;
  
@@ -33,7 +42,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
 +	} else {
  		orientation = DRM_MODE_PANEL_ORIENTATION_UNKNOWN;
 +		if (panel) {
-+			of_drm_get_panel_orientation(panel->dev->of_node,
++			drm_of_get_panel_orientation(panel->dev->of_node,
 +						     &orientation);
 +		}
 +	}

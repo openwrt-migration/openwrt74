@@ -24,7 +24,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
 
 --- a/drivers/media/i2c/imx355.c
 +++ b/drivers/media/i2c/imx355.c
-@@ -636,6 +636,11 @@ static int imx355_set_ctrl(struct v4l2_c
+@@ -637,6 +637,11 @@
  		ret = cci_write(imx355->regmap, IMX355_REG_FLL,
  				format->height + ctrl->val, NULL);
  		break;
@@ -36,7 +36,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	case V4L2_CID_TEST_PATTERN:
  		ret = cci_write(imx355->regmap, IMX355_REG_TEST_PATTERN,
  				ctrl->val, NULL);
-@@ -753,12 +758,10 @@ imx355_set_pad_format(struct v4l2_subdev
+@@ -753,12 +758,10 @@
  
  		h_blank = mode->llp - mode->width;
  
@@ -52,7 +52,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	}
  
  	return 0;
-@@ -868,10 +871,6 @@ static int imx355_start_streaming(struct
+@@ -868,10 +871,6 @@
  	/* set digital gain control to all color mode */
  	cci_write(imx355->regmap, IMX355_REG_DPGA_USE_GLOBAL_GAIN, 1, &ret);
  
@@ -63,7 +63,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	/* Apply customized values from user */
  	if (!ret)
  		ret = __v4l2_ctrl_handler_setup(imx355->sd.ctrl_handler);
-@@ -1056,10 +1055,10 @@ static int imx355_init_controls(struct i
+@@ -1063,10 +1062,10 @@
  					   1, vblank_def);
  
  	hblank = mode->llp - mode->width;

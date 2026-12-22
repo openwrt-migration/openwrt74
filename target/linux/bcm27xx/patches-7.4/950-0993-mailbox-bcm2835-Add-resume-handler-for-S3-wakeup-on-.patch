@@ -14,8 +14,8 @@ Signed-off-by: Tim Gover <tim.gover@raspberrypi.com>
 
 --- a/drivers/mailbox/bcm2835-mailbox.c
 +++ b/drivers/mailbox/bcm2835-mailbox.c
-@@ -180,6 +180,25 @@ static int bcm2835_mbox_probe(struct pla
- 	return ret;
+@@ -178,6 +178,25 @@
+ 	return devm_mbox_controller_register(dev, &mbox->controller);
  }
  
 +static int bcm2835_mbox_resume_noirq(struct device *dev)
@@ -40,7 +40,7 @@ Signed-off-by: Tim Gover <tim.gover@raspberrypi.com>
  static const struct of_device_id bcm2835_mbox_of_match[] = {
  	{ .compatible = "brcm,bcm2835-mbox", },
  	{},
-@@ -190,6 +209,7 @@ static struct platform_driver bcm2835_mb
+@@ -188,6 +207,7 @@
  	.driver = {
  		.name = "bcm2835-mbox",
  		.of_match_table = bcm2835_mbox_of_match,

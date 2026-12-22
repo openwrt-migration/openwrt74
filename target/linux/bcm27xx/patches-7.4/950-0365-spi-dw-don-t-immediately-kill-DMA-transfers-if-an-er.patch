@@ -19,7 +19,7 @@ Signed-off-by: Jonathan Bell <jonathan@raspberrypi.com>
 
 --- a/drivers/spi/spi-dw-core.c
 +++ b/drivers/spi/spi-dw-core.c
-@@ -202,7 +202,18 @@ int dw_spi_check_status(struct dw_spi *d
+@@ -202,7 +202,18 @@
  
  	/* Generically handle the erroneous situation */
  	if (ret) {
@@ -36,6 +36,6 @@ Signed-off-by: Jonathan Bell <jonathan@raspberrypi.com>
 +			dw_spi_reset_chip(dws);
 +		}
 +
- 		if (dws->host->cur_msg)
- 			dws->host->cur_msg->status = ret;
+ 		if (dws->ctlr->cur_msg)
+ 			dws->ctlr->cur_msg->status = ret;
  	}

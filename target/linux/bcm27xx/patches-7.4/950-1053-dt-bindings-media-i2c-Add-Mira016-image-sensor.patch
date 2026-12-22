@@ -115,7 +115,7 @@ Acked-by: Conor Dooley <conor.dooley@microchip.com>
 +...
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
-@@ -1376,6 +1376,13 @@ S:	Maintained
+@@ -1454,6 +1454,13 @@
  F:	Documentation/devicetree/bindings/iio/light/ams,as73211.yaml
  F:	drivers/iio/light/as73211.c
  

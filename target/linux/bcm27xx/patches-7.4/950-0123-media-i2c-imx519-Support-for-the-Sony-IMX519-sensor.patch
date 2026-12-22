@@ -193,7 +193,7 @@ media: i2c: imx519: Squash fixes
 +...
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
-@@ -24052,6 +24052,14 @@ T:	git git://linuxtv.org/media_tree.git
+@@ -25575,6 +25575,14 @@
  F:	Documentation/devicetree/bindings/media/i2c/imx477.yaml
  F:	drivers/media/i2c/imx477.c
  
@@ -205,12 +205,12 @@ media: i2c: imx519: Squash fixes
 +F:	Documentation/devicetree/bindings/media/i2c/imx519.yaml
 +F:	drivers/media/i2c/imx519.c
 +
- SONY MEMORYSTICK SUBSYSTEM
- M:	Maxim Levitsky <maximlevitsky@gmail.com>
- M:	Alex Dubov <oakad@yahoo.com>
+ SONY IMX471 SENSOR DRIVER
+ M:	Kate Hsuan <hpa@redhat.com>
+ L:	linux-media@vger.kernel.org
 --- a/drivers/media/i2c/Kconfig
 +++ b/drivers/media/i2c/Kconfig
-@@ -291,6 +291,17 @@ config VIDEO_IMX477
+@@ -303,6 +303,17 @@
  	  To compile this driver as a module, choose M here: the
  	  module will be called imx477.
  
@@ -225,19 +225,19 @@ media: i2c: imx519: Squash fixes
 +	  To compile this driver as a module, choose M here: the
 +	  module will be called IMX519.
 +
- config VIDEO_MAX9271_LIB
- 	tristate
- 
+ config VIDEO_IMX471
+ 	tristate "Sony IMX471 sensor support"
+ 	select V4L2_CCI_I2C
 --- a/drivers/media/i2c/Makefile
 +++ b/drivers/media/i2c/Makefile
-@@ -61,6 +61,7 @@ obj-$(CONFIG_VIDEO_IMX355) += imx355.o
+@@ -62,6 +62,7 @@
  obj-$(CONFIG_VIDEO_IMX412) += imx412.o
  obj-$(CONFIG_VIDEO_IMX415) += imx415.o
  obj-$(CONFIG_VIDEO_IMX477) += imx477.o
 +obj-$(CONFIG_VIDEO_IMX519) += imx519.o
+ obj-$(CONFIG_VIDEO_IMX678) += imx678.o
+ obj-$(CONFIG_VIDEO_IMX471) += imx471.o
  obj-$(CONFIG_VIDEO_IR_I2C) += ir-kbd-i2c.o
- obj-$(CONFIG_VIDEO_ISL7998X) += isl7998x.o
- obj-$(CONFIG_VIDEO_KS0127) += ks0127.o
 --- /dev/null
 +++ b/drivers/media/i2c/imx519.c
 @@ -0,0 +1,2146 @@

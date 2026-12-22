@@ -17,13 +17,26 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
 
 --- a/drivers/media/i2c/ov5647.c
 +++ b/drivers/media/i2c/ov5647.c
-@@ -816,6 +816,9 @@ static int ov5647_s_stream(struct v4l2_s
- 		pm_runtime_put(&client->dev);
- 	}
+@@ -555,6 +555,12 @@
+ 	cci_write(sensor->regmap, OV5647_REG_FRAME_OFF_NUMBER, 0x00, &ret);
+ 	cci_write(sensor->regmap, OV5640_REG_PAD_OUT, 0x00, &ret);
  
-+	__v4l2_ctrl_grab(sensor->vflip, enable);
-+	__v4l2_ctrl_grab(sensor->hflip, enable);
++	if (ret)
++		goto done;
 +
- 	mutex_unlock(&sensor->lock);
++	__v4l2_ctrl_grab(sensor->vflip, true);
++	__v4l2_ctrl_grab(sensor->hflip, true);
++
+ done:
+ 	if (ret)
+ 		pm_runtime_put(&client->dev);
+@@ -574,6 +580,9 @@
  
- 	return 0;
+ 	pm_runtime_put(&client->dev);
+ 
++	__v4l2_ctrl_grab(sensor->vflip, false);
++	__v4l2_ctrl_grab(sensor->hflip, false);
++
+ 	return ret;
+ }
+ 

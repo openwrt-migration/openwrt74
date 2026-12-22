@@ -29,7 +29,7 @@ Signed-off-by: Henry Zhang <henryzhang62@gmail.com>
 
 --- a/drivers/gpu/drm/bridge/tc358762.c
 +++ b/drivers/gpu/drm/bridge/tc358762.c
-@@ -205,6 +205,8 @@ static void tc358762_pre_enable(struct d
+@@ -204,6 +204,8 @@
  	ret = tc358762_init(ctx);
  	if (ret < 0)
  		dev_err(ctx->dev, "error initializing bridge (%d)\n", ret);

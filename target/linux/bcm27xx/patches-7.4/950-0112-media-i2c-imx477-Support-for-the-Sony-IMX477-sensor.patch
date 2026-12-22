@@ -612,7 +612,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
 +...
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
-@@ -24044,6 +24044,14 @@ T:	git git://linuxtv.org/media.git
+@@ -25567,6 +25567,14 @@
  F:	Documentation/devicetree/bindings/media/i2c/sony,imx415.yaml
  F:	drivers/media/i2c/imx415.c
  
@@ -624,12 +624,12 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
 +F:	Documentation/devicetree/bindings/media/i2c/imx477.yaml
 +F:	drivers/media/i2c/imx477.c
 +
- SONY MEMORYSTICK SUBSYSTEM
- M:	Maxim Levitsky <maximlevitsky@gmail.com>
- M:	Alex Dubov <oakad@yahoo.com>
+ SONY IMX471 SENSOR DRIVER
+ M:	Kate Hsuan <hpa@redhat.com>
+ L:	linux-media@vger.kernel.org
 --- a/drivers/media/i2c/Kconfig
 +++ b/drivers/media/i2c/Kconfig
-@@ -277,6 +277,20 @@ config VIDEO_IMX415
+@@ -289,6 +289,20 @@
  	  To compile this driver as a module, choose M here: the
  	  module will be called imx415.
  
@@ -647,19 +647,19 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
 +	  To compile this driver as a module, choose M here: the
 +	  module will be called imx477.
 +
- config VIDEO_MAX9271_LIB
- 	tristate
- 
+ config VIDEO_IMX471
+ 	tristate "Sony IMX471 sensor support"
+ 	select V4L2_CCI_I2C
 --- a/drivers/media/i2c/Makefile
 +++ b/drivers/media/i2c/Makefile
-@@ -60,6 +60,7 @@ obj-$(CONFIG_VIDEO_IMX335) += imx335.o
+@@ -61,6 +61,7 @@
  obj-$(CONFIG_VIDEO_IMX355) += imx355.o
  obj-$(CONFIG_VIDEO_IMX412) += imx412.o
  obj-$(CONFIG_VIDEO_IMX415) += imx415.o
 +obj-$(CONFIG_VIDEO_IMX477) += imx477.o
+ obj-$(CONFIG_VIDEO_IMX678) += imx678.o
+ obj-$(CONFIG_VIDEO_IMX471) += imx471.o
  obj-$(CONFIG_VIDEO_IR_I2C) += ir-kbd-i2c.o
- obj-$(CONFIG_VIDEO_ISL7998X) += isl7998x.o
- obj-$(CONFIG_VIDEO_KS0127) += ks0127.o
 --- /dev/null
 +++ b/drivers/media/i2c/imx477.c
 @@ -0,0 +1,2279 @@

@@ -17,21 +17,26 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.org>
  include/linux/microchipphy.h                  |  8 ++++++
  3 files changed, 38 insertions(+)
 
---- a/Documentation/devicetree/bindings/net/microchip,lan78xx.txt
-+++ b/Documentation/devicetree/bindings/net/microchip,lan78xx.txt
-@@ -14,6 +14,9 @@ Optional properties of the embedded PHY:
- - microchip,led-modes: a 0..4 element vector, with each element configuring
-   the operating mode of an LED. Omitted LEDs are turned off. Allowed values
-   are defined in "include/dt-bindings/net/microchip-lan78xx.h".
-+- microchip,downshift-after: sets the number of failed auto-negotiation
-+  attempts after which the link is downgraded from 1000BASE-T. Should be one of
-+  2, 3, 4, 5 or 0, where 0 means never downshift.
+--- a/Documentation/devicetree/bindings/net/microchip,lan7800.yaml
++++ b/Documentation/devicetree/bindings/net/microchip,lan7800.yaml
+@@ -51,6 +51,14 @@
+               Omitted LEDs are turned off. Allowed values are defined
+               in include/dt-bindings/net/microchip-lan78xx.h.
  
- Example:
++          microchip,downshift-after:
++            $ref: /schemas/types.yaml#/definitions/uint32
++            enum: [0, 2, 3, 4, 5]
++            description:
++              Number of failed auto-negotiation attempts after which the
++              link is downgraded from 1000BASE-T. A value of 0 means never
++              downshift.
++
+         required:
+           - reg
  
 --- a/drivers/net/phy/microchip.c
 +++ b/drivers/net/phy/microchip.c
-@@ -198,6 +198,7 @@ static int lan88xx_probe(struct phy_devi
+@@ -267,6 +267,7 @@
  	struct device *dev = &phydev->mdio.dev;
  	struct lan88xx_priv *priv;
  	u32 led_modes[4];
@@ -39,7 +44,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.org>
  	int len;
  
  	priv = devm_kzalloc(dev, sizeof(*priv), GFP_KERNEL);
-@@ -227,6 +228,32 @@ static int lan88xx_probe(struct phy_devi
+@@ -297,6 +298,32 @@
  		return -EINVAL;
  	}
  
@@ -74,18 +79,14 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.org>
  	priv->chip_rev = phy_read_mmd(phydev, 3, LAN88XX_MMD3_CHIP_REV);
 --- a/include/linux/microchipphy.h
 +++ b/include/linux/microchipphy.h
-@@ -61,6 +61,14 @@
- /* Registers specific to the LAN7800/LAN7850 embedded phy */
- #define LAN78XX_PHY_LED_MODE_SELECT		(0x1D)
+@@ -65,6 +65,10 @@
+ #define LAN78XX_PHY_CTRL3			(0x14)
+ #define  LAN78XX_PHY_CTRL3_AUTO_DOWNSHIFT	BIT(4)
+ #define  LAN78XX_PHY_CTRL3_DOWNSHIFT_CTRL_MASK	GENMASK(3, 2)
++#define  LAN78XX_PHY_CTRL3_DOWNSHIFT_CTRL_2	(0x0000)
++#define  LAN78XX_PHY_CTRL3_DOWNSHIFT_CTRL_3	(0x0004)
++#define  LAN78XX_PHY_CTRL3_DOWNSHIFT_CTRL_4	(0x0008)
++#define  LAN78XX_PHY_CTRL3_DOWNSHIFT_CTRL_5	(0x000c)
  
-+#define LAN78XX_PHY_CTRL3			(0x14)
-+#define LAN78XX_PHY_CTRL3_AUTO_DOWNSHIFT	(0x0010)
-+#define LAN78XX_PHY_CTRL3_DOWNSHIFT_CTRL_MASK	(0x000c)
-+#define LAN78XX_PHY_CTRL3_DOWNSHIFT_CTRL_2	(0x0000)
-+#define LAN78XX_PHY_CTRL3_DOWNSHIFT_CTRL_3	(0x0004)
-+#define LAN78XX_PHY_CTRL3_DOWNSHIFT_CTRL_4	(0x0008)
-+#define LAN78XX_PHY_CTRL3_DOWNSHIFT_CTRL_5	(0x000c)
-+
  /* DSP registers */
  #define PHY_ARDENNES_MMD_DEV_3_PHY_CFG		(0x806A)
- #define PHY_ARDENNES_MMD_DEV_3_PHY_CFG_ZD_DLY_EN_	(0x2000)

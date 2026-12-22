@@ -14,23 +14,13 @@ Signed-off-by: Peter Bailey <peter.bailey@raspberrypi.com>
  arch/arm64/boot/dts/broadcom/bcm2712-rpi-cm5.dtsi | 1 +
  2 files changed, 2 insertions(+)
 
---- a/arch/arm64/boot/dts/broadcom/bcm2712-rpi-5-b.dts
-+++ b/arch/arm64/boot/dts/broadcom/bcm2712-rpi-5-b.dts
-@@ -375,6 +375,7 @@ dpi_16bit_gpio2:        &rp1_dpi_16bit_g
+--- a/arch/arm64/boot/dts/broadcom/bcm2712-rpi-5-b-base.dtsi
++++ b/arch/arm64/boot/dts/broadcom/bcm2712-rpi-5-b-base.dtsi
+@@ -237,6 +237,7 @@
  		compatible = "brcm,bcm43438-bt";
  		max-speed = <3000000>;
  		shutdown-gpios = <&gio 29 GPIO_ACTIVE_HIGH>;
 +		brcm,power-off-in-suspend;
- 		local-bd-address = [ 00 00 00 00 00 00 ];
  	};
  };
---- a/arch/arm64/boot/dts/broadcom/bcm2712-rpi-cm5.dtsi
-+++ b/arch/arm64/boot/dts/broadcom/bcm2712-rpi-cm5.dtsi
-@@ -359,6 +359,7 @@ dpi_16bit_gpio2:        &rp1_dpi_16bit_g
- 		compatible = "brcm,bcm43438-bt";
- 		max-speed = <3000000>;
- 		shutdown-gpios = <&gio 29 GPIO_ACTIVE_HIGH>;
-+		brcm,power-off-in-suspend;
- 		local-bd-address = [ 00 00 00 00 00 00 ];
- 	};
- };
+ 

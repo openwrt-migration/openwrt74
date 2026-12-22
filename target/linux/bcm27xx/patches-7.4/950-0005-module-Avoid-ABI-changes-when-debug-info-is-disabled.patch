@@ -14,7 +14,7 @@ Define these members unconditionally, so that there is no ABI change.
 
 --- a/include/linux/module.h
 +++ b/include/linux/module.h
-@@ -509,7 +509,7 @@ struct module {
+@@ -499,7 +499,7 @@
  	unsigned int num_bpf_raw_events;
  	struct bpf_raw_event_map *bpf_raw_events;
  #endif

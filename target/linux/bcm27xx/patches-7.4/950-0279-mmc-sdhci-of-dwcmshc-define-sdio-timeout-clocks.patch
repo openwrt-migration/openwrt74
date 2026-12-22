@@ -15,14 +15,9 @@ Differentiate the RP1 variant of the Designware MSHC controller(s).
 
 Signed-off-by: Jonathan Bell <jonathan@raspberrypi.com>
 ---
- drivers/mmc/host/sdhci-of-dwcmshc.c | 61 ++++++++++++++++++++++++++-----
- drivers/mmc/host/sdhci-pltfm.c      |  8 +++++
- drivers/mmc/host/sdhci-pltfm.h      |  3 ++
- 3 files changed, 67 insertions(+), 5 deletions(-)
-
 --- a/drivers/mmc/host/sdhci-of-dwcmshc.c
 +++ b/drivers/mmc/host/sdhci-of-dwcmshc.c
-@@ -221,6 +221,7 @@ struct rk35xx_priv {
+@@ -298,6 +298,7 @@
  
  struct dwcmshc_priv {
  	struct clk	*bus_clk;
@@ -30,7 +25,7 @@ Signed-off-by: Jonathan Bell <jonathan@raspberrypi.com>
  	int vendor_specific_area1; /* P_VENDOR_SPECIFIC_AREA1 reg */
  	int vendor_specific_area2; /* P_VENDOR_SPECIFIC_AREA2 reg */
  
-@@ -302,6 +303,17 @@ static void dwcmshc_reset(struct sdhci_h
+@@ -410,6 +411,17 @@
  		sdhci_writel(host, SDHCI_INT_RESPONSE, SDHCI_INT_STATUS);
  }
  
@@ -48,7 +43,7 @@ Signed-off-by: Jonathan Bell <jonathan@raspberrypi.com>
  static unsigned int dwcmshc_get_max_clock(struct sdhci_host *host)
  {
  	struct sdhci_pltfm_host *pltfm_host = sdhci_priv(host);
-@@ -1121,10 +1133,11 @@ static int sg2042_init(struct device *de
+@@ -1999,10 +2011,11 @@
  }
  
  static const struct sdhci_ops sdhci_dwcmshc_ops = {
@@ -61,7 +56,7 @@ Signed-off-by: Jonathan Bell <jonathan@raspberrypi.com>
  	.reset			= dwcmshc_reset,
  	.adma_write_desc	= dwcmshc_adma_write_desc,
  	.irq			= dwcmshc_cqe_irq_handler,
-@@ -1197,8 +1210,10 @@ static const struct sdhci_ops sdhci_dwcm
+@@ -2098,8 +2111,10 @@
  static const struct dwcmshc_pltfm_data sdhci_dwcmshc_pdata = {
  	.pdata = {
  		.ops = &sdhci_dwcmshc_ops,
@@ -74,9 +69,9 @@ Signed-off-by: Jonathan Bell <jonathan@raspberrypi.com>
  	},
  };
  
-@@ -1213,6 +1228,17 @@ static const struct dwcmshc_pltfm_data s
+@@ -2123,6 +2138,17 @@
+ 	.set_tran_desc	= dwcmshc_set_tran_desc,
  };
- #endif
  
 +static const struct dwcmshc_pltfm_data sdhci_dwcmshc_rp1_pdata = {
 +	.pdata = {
@@ -89,21 +84,21 @@ Signed-off-by: Jonathan Bell <jonathan@raspberrypi.com>
 +	}
 +};
 +
- static const struct dwcmshc_pltfm_data sdhci_dwcmshc_rk35xx_pdata = {
- 	.pdata = {
- 		.ops = &sdhci_dwcmshc_rk35xx_ops,
-@@ -1336,6 +1362,10 @@ dsbl_cqe_caps:
- 
- static const struct of_device_id sdhci_dwcmshc_dt_ids[] = {
+ static const struct rockchip_pltfm_data sdhci_dwcmshc_rk3568_pdata = {
+ 	.dwcmshc_pdata = {
+ 		.pdata = {
+@@ -2346,6 +2372,10 @@
+ 		.data = &k230_sdio_data.dwcmshc_pdata,
+ 	},
  	{
 +		.compatible = "raspberrypi,rp1-dwcmshc",
 +		.data = &sdhci_dwcmshc_rp1_pdata,
 +	},
 +	{
  		.compatible = "rockchip,rk3588-dwcmshc",
- 		.data = &sdhci_dwcmshc_rk35xx_pdata,
+ 		.data = &sdhci_dwcmshc_rk3588_pdata,
  	},
-@@ -1430,13 +1460,23 @@ static int dwcmshc_probe(struct platform
+@@ -2447,13 +2477,23 @@
  			if (err)
  				goto err_clk;
  		}
@@ -128,7 +123,7 @@ Signed-off-by: Jonathan Bell <jonathan@raspberrypi.com>
  
  	priv->vendor_specific_area1 =
  		sdhci_readl(host, DWCMSHC_P_VENDOR_AREA1) & DWCMSHC_AREA1_MASK;
-@@ -1448,7 +1488,7 @@ static int dwcmshc_probe(struct platform
+@@ -2465,7 +2505,7 @@
  	if (pltfm_data->init) {
  		err = pltfm_data->init(&pdev->dev, host, priv);
  		if (err)
@@ -137,7 +132,7 @@ Signed-off-by: Jonathan Bell <jonathan@raspberrypi.com>
  	}
  
  #ifdef CONFIG_ACPI
-@@ -1494,6 +1534,8 @@ err_setup_host:
+@@ -2511,6 +2551,8 @@
  err_rpm:
  	pm_runtime_disable(dev);
  	pm_runtime_put_noidle(dev);
@@ -148,7 +143,7 @@ Signed-off-by: Jonathan Bell <jonathan@raspberrypi.com>
  err_clk:
 --- a/drivers/mmc/host/sdhci-pltfm.c
 +++ b/drivers/mmc/host/sdhci-pltfm.c
-@@ -32,6 +32,14 @@ unsigned int sdhci_pltfm_clk_get_max_clo
+@@ -32,6 +32,14 @@
  }
  EXPORT_SYMBOL_GPL(sdhci_pltfm_clk_get_max_clock);
  
@@ -165,7 +160,7 @@ Signed-off-by: Jonathan Bell <jonathan@raspberrypi.com>
  	.set_bus_width = sdhci_set_bus_width,
 --- a/drivers/mmc/host/sdhci-pltfm.h
 +++ b/drivers/mmc/host/sdhci-pltfm.h
-@@ -20,6 +20,7 @@ struct sdhci_pltfm_data {
+@@ -20,6 +20,7 @@
  
  struct sdhci_pltfm_host {
  	struct clk *clk;
@@ -173,7 +168,7 @@ Signed-off-by: Jonathan Bell <jonathan@raspberrypi.com>
  
  	/* migrate from sdhci_of_host */
  	unsigned int clock;
-@@ -105,6 +106,8 @@ extern void sdhci_pltfm_remove(struct pl
+@@ -105,6 +106,8 @@
  
  extern unsigned int sdhci_pltfm_clk_get_max_clock(struct sdhci_host *host);
  

@@ -39,7 +39,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
  #include <linux/io.h>
  #include <linux/module.h>
  #include <linux/of_device.h>
-@@ -313,6 +314,10 @@ struct cfe_device {
+@@ -313,6 +314,10 @@
  	struct pisp_fe_device fe;
  
  	int fe_csi2_channel;
@@ -50,7 +50,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
  };
  
  static inline bool is_fe_enabled(struct cfe_device *cfe)
-@@ -2335,7 +2340,8 @@ static int cfe_probe(struct platform_dev
+@@ -2310,7 +2315,8 @@
  		goto err_cfe_put;
  	}
  
@@ -60,7 +60,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
  	if (ret) {
  		dev_err(&pdev->dev, "Unable to request interrupt\n");
  		ret = -EINVAL;
-@@ -2479,8 +2485,148 @@ static int cfe_runtime_resume(struct dev
+@@ -2454,8 +2460,148 @@
  	return 0;
  }
  

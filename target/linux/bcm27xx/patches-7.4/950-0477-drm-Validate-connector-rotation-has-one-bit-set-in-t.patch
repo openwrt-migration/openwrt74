@@ -14,7 +14,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
 
 --- a/drivers/gpu/drm/drm_atomic_uapi.c
 +++ b/drivers/gpu/drm/drm_atomic_uapi.c
-@@ -794,6 +794,12 @@ static int drm_atomic_connector_set_prop
+@@ -974,6 +974,12 @@
  	} else if (property == connector->broadcast_rgb_property) {
  		state->hdmi.broadcast_rgb = val;
  	} else if (property == connector->rotation_property) {
@@ -25,5 +25,5 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
 +			return -EINVAL;
 +		}
  		state->rotation = val;
- 	} else if (connector->funcs->atomic_set_property) {
- 		return connector->funcs->atomic_set_property(connector,
+ 	} else if (property == connector->color_format_property) {
+ 		state->color_format = val;

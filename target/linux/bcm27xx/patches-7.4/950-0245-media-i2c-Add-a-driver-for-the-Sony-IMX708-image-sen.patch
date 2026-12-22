@@ -136,9 +136,9 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
 
 --- a/drivers/media/i2c/Kconfig
 +++ b/drivers/media/i2c/Kconfig
-@@ -324,6 +324,19 @@ config VIDEO_IMX519
+@@ -357,6 +357,19 @@
  	  To compile this driver as a module, choose M here: the
- 	  module will be called IMX519.
+ 	  module will be called imx678.
  
 +config VIDEO_IMX708
 +	tristate "Sony IMX708 sensor support"
@@ -158,10 +158,10 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
  
 --- a/drivers/media/i2c/Makefile
 +++ b/drivers/media/i2c/Makefile
-@@ -65,6 +65,7 @@ obj-$(CONFIG_VIDEO_IMX412) += imx412.o
- obj-$(CONFIG_VIDEO_IMX415) += imx415.o
- obj-$(CONFIG_VIDEO_IMX477) += imx477.o
+@@ -68,6 +68,7 @@
  obj-$(CONFIG_VIDEO_IMX519) += imx519.o
+ obj-$(CONFIG_VIDEO_IMX678) += imx678.o
+ obj-$(CONFIG_VIDEO_IMX471) += imx471.o
 +obj-$(CONFIG_VIDEO_IMX708) += imx708.o
  obj-$(CONFIG_VIDEO_IR_I2C) += ir-kbd-i2c.o
  obj-$(CONFIG_VIDEO_IRS1125) += irs1125.o

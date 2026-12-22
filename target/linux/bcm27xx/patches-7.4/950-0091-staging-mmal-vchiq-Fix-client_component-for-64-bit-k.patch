@@ -18,9 +18,9 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.org>
  drivers/staging/vc04_services/vchiq-mmal/mmal-vchiq.c | 4 ++--
  1 file changed, 2 insertions(+), 2 deletions(-)
 
---- a/drivers/staging/vc04_services/vchiq-mmal/mmal-vchiq.c
-+++ b/drivers/staging/vc04_services/vchiq-mmal/mmal-vchiq.c
-@@ -458,9 +458,9 @@ buffer_from_host(struct vchiq_mmal_insta
+--- a/drivers/platform/raspberrypi/vchiq-mmal/mmal-vchiq.c
++++ b/drivers/platform/raspberrypi/vchiq-mmal/mmal-vchiq.c
+@@ -459,9 +459,9 @@
  static void event_to_host_cb(struct vchiq_mmal_instance *instance,
  			     struct mmal_msg *msg, u32 msg_len)
  {

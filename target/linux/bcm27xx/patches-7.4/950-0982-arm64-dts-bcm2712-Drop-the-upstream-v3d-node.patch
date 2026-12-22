@@ -19,9 +19,9 @@ node, as the other downstream branches do.
  
  / {
  	compatible = "brcm,bcm2712";
-@@ -582,19 +581,6 @@
- 			msi-ranges = <&gicv2 GIC_SPI 247 IRQ_TYPE_EDGE_RISING 8>;
- 			brcm,msi-offset = <8>;
+@@ -595,19 +594,6 @@
+ 		     interrupts = <GIC_SPI 72 IRQ_TYPE_LEVEL_HIGH>;
+ 		     clocks = <&firmware_clocks 7>;
  		};
 -
 -		v3d: gpu@1002000000 {

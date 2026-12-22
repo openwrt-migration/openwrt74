@@ -17,7 +17,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
 
 --- a/drivers/gpu/drm/vc4/vc4_plane.c
 +++ b/drivers/gpu/drm/vc4/vc4_plane.c
-@@ -928,6 +928,9 @@ static void vc4_write_scaling_parameters
+@@ -926,6 +926,9 @@
  	bool no_interpolate = state->scaling_filter == DRM_SCALING_FILTER_NEAREST_NEIGHBOR;
  	unsigned int hsub = channel ? info->hsub : 1;
  	unsigned int vsub = channel ? info->vsub : 1;
@@ -27,7 +27,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
  
  	if (vc4_state->is_yuv444_unity)
  		no_interpolate = 1;
-@@ -938,14 +941,14 @@ static void vc4_write_scaling_parameters
+@@ -936,14 +939,14 @@
  	if (vc4_state->x_scaling[channel] == VC4_SCALING_PPF) {
  		vc4_write_ppf(vc4_state, vc4_state->src_w[channel],
  			      vc4_state->crtc_w, vc4_state->src_x, channel,

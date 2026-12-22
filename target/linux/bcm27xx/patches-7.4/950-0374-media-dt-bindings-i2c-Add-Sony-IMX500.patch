@@ -150,9 +150,9 @@ Signed-off-by: Richard Oliver <richard.oliver@raspberrypi.com>
 +
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
-@@ -24098,6 +24098,13 @@ F:	Documentation/devicetree/bindings/med
- F:	Documentation/devicetree/bindings/media/i2c/imx477.yaml
- F:	drivers/media/i2c/imx477.c
+@@ -25635,6 +25635,13 @@
+ S:	Maintained
+ F:	drivers/media/i2c/imx471.c
  
 +SONY IMX500 SENSOR DRIVER
 +M:	Raspberry Pi Kernel Maintenance <kernel-list@raspberrypi.com>
@@ -161,6 +161,6 @@ Signed-off-by: Richard Oliver <richard.oliver@raspberrypi.com>
 +T:	git git://linuxtv.org/media_tree.git
 +F:	Documentation/devicetree/bindings/media/i2c/sony,imx500.yaml
 +
- SONY IMX519 SENSOR DRIVER
- M:	Arducam Kernel Maintenance <info@arducam.com>
+ SONY IMX678 SENSOR DRIVER
+ M:	Jai Luthra <jai.luthra@ideasonboard.com>
  L:	linux-media@vger.kernel.org

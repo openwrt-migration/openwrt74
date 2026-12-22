@@ -35,7 +35,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
 
 --- a/drivers/gpu/drm/vc4/vc4_plane.c
 +++ b/drivers/gpu/drm/vc4/vc4_plane.c
-@@ -721,6 +721,13 @@ static void vc4_write_ppf(struct vc4_pla
+@@ -719,6 +719,13 @@
  	offset >>= sub_shift;
  
  	/*
