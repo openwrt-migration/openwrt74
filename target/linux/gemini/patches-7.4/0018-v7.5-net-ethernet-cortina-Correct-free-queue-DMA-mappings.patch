@@ -42,7 +42,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
 
 --- a/drivers/net/ethernet/cortina/gemini.c
 +++ b/drivers/net/ethernet/cortina/gemini.c
-@@ -759,32 +759,43 @@ static int gmac_setup_rxq(struct net_dev
+@@ -759,32 +759,43 @@
  	return 0;
  }
  
@@ -98,7 +98,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  }
  
  static void gmac_cleanup_rxq(struct net_device *netdev)
-@@ -792,11 +803,12 @@ static void gmac_cleanup_rxq(struct net_
+@@ -792,11 +803,12 @@
  	struct gemini_ethernet_port *port = netdev_priv(netdev);
  	struct gemini_ethernet *geth = port->geth;
  	struct gmac_rxdesc *rxd = port->rxq_ring;
@@ -112,7 +112,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	union dma_rwptr rw;
  	unsigned int r, w;
  
-@@ -823,14 +835,13 @@ static void gmac_cleanup_rxq(struct net_
+@@ -823,14 +835,13 @@
  		if (!mapping)
  			continue;
  
@@ -130,7 +130,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	}
  
  	dma_free_coherent(geth->dev, sizeof(*port->rxq_ring) << port->rxq_order,
-@@ -844,6 +855,7 @@ static struct page *geth_freeq_alloc_map
+@@ -844,6 +855,7 @@
  	struct gmac_queue_page *gpage;
  	unsigned int fpp_order;
  	unsigned int frag_len;
@@ -138,7 +138,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	dma_addr_t mapping;
  	struct page *page;
  	int i;
-@@ -853,9 +865,17 @@ static struct page *geth_freeq_alloc_map
+@@ -853,9 +865,17 @@
  	if (!page)
  		return NULL;
  
@@ -159,7 +159,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  		put_page(page);
  		return NULL;
  	}
-@@ -868,31 +888,25 @@ static struct page *geth_freeq_alloc_map
+@@ -868,31 +888,25 @@
  	 */
  	frag_len = 1 << geth->freeq_frag_order; /* Usually 2048 */
  	fpp_order = PAGE_SHIFT - geth->freeq_frag_order;
@@ -203,7 +203,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  
  	return page;
  }
-@@ -963,7 +977,6 @@ static unsigned int geth_fill_freeq(stru
+@@ -963,7 +977,6 @@
  static int geth_setup_freeq(struct gemini_ethernet *geth)
  {
  	unsigned int fpp_order = PAGE_SHIFT - geth->freeq_frag_order;
@@ -211,7 +211,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	unsigned int len = 1 << geth->freeq_order;
  	unsigned int pages = len >> fpp_order;
  	union queue_threshold qt;
-@@ -1016,12 +1029,11 @@ static int geth_setup_freeq(struct gemin
+@@ -1015,12 +1028,11 @@
  err_freeq_alloc:
  	while (pn > 0) {
  		struct gmac_queue_page *gpage;
@@ -226,7 +226,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  		put_page(gpage->page);
  	}
  
-@@ -1043,7 +1055,6 @@ err_freeq:
+@@ -1042,7 +1054,6 @@
  static void geth_cleanup_freeq(struct gemini_ethernet *geth)
  {
  	unsigned int fpp_order = PAGE_SHIFT - geth->freeq_frag_order;
@@ -234,7 +234,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	unsigned int len = 1 << geth->freeq_order;
  	unsigned int pages = len >> fpp_order;
  	unsigned int pn;
-@@ -1057,12 +1068,10 @@ static void geth_cleanup_freeq(struct ge
+@@ -1056,12 +1067,10 @@
  
  	for (pn = 0; pn < pages; pn++) {
  		struct gmac_queue_page *gpage;
@@ -249,7 +249,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  		while (page_ref_count(gpage->page) > 0)
  			put_page(gpage->page);
  	}
-@@ -1520,7 +1529,6 @@ static unsigned int gmac_rx(struct net_d
+@@ -1519,7 +1528,6 @@
  	unsigned int consumed = 0;
  	unsigned int frame_len, frag_len;
  	struct gmac_rxdesc *rx = NULL;
@@ -257,7 +257,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	unsigned int received = 0;
  	bool dropping = port->rx_dropping;
  	union gmac_rxdesc_0 word0;
-@@ -1557,8 +1565,6 @@ static unsigned int gmac_rx(struct net_d
+@@ -1556,8 +1564,6 @@
  
  		frag_len = word0.bits.buffer_size;
  		frame_len = word1.bits.byte_count;
@@ -266,7 +266,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  		if (word3.bits32 & SOF_BIT) {
  			if (skb) {
  				napi_free_frags(&port->napi);
-@@ -1577,14 +1583,12 @@ static unsigned int gmac_rx(struct net_d
+@@ -1576,14 +1582,12 @@
  			goto err_drop;
  		}
  

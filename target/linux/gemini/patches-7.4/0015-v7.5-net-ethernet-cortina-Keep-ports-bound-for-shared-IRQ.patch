@@ -48,7 +48,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  #include <linux/of.h>
  #include <linux/of_mdio.h>
  #include <linux/of_net.h>
-@@ -155,6 +156,7 @@ struct gemini_ethernet_port {
+@@ -155,6 +156,7 @@
  struct gemini_ethernet {
  	struct device *dev;
  	void __iomem *base;
@@ -56,7 +56,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	struct gemini_ethernet_port *port0;
  	struct gemini_ethernet_port *port1;
  	bool initialized;
-@@ -359,18 +361,51 @@ static void gmac_adjust_link(struct net_
+@@ -359,18 +361,51 @@
  	gmac_enable_tx_rx(netdev);
  }
  
@@ -112,7 +112,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	netdev->phydev = phy;
  
  	phy_set_max_speed(phy, SPEED_1000);
-@@ -1052,10 +1087,17 @@ static int geth_resize_freeq(struct gemi
+@@ -1051,10 +1086,17 @@
  	u32 en;
  	int ret;
  
@@ -132,7 +132,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  
  	if (other_netdev && netif_running(other_netdev))
  		return -EBUSY;
-@@ -1066,7 +1108,6 @@ static int geth_resize_freeq(struct gemi
+@@ -1065,7 +1107,6 @@
  		   new_size,
  		   port->rxq_order);
  	if (other_netdev) {
@@ -140,7 +140,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  		new_size += 1 << (other_port->rxq_order + 1);
  		netdev_dbg(other_netdev, "port %d size: %d order %d\n",
  			   other_netdev->dev_id,
-@@ -1077,7 +1118,7 @@ static int geth_resize_freeq(struct gemi
+@@ -1076,7 +1117,7 @@
  	new_order = min(15, ilog2(new_size - 1) + 1);
  	dev_dbg(geth->dev, "set shared queue to size %d order %d\n",
  		new_size, new_order);
@@ -149,7 +149,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  		return 0;
  
  	spin_lock_irqsave(&geth->irq_lock, flags);
-@@ -2388,8 +2429,35 @@ static irqreturn_t gemini_port_irq(int i
+@@ -2387,8 +2428,35 @@
  	return ret;
  }
  
@@ -185,7 +185,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	if (port->netdev) {
  		unregister_netdev(port->netdev);
  		phy_disconnect(port->netdev->phydev);
-@@ -2398,19 +2466,15 @@ static void gemini_port_remove(struct ge
+@@ -2397,19 +2465,15 @@
  
  static void gemini_ethernet_init(struct gemini_ethernet *geth)
  {
@@ -209,7 +209,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  
  	/* Interrupt config:
  	 *
-@@ -2442,10 +2506,20 @@ static void gemini_ethernet_init(struct
+@@ -2441,10 +2505,20 @@
  	writel(0, geth->base + GLOBAL_HWFQ_RWPTR_REG);
  
  	geth->freeq_frag_order = DEFAULT_RX_BUF_ORDER;
@@ -234,7 +234,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  }
  
  static void gemini_port_save_mac_addr(struct gemini_ethernet_port *port)
-@@ -2535,15 +2609,6 @@ static int gemini_ethernet_port_probe(st
+@@ -2534,15 +2608,6 @@
  	reset_control_reset(port->reset);
  	usleep_range(100, 500);
  
@@ -250,7 +250,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	platform_set_drvdata(pdev, port);
  
  	/* Set up and register the netdev */
-@@ -2594,17 +2659,39 @@ static int gemini_ethernet_port_probe(st
+@@ -2593,17 +2658,39 @@
  	if (ret)
  		return ret;
  
@@ -296,7 +296,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	return 0;
  }
  
-@@ -2696,6 +2783,9 @@ static int gemini_ethernet_probe(struct
+@@ -2695,6 +2782,9 @@
  	spin_lock_init(&geth->irq_lock);
  	spin_lock_init(&geth->freeq_lock);
  
@@ -306,7 +306,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	/* The children will use this */
  	platform_set_drvdata(pdev, geth);
  
-@@ -2707,10 +2797,13 @@ static void gemini_ethernet_remove(struc
+@@ -2706,10 +2796,13 @@
  {
  	struct gemini_ethernet *geth = platform_get_drvdata(pdev);
  

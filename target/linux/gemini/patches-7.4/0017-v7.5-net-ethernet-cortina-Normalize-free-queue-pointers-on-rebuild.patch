@@ -38,7 +38,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
 
 --- a/drivers/net/ethernet/cortina/gemini.c
 +++ b/drivers/net/ethernet/cortina/gemini.c
-@@ -920,6 +920,7 @@ static unsigned int geth_fill_freeq(stru
+@@ -920,6 +920,7 @@
  
  	rw.bits32 = readl(geth->base + GLOBAL_SWFQ_RWPTR_REG);
  	pn = (refill ? rw.bits.wptr : rw.bits.rptr) >> fpp_order;
@@ -46,7 +46,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	epn = (rw.bits.rptr >> fpp_order) - 1;
  	epn &= m_pn;
  
-@@ -969,6 +970,7 @@ static int geth_setup_freeq(struct gemin
+@@ -969,6 +970,7 @@
  	union dma_skb_size skbsz;
  	unsigned int filled;
  	unsigned int pn;
@@ -54,7 +54,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  
  	geth->freeq_ring = dma_alloc_coherent(geth->dev,
  		sizeof(*geth->freeq_ring) << geth->freeq_order,
-@@ -992,6 +994,10 @@ static int geth_setup_freeq(struct gemin
+@@ -991,6 +993,10 @@
  		if (!geth_freeq_alloc_map_page(geth, pn))
  			goto err_freeq_alloc;
  
@@ -65,7 +65,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	filled = geth_fill_freeq(geth, false);
  	if (!filled)
  		goto err_freeq_alloc;
-@@ -1102,6 +1108,7 @@ static int geth_resize_freeq(struct gemi
+@@ -1101,6 +1107,7 @@
  	struct net_device *other_netdev;
  	unsigned int new_size = 0;
  	unsigned int new_order;
@@ -73,7 +73,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	int ret;
  
  	ASSERT_RTNL();
-@@ -1133,6 +1140,10 @@ static int geth_resize_freeq(struct gemi
+@@ -1132,6 +1139,10 @@
  	}
  
  	new_order = min(15, ilog2(new_size - 1) + 1);

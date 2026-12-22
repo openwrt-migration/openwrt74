@@ -38,7 +38,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
 
 --- a/drivers/net/ethernet/cortina/gemini.c
 +++ b/drivers/net/ethernet/cortina/gemini.c
-@@ -1005,6 +1005,9 @@ static void geth_cleanup_freeq(struct ge
+@@ -1004,6 +1004,9 @@
  	unsigned int pages = len >> fpp_order;
  	unsigned int pn;
  
@@ -48,7 +48,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	writew(readw(geth->base + GLOBAL_SWFQ_RWPTR_REG),
  	       geth->base + GLOBAL_SWFQ_RWPTR_REG + 2);
  	writel(0, geth->base + GLOBAL_SW_FREEQ_BASE_SIZE_REG);
-@@ -2388,11 +2391,9 @@ static irqreturn_t gemini_port_irq(int i
+@@ -2387,11 +2390,9 @@
  static void gemini_port_remove(struct gemini_ethernet_port *port)
  {
  	if (port->netdev) {
@@ -61,7 +61,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  }
  
  static void gemini_ethernet_init(struct gemini_ethernet *geth)
-@@ -2626,17 +2627,25 @@ static struct platform_driver gemini_eth
+@@ -2625,17 +2626,25 @@
  	.driver = {
  		.name = "gemini-ethernet-port",
  		.of_match_table = gemini_ethernet_port_of_match,
@@ -87,7 +87,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  
  	/* Global registers */
  	geth = devm_kzalloc(dev, sizeof(*geth), GFP_KERNEL);
-@@ -2647,6 +2656,30 @@ static int gemini_ethernet_probe(struct
+@@ -2646,6 +2655,30 @@
  		return PTR_ERR(geth->base);
  	geth->dev = dev;
  
@@ -118,7 +118,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	/* Wait for ports to stabilize */
  	do {
  		udelay(2);
-@@ -2674,6 +2707,8 @@ static void gemini_ethernet_remove(struc
+@@ -2673,6 +2706,8 @@
  {
  	struct gemini_ethernet *geth = platform_get_drvdata(pdev);
  

@@ -26,7 +26,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
 
 --- a/drivers/net/ethernet/cortina/gemini.c
 +++ b/drivers/net/ethernet/cortina/gemini.c
-@@ -1020,6 +1020,8 @@ err_freeq_alloc:
+@@ -1019,6 +1019,8 @@
  	}
  
  	kfree(geth->freeq_pages);
@@ -35,7 +35,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  err_freeq:
  	dma_free_coherent(geth->dev,
  			  sizeof(*geth->freeq_ring) << geth->freeq_order,
-@@ -1060,20 +1062,37 @@ static void geth_cleanup_freeq(struct ge
+@@ -1059,20 +1061,37 @@
  	}
  
  	kfree(geth->freeq_pages);
@@ -77,7 +77,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
   */
  static int geth_resize_freeq(struct gemini_ethernet_port *port)
  {
-@@ -1083,8 +1102,6 @@ static int geth_resize_freeq(struct gemi
+@@ -1082,8 +1101,6 @@
  	struct net_device *other_netdev;
  	unsigned int new_size = 0;
  	unsigned int new_order;
@@ -86,7 +86,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	int ret;
  
  	ASSERT_RTNL();
-@@ -1121,13 +1138,8 @@ static int geth_resize_freeq(struct gemi
+@@ -1120,13 +1137,8 @@
  	if (geth->freeq_ring && geth->freeq_order == new_order)
  		return 0;
  
@@ -102,7 +102,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  
  	/* Drop the old queue */
  	if (geth->freeq_ring)
-@@ -1137,14 +1149,10 @@ static int geth_resize_freeq(struct gemi
+@@ -1136,14 +1148,10 @@
  	geth->freeq_order = new_order;
  	ret = geth_setup_freeq(geth);
  
@@ -121,7 +121,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  
  	return ret;
  }
-@@ -2407,6 +2415,9 @@ static irqreturn_t gemini_port_irq(int i
+@@ -2406,6 +2414,9 @@
  	irqreturn_t ret = IRQ_NONE;
  	u32 val, en;
  

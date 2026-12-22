@@ -37,7 +37,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  
  #include <linux/in.h>
  #include <linux/ip.h>
-@@ -167,6 +168,7 @@ struct gemini_ethernet {
+@@ -167,6 +168,7 @@
  	struct gmac_rxdesc *freeq_ring;
  	dma_addr_t	freeq_dma_base;
  	struct gmac_queue_page	*freeq_pages;
@@ -45,7 +45,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	unsigned int	num_freeq_pages;
  	spinlock_t	freeq_lock; /* Locks queue from reentrance */
  };
-@@ -759,43 +761,47 @@ static int gmac_setup_rxq(struct net_dev
+@@ -759,43 +761,47 @@
  	return 0;
  }
  
@@ -117,7 +117,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  }
  
  static void gmac_cleanup_rxq(struct net_device *netdev)
-@@ -854,12 +860,16 @@ static struct page *geth_freeq_alloc_map
+@@ -854,12 +860,16 @@
  	struct gmac_rxdesc *freeq_entry;
  	struct gmac_queue_page *gpage;
  	unsigned int fpp_order;
@@ -134,7 +134,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	/* First allocate and DMA map a single page */
  	page = alloc_page(GFP_ATOMIC);
  	if (!page)
-@@ -888,9 +898,26 @@ static struct page *geth_freeq_alloc_map
+@@ -888,9 +898,26 @@
  	 */
  	frag_len = 1 << geth->freeq_frag_order; /* Usually 2048 */
  	fpp_order = PAGE_SHIFT - geth->freeq_frag_order;
@@ -162,7 +162,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  
  	/* Then put our new mapping into the page table */
  	gpage->mapping = page_mapping;
-@@ -909,6 +936,17 @@ static struct page *geth_freeq_alloc_map
+@@ -909,6 +936,17 @@
  		pn, &page_mapping, page);
  
  	return page;
@@ -180,7 +180,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  }
  
  /**
-@@ -981,6 +1019,8 @@ static int geth_setup_freeq(struct gemin
+@@ -981,6 +1019,8 @@
  	unsigned int pages = len >> fpp_order;
  	union queue_threshold qt;
  	union dma_skb_size skbsz;
@@ -189,16 +189,15 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	unsigned int filled;
  	unsigned int pn;
  	u16 rptr;
-@@ -995,7 +1035,7 @@ static int geth_setup_freeq(struct gemin
+@@ -995,16 +1035,20 @@
  		goto err_freeq;
  	}
  
 -	/* Allocate a mapping to page look-up index */
 +	/* Allocate page metadata referenced by the mapping index */
- 	geth->freeq_pages = kcalloc(pages, sizeof(*geth->freeq_pages),
- 				    GFP_KERNEL);
+ 	geth->freeq_pages = kzalloc_objs(*geth->freeq_pages, pages);
  	if (!geth->freeq_pages)
-@@ -1003,9 +1043,13 @@ static int geth_setup_freeq(struct gemin
+ 		goto err_freeq;
  	geth->num_freeq_pages = pages;
  
  	dev_info(geth->dev, "allocate %d pages for queue\n", pages);
@@ -214,7 +213,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  
  	/* Match the software pointer to the retained hardware pointer. */
  	rptr = GET_RPTR(geth->base + GLOBAL_SWFQ_RWPTR_REG);
-@@ -1036,6 +1080,7 @@ err_freeq_alloc:
+@@ -1035,6 +1079,7 @@
  				 DMA_FROM_DEVICE);
  		put_page(gpage->page);
  	}
@@ -222,7 +221,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  
  	kfree(geth->freeq_pages);
  	geth->freeq_pages = NULL;
-@@ -1075,6 +1120,7 @@ static void geth_cleanup_freeq(struct ge
+@@ -1074,6 +1119,7 @@
  		while (page_ref_count(gpage->page) > 0)
  			put_page(gpage->page);
  	}
@@ -230,7 +229,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  
  	kfree(geth->freeq_pages);
  	geth->freeq_pages = NULL;
-@@ -2808,6 +2854,7 @@ static int gemini_ethernet_probe(struct
+@@ -2807,6 +2853,7 @@
  
  	spin_lock_init(&geth->irq_lock);
  	spin_lock_init(&geth->freeq_lock);
