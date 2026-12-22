@@ -36,7 +36,7 @@ Signed-off-by: Paolo Abeni <pabeni@redhat.com>
 
 --- a/drivers/net/ethernet/microchip/sparx5/lan969x/lan969x.c
 +++ b/drivers/net/ethernet/microchip/sparx5/lan969x/lan969x.c
-@@ -318,6 +318,8 @@ static const struct sparx5_consts lan969
+@@ -318,6 +318,8 @@
  	.n_gates             = 256,
  	.n_sdlbs             = 496,
  	.n_dsm_cal_taxis     = 5,
@@ -47,7 +47,7 @@ Signed-off-by: Paolo Abeni <pabeni@redhat.com>
  	.qres_max_colour_idx = 323,
 --- a/drivers/net/ethernet/microchip/sparx5/sparx5_main.c
 +++ b/drivers/net/ethernet/microchip/sparx5/sparx5_main.c
-@@ -1060,6 +1060,8 @@ static const struct sparx5_consts sparx5
+@@ -1064,6 +1064,8 @@
  	.n_gates             = 1024,
  	.n_sdlbs             = 4096,
  	.n_dsm_cal_taxis     = 8,
@@ -58,7 +58,7 @@ Signed-off-by: Paolo Abeni <pabeni@redhat.com>
  	.qres_max_colour_idx = 638,
 --- a/drivers/net/ethernet/microchip/sparx5/sparx5_main.h
 +++ b/drivers/net/ethernet/microchip/sparx5/sparx5_main.h
-@@ -108,6 +108,7 @@ enum sparx5_feature {
+@@ -108,6 +108,7 @@
  #define SPX5_PRIOS             8     /* Number of priority queues */
  #define SPX5_BUFFER_CELL_SZ    184   /* Cell size  */
  #define SPX5_BUFFER_MEMORY     4194280 /* 22795 words * 184 bytes */
@@ -66,7 +66,7 @@ Signed-off-by: Paolo Abeni <pabeni@redhat.com>
  
  #define XTR_QUEUE     0
  #define INJ_QUEUE     0
-@@ -236,6 +237,11 @@ struct sparx5_port {
+@@ -236,6 +237,11 @@
  	struct sk_buff_head tx_skbs;
  	bool is_mrouter;
  	struct list_head tc_templates; /* list of TC templates on this port */
@@ -78,7 +78,7 @@ Signed-off-by: Paolo Abeni <pabeni@redhat.com>
  };
  
  enum sparx5_core_clockfreq {
-@@ -316,6 +322,8 @@ struct sparx5_consts {
+@@ -316,6 +322,8 @@
  	u32 n_gates;             /* Number of PSFP gates */
  	u32 n_sdlbs;             /* Number of service dual leaky buckets */
  	u32 n_dsm_cal_taxis;     /* Number of DSM calendar taxis */
@@ -87,7 +87,7 @@ Signed-off-by: Paolo Abeni <pabeni@redhat.com>
  	u32 buf_size;            /* Amount of QLIM watermark memory */
  	u32 qres_max_prio_idx;   /* Maximum QRES prio index */
  	u32 qres_max_colour_idx; /* Maximum QRES colour index */
-@@ -374,6 +382,8 @@ struct sparx5 {
+@@ -374,6 +382,8 @@
  	void __iomem *regs[NUM_TARGETS];
  	int port_count;
  	struct mutex lock; /* MAC reg lock */
@@ -96,7 +96,7 @@ Signed-off-by: Paolo Abeni <pabeni@redhat.com>
  	/* port structures are in net device */
  	struct sparx5_port *ports[SPX5_PORTS];
  	enum sparx5_core_clockfreq coreclock;
-@@ -709,6 +719,21 @@ void sparx5_new_base_time(struct sparx5
+@@ -708,6 +718,21 @@
  			  const ktime_t org_base_time, ktime_t *new_base_time);
  
  /* sparx5_tas.c */
@@ -120,7 +120,7 @@ Signed-off-by: Paolo Abeni <pabeni@redhat.com>
  /* sparx5_mirror.c */
 --- a/drivers/net/ethernet/microchip/sparx5/sparx5_qos.c
 +++ b/drivers/net/ethernet/microchip/sparx5/sparx5_qos.c
-@@ -457,6 +457,10 @@ int sparx5_qos_init(struct sparx5 *sparx
+@@ -457,6 +457,10 @@
  	if (ret < 0)
  		return ret;
  
@@ -144,7 +144,7 @@ Signed-off-by: Paolo Abeni <pabeni@redhat.com>
  
  enum sparx5_tas_link_speed {
  	TAS_SPEED_NO_GB,
-@@ -17,6 +20,753 @@ enum sparx5_tas_link_speed {
+@@ -17,6 +20,753 @@
  	TAS_SPEED_25000,
  };
  
@@ -900,7 +900,7 @@ Signed-off-by: Paolo Abeni <pabeni@redhat.com>
  	struct sparx5 *sparx5 = port->sparx5;
 --- a/drivers/net/ethernet/microchip/sparx5/sparx5_tc.c
 +++ b/drivers/net/ethernet/microchip/sparx5/sparx5_tc.c
-@@ -154,6 +154,21 @@ static int sparx5_tc_setup_qdisc_ets(str
+@@ -154,6 +154,21 @@
  	return -EOPNOTSUPP;
  }
  
@@ -922,7 +922,7 @@ Signed-off-by: Paolo Abeni <pabeni@redhat.com>
  int sparx5_port_setup_tc(struct net_device *ndev, enum tc_setup_type type,
  			 void *type_data)
  {
-@@ -166,6 +181,8 @@ int sparx5_port_setup_tc(struct net_devi
+@@ -166,6 +181,8 @@
  		return sparx5_tc_setup_qdisc_tbf(ndev, type_data);
  	case TC_SETUP_QDISC_ETS:
  		return sparx5_tc_setup_qdisc_ets(ndev, type_data);

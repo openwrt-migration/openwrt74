@@ -38,7 +38,7 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
 
 --- a/drivers/net/ethernet/microchip/sparx5/sparx5_main.c
 +++ b/drivers/net/ethernet/microchip/sparx5/sparx5_main.c
-@@ -340,6 +340,7 @@ static int sparx5_create_port(struct spa
+@@ -340,6 +340,7 @@
  	spx5_port->phylink_pcs.ops = &sparx5_phylink_pcs_ops;
  	spx5_port->is_mrouter = false;
  	INIT_LIST_HEAD(&spx5_port->tc_templates);
@@ -48,7 +48,7 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
  	err = sparx5_port_init(sparx5, spx5_port, &config->conf);
 --- a/drivers/net/ethernet/microchip/sparx5/sparx5_main.h
 +++ b/drivers/net/ethernet/microchip/sparx5/sparx5_main.h
-@@ -215,6 +215,8 @@ struct sparx5_port {
+@@ -215,6 +215,8 @@
  	struct device_node *of_node;
  	struct phy *serdes;
  	struct sparx5_port_config conf;
@@ -59,7 +59,7 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
  	struct phylink_pcs phylink_pcs;
 --- a/drivers/net/ethernet/microchip/sparx5/sparx5_port.c
 +++ b/drivers/net/ethernet/microchip/sparx5/sparx5_port.c
-@@ -373,11 +373,14 @@ static int sparx5_port_disable(struct sp
+@@ -373,11 +373,14 @@
  		 sparx5,
  		 HSCH_PORT_MODE(port->portno));
  
@@ -75,7 +75,7 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
  
  	spd_prm = spd == SPEED_10 ? 1000 : spd == SPEED_100 ? 100 : 10;
  	/* 6: Wait while the last frame is exiting the queues */
-@@ -676,24 +679,53 @@ int sparx5_port_fwd_urg(struct sparx5 *s
+@@ -676,24 +679,53 @@
  	return urg / clk_period_ps - 1;
  }
  
@@ -136,7 +136,7 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
  
  	/* Set HDX flowcontrol */
  	spx5_rmw(DSM_MAC_CFG_HDX_BACKPREASSURE_SET(conf->duplex == DUPLEX_HALF),
-@@ -714,10 +746,10 @@ static int sparx5_port_fc_setup(struct s
+@@ -714,10 +746,10 @@
  		 QSYS_FWD_PRESSURE(port->portno));
  
  	/* Generate pause frames */
@@ -151,7 +151,7 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
  
  	return 0;
  }
-@@ -1101,15 +1133,12 @@ int sparx5_port_init(struct sparx5 *spar
+@@ -1101,15 +1133,12 @@
  		     struct sparx5_port *port,
  		     struct sparx5_port_config *conf)
  {
@@ -167,7 +167,7 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
  	void __iomem *pcsinst;
  	int err;
  
-@@ -1120,21 +1149,13 @@ int sparx5_port_init(struct sparx5 *spar
+@@ -1120,21 +1149,13 @@
  	if (err)
  		return err;
  
@@ -194,7 +194,7 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
  
 --- a/drivers/net/ethernet/microchip/sparx5/sparx5_port.h
 +++ b/drivers/net/ethernet/microchip/sparx5/sparx5_port.h
-@@ -91,6 +91,7 @@ int sparx5_port_init(struct sparx5 *spar
+@@ -91,6 +91,7 @@
  void sparx5_port_max_len_set(struct sparx5 *sparx5,
  			     struct sparx5_port *port,
  			     u32 len);

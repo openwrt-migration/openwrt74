@@ -23,7 +23,7 @@ Signed-off-by: Paolo Abeni <pabeni@redhat.com>
 
 --- a/drivers/net/ethernet/microchip/sparx5/Makefile
 +++ b/drivers/net/ethernet/microchip/sparx5/Makefile
-@@ -11,7 +11,7 @@ sparx5-switch-y  := sparx5_main.o sparx5
+@@ -11,7 +11,7 @@
   sparx5_ptp.o sparx5_pgid.o sparx5_tc.o sparx5_qos.o \
   sparx5_vcap_impl.o sparx5_vcap_ag_api.o sparx5_tc_flower.o \
   sparx5_tc_matchall.o sparx5_pool.o sparx5_sdlb.o sparx5_police.o \
@@ -34,7 +34,7 @@ Signed-off-by: Paolo Abeni <pabeni@redhat.com>
  sparx5-switch-$(CONFIG_DEBUG_FS) += sparx5_vcap_debugfs.o
 --- a/drivers/net/ethernet/microchip/sparx5/sparx5_main.h
 +++ b/drivers/net/ethernet/microchip/sparx5/sparx5_main.h
-@@ -708,6 +708,9 @@ void sparx5_psfp_init(struct sparx5 *spa
+@@ -707,6 +707,9 @@
  void sparx5_new_base_time(struct sparx5 *sparx5, const u32 cycle_time,
  			  const ktime_t org_base_time, ktime_t *new_base_time);
  
@@ -64,7 +64,7 @@ Signed-off-by: Paolo Abeni <pabeni@redhat.com>
  /* Calculate new base_time based on cycle_time.
   *
   * The hardware requires a base_time that is always in the future.
-@@ -592,41 +581,3 @@ int sparx5_tc_ets_del(struct sparx5_port
+@@ -592,41 +581,3 @@
  
  	return sparx5_dwrr_conf_set(port, &dwrr);
  }
@@ -108,7 +108,7 @@ Signed-off-by: Paolo Abeni <pabeni@redhat.com>
 -}
 --- a/drivers/net/ethernet/microchip/sparx5/sparx5_qos.h
 +++ b/drivers/net/ethernet/microchip/sparx5/sparx5_qos.h
-@@ -60,7 +60,6 @@ struct sparx5_dwrr {
+@@ -60,7 +60,6 @@
  };
  
  int sparx5_qos_init(struct sparx5 *sparx5);
