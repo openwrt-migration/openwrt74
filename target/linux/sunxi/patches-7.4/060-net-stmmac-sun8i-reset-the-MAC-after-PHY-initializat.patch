@@ -32,7 +32,7 @@ Signed-off-by: Jakub Kicinski <kuba@kernel.org>
 
 --- a/drivers/net/ethernet/stmicro/stmmac/dwmac-sun8i.c
 +++ b/drivers/net/ethernet/stmicro/stmmac/dwmac-sun8i.c
-@@ -269,11 +269,33 @@ static const struct emac_variant emac_va
+@@ -269,11 +269,33 @@
  #define SYSCON_ETCS_EXT_GMII	0x1
  #define SYSCON_ETCS_INT_GMII	0x2
  
@@ -66,7 +66,7 @@ Signed-off-by: Jakub Kicinski <kuba@kernel.org>
  	writel(0, ioaddr + EMAC_RX_CTL1);
  	writel(0, ioaddr + EMAC_TX_CTL1);
  	writel(0, ioaddr + EMAC_RX_FRM_FLT);
-@@ -281,7 +303,7 @@ static int sun8i_dwmac_dma_reset(void __
+@@ -281,7 +303,7 @@
  	writel(0, ioaddr + EMAC_TX_DESC_LIST);
  	writel(0, ioaddr + EMAC_INT_EN);
  	writel(0x1FFFFFF, ioaddr + EMAC_INT_STA);
@@ -75,7 +75,7 @@ Signed-off-by: Jakub Kicinski <kuba@kernel.org>
  }
  
  /* sun8i_dwmac_dma_init() - initialize the EMAC
-@@ -738,27 +760,6 @@ static void sun8i_dwmac_flow_ctrl(struct
+@@ -738,27 +760,6 @@
  	writel(v, ioaddr + EMAC_TX_FLOW_CTL);
  }
  
@@ -87,7 +87,7 @@ Signed-off-by: Jakub Kicinski <kuba@kernel.org>
 -	v = readl(priv->ioaddr + EMAC_BASIC_CTL1);
 -	writel(v | 0x01, priv->ioaddr + EMAC_BASIC_CTL1);
 -
--	/* The timeout was previoulsy set to 10ms, but some board (OrangePI0)
+-	/* The timeout was previously set to 10ms, but some board (OrangePI0)
 -	 * need more if no cable plugged. 100ms seems OK
 -	 */
 -	err = readl_poll_timeout(priv->ioaddr + EMAC_BASIC_CTL1, v,
@@ -103,7 +103,7 @@ Signed-off-by: Jakub Kicinski <kuba@kernel.org>
  /* Search in mdio-mux node for internal PHY node and get its clk/reset */
  static int get_ephy_nodes(struct stmmac_priv *priv)
  {
-@@ -895,7 +896,9 @@ static int mdio_mux_syscon_switch_fn(int
+@@ -895,7 +896,9 @@
  		/* After changing syscon value, the MAC need reset or it will
  		 * use the last value (and so the last PHY set).
  		 */
@@ -114,7 +114,7 @@ Signed-off-by: Jakub Kicinski <kuba@kernel.org>
  	}
  	return ret;
  }
-@@ -1225,10 +1228,6 @@ static int sun8i_dwmac_probe(struct plat
+@@ -1217,10 +1220,6 @@
  			dev_err(&pdev->dev, "Failed to register mux\n");
  			goto dwmac_mux;
  		}

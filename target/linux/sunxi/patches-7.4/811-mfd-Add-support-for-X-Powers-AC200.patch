@@ -36,7 +36,7 @@ Signed-off-by: Andre Przywara <andre.przywara@arm.com>
 
 --- a/drivers/mfd/Kconfig
 +++ b/drivers/mfd/Kconfig
-@@ -204,6 +204,28 @@ config MFD_AC100
+@@ -205,6 +205,28 @@
  	  This driver include only the core APIs. You have to select individual
  	  components like codecs or RTC under the corresponding menus.
  
@@ -67,7 +67,7 @@ Signed-off-by: Andre Przywara <andre.przywara@arm.com>
  	select MFD_CORE
 --- a/drivers/mfd/Makefile
 +++ b/drivers/mfd/Makefile
-@@ -149,6 +149,8 @@ obj-$(CONFIG_MFD_DA9052_SPI)	+= da9052-s
+@@ -150,6 +150,8 @@
  obj-$(CONFIG_MFD_DA9052_I2C)	+= da9052-i2c.o
  
  obj-$(CONFIG_MFD_AC100)		+= ac100.o
@@ -563,9 +563,9 @@ Signed-off-by: Andre Przywara <andre.przywara@arm.com>
 +MODULE_LICENSE("GPL v2");
 --- a/drivers/net/phy/Kconfig
 +++ b/drivers/net/phy/Kconfig
-@@ -176,6 +176,21 @@ config AIR_EN8811H_PHY
+@@ -182,6 +182,21 @@
  	help
- 	  Currently supports the Airoha EN8811H PHY.
+ 	  Airoha Ethernet PHY common library
  
 +config AC200_PHY
 +	tristate "AC200 EPHY"
@@ -587,15 +587,15 @@ Signed-off-by: Andre Przywara <andre.przywara@arm.com>
  	help
 --- a/drivers/net/phy/Makefile
 +++ b/drivers/net/phy/Makefile
-@@ -42,6 +42,8 @@ obj-$(CONFIG_SFP)		+= sfp.o
+@@ -41,6 +41,8 @@
+ obj-$(CONFIG_SFP)		+= sfp.o
  sfp-obj-$(CONFIG_SFP)		+= sfp-bus.o
  obj-y				+= $(sfp-obj-y) $(sfp-obj-m)
- 
 +obj-$(CONFIG_AC200_PHY)		+= ac200-phy.o
 +obj-$(CONFIG_AC200_PHY_SUNXI)		+= sunxi-ephy.o
+ 
  obj-$(CONFIG_ADIN_PHY)		+= adin.o
  obj-$(CONFIG_ADIN1100_PHY)	+= adin1100.o
- obj-$(CONFIG_AIR_EN8811H_PHY)   += air_en8811h.o
 --- /dev/null
 +++ b/drivers/net/phy/ac200-phy.c
 @@ -0,0 +1,82 @@

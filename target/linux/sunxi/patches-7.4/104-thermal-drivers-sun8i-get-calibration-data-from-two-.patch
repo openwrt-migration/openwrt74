@@ -15,7 +15,7 @@ Signed-off-by: Mikhail Kalashnikov <iuncuim@gmail.com>
 
 --- a/drivers/thermal/sun8i_thermal.c
 +++ b/drivers/thermal/sun8i_thermal.c
-@@ -301,43 +301,70 @@ static int sun50i_h6_ths_calibrate(struc
+@@ -300,43 +300,70 @@
  
  static int sun8i_ths_calibrate(struct ths_device *tmdev)
  {

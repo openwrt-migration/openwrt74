@@ -21,7 +21,7 @@ Signed-off-by: Marvin Wewer <mwewer37@proton.me>
 
 --- a/drivers/iommu/Kconfig
 +++ b/drivers/iommu/Kconfig
-@@ -245,6 +245,16 @@ config SUN50I_IOMMU
+@@ -246,6 +246,16 @@
  	help
  	  Support for the IOMMU introduced in the Allwinner H6 SoCs.
  
@@ -37,17 +37,18 @@ Signed-off-by: Marvin Wewer <mwewer37@proton.me>
 +
  config TEGRA_IOMMU_SMMU
  	bool "NVIDIA Tegra SMMU Support"
- 	depends on ARCH_TEGRA
+ 	depends on ARCH_TEGRA || COMPILE_TEST
 --- a/drivers/iommu/Makefile
 +++ b/drivers/iommu/Makefile
-@@ -34,3 +34,6 @@ obj-$(CONFIG_IOMMU_SVA) += iommu-sva.o
+@@ -36,5 +36,8 @@
  obj-$(CONFIG_IOMMU_IOPF) += io-pgfault.o
  obj-$(CONFIG_SPRD_IOMMU) += sprd-iommu.o
  obj-$(CONFIG_APPLE_DART) += apple-dart.o
 +obj-$(CONFIG_SUN55I_IOMMU) += sunxi-iommu.o
 +sunxi-iommu-objs :=  sun55i-iommu-pgtable.o
 +sunxi-iommu-objs += sun55i-iommu.o
-\ No newline at end of file
+ obj-$(CONFIG_VSI_IOMMU) += vsi-iommu.o
+ obj-$(CONFIG_IOMMU_DEBUG_PAGEALLOC) += iommu-debug-pagealloc.o
 --- /dev/null
 +++ b/drivers/iommu/sun55i-iommu-pgtable.c
 @@ -0,0 +1,468 @@
@@ -649,8 +650,7 @@ Signed-off-by: Marvin Wewer <mwewer37@proton.me>
 +#endif
 --- /dev/null
 +++ b/drivers/iommu/sun55i-iommu.c
-@@ -0,0 +1,1607 @@
-+/* SPDX-License-Identifier: GPL-2.0-or-later */
+@@ -0,0 +1,1605 @@ @@+/* SPDX-License-Identifier: GPL-2.0-or-later */
 +/* Copyright(c) 2020 - 2023 Allwinner Technology Co.,Ltd. All rights reserved. */
 +/*******************************************************************************
 + * Copyright (C) 2016-2018, Allwinner Technology CO., LTD.
@@ -1375,7 +1375,6 @@ Signed-off-by: Marvin Wewer <mwewer37@proton.me>
 +	struct sunxi_iommu_owner *owner = dev_iommu_priv_get(dev);
 +
 +	WARN(!dev->dma_mask || *dev->dma_mask == 0, "NULL or 0 dma mask will fail iommu setup\n");
-+	iommu_setup_dma_ops(dev);
 +
 +	sun55i_enable_device_iommu(owner->data, owner->tlbid, owner->flag); 
 +}

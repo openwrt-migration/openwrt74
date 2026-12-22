@@ -19,8 +19,8 @@ Signed-off-by: Marvin Wewer <mwewer37@proton.me>
  
  / {
  	interrupt-parent = <&gic>;
-@@ -113,6 +114,17 @@
- 			     <GIC_PPI 10 IRQ_TYPE_LEVEL_HIGH>;
+@@ -114,6 +115,17 @@
+ 			     <GIC_PPI 12 IRQ_TYPE_LEVEL_HIGH>;
  	};
  
 +	iommu: iommu@2010000 {
@@ -37,7 +37,7 @@ Signed-off-by: Marvin Wewer <mwewer37@proton.me>
  	soc {
  		compatible = "simple-bus";
  		#address-cells = <1>;
-@@ -902,6 +914,78 @@
+@@ -941,6 +953,78 @@
  			};
  		};
  
