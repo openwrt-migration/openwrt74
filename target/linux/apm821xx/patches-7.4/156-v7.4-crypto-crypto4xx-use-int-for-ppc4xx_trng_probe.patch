@@ -20,7 +20,7 @@ Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
 
 --- a/drivers/crypto/amcc/crypto4xx_core.c
 +++ b/drivers/crypto/amcc/crypto4xx_core.c
-@@ -1388,9 +1388,13 @@ static int crypto4xx_probe(struct platfo
+@@ -1387,9 +1387,13 @@
  	if (rc)
  		goto err_irq;
  
@@ -37,7 +37,7 @@ Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
  err_tasklet:
 --- a/drivers/crypto/amcc/crypto4xx_trng.c
 +++ b/drivers/crypto/amcc/crypto4xx_trng.c
-@@ -68,7 +68,7 @@ static const struct of_device_id ppc4xx_
+@@ -68,7 +68,7 @@
  	{},
  };
  
@@ -46,7 +46,7 @@ Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
  {
  	struct crypto4xx_device *dev = core_dev->dev;
  	struct device_node *trng = NULL;
-@@ -79,17 +79,21 @@ void ppc4xx_trng_probe(struct crypto4xx_
+@@ -79,17 +79,21 @@
  	trng = of_find_matching_node(NULL, ppc4xx_trng_match);
  	if (!trng || !of_device_is_available(trng)) {
  		of_node_put(trng);
@@ -62,7 +62,7 @@ Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
  		goto err_out;
 +	}
  
- 	rng = kzalloc(sizeof(*rng), GFP_KERNEL);
+ 	rng = kzalloc_obj(*rng);
 -	if (!rng)
 +	if (!rng) {
 +		err = -ENOMEM;
@@ -71,7 +71,7 @@ Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
  
  	rng->name = KBUILD_MODNAME;
  	rng->data_present = ppc4xx_trng_data_present;
-@@ -105,13 +109,14 @@ void ppc4xx_trng_probe(struct crypto4xx_
+@@ -105,13 +109,14 @@
  			err);
  		goto err_out;
  	}

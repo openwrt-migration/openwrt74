@@ -18,7 +18,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
 
 --- a/drivers/crypto/amcc/crypto4xx_trng.c
 +++ b/drivers/crypto/amcc/crypto4xx_trng.c
-@@ -82,18 +82,14 @@ int ppc4xx_trng_probe(struct crypto4xx_c
+@@ -82,18 +82,14 @@
  		return 0;
  	}
  
@@ -32,7 +32,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
 +	if (IS_ERR(dev->trng_base))
 +		return PTR_ERR(dev->trng_base);
  
- 	rng = kzalloc(sizeof(*rng), GFP_KERNEL);
+ 	rng = kzalloc_obj(*rng);
 -	if (!rng) {
 -		err = -ENOMEM;
 -		goto err_out;
@@ -42,7 +42,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  
  	rng->name = KBUILD_MODNAME;
  	rng->data_present = ppc4xx_trng_data_present;
-@@ -112,9 +108,7 @@ int ppc4xx_trng_probe(struct crypto4xx_c
+@@ -112,9 +108,7 @@
  	return 0;
  
  err_out:
@@ -52,7 +52,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	core_dev->trng = NULL;
  	return err;
  }
-@@ -126,7 +120,6 @@ void ppc4xx_trng_remove(struct crypto4xx
+@@ -126,7 +120,6 @@
  
  		devm_hwrng_unregister(core_dev->device, core_dev->trng);
  		ppc4xx_trng_enable(dev, false);

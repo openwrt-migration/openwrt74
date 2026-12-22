@@ -15,19 +15,13 @@ only the DMA memory.
 
 Signed-off-by: Rosen Penev <rosenp@gmail.com>
 ---
- drivers/crypto/amcc/crypto4xx_core.c | 62 +++++++++++-----------------
- drivers/crypto/amcc/crypto4xx_core.h |  5 ++-
- drivers/crypto/amcc/crypto4xx_trng.c |  4 +-
- 3 files changed, 28 insertions(+), 43 deletions(-)
-
 --- a/drivers/crypto/amcc/crypto4xx_core.c
 +++ b/drivers/crypto/amcc/crypto4xx_core.c
-@@ -171,15 +171,6 @@ static u32 crypto4xx_build_pdr(struct cr
+@@ -171,14 +171,6 @@
  	if (!dev->pdr)
  		return -ENOMEM;
  
--	dev->pdr_uinfo = kcalloc(PPC4XX_NUM_PD, sizeof(struct pd_uinfo),
--				 GFP_KERNEL);
+-	dev->pdr_uinfo = kzalloc_objs(struct pd_uinfo, PPC4XX_NUM_PD);
 -	if (!dev->pdr_uinfo) {
 -		dma_free_coherent(dev->core_dev->device,
 -				  sizeof(struct ce_pd) * PPC4XX_NUM_PD,
@@ -38,7 +32,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	dev->shadow_sa_pool = dma_alloc_coherent(dev->core_dev->device,
  				   sizeof(union shadow_sa_buf) * PPC4XX_NUM_PD,
  				   &dev->shadow_sa_pool_pa,
-@@ -227,8 +218,6 @@ static void crypto4xx_destroy_pdr(struct
+@@ -226,8 +218,6 @@
  		dma_free_coherent(dev->core_dev->device,
  			sizeof(struct sa_state_record) * PPC4XX_NUM_PD,
  			dev->shadow_sr_pool, dev->shadow_sr_pool_pa);
@@ -47,7 +41,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  }
  
  static u32 crypto4xx_get_pd_from_pdr_nolock(struct crypto4xx_device *dev)
-@@ -629,9 +618,9 @@ static void crypto4xx_pd_done(struct cry
+@@ -628,9 +618,9 @@
  
  static void crypto4xx_stop_all(struct crypto4xx_core_device *core_dev)
  {
@@ -60,7 +54,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  }
  
  static u32 get_next_gd(u32 current)
-@@ -1092,12 +1081,12 @@ static void crypto4xx_bh_tasklet_cb(unsi
+@@ -1091,12 +1081,12 @@
  	struct crypto4xx_core_device *core_dev = dev_get_drvdata(dev);
  	struct pd_uinfo *pd_uinfo;
  	struct ce_pd *pd;
@@ -77,7 +71,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  		/*
  		 * Pairs with smp_store_release() in crypto4xx_build_pd(): an
  		 * in-use entry has its stale PE_DONE cleared.
-@@ -1109,8 +1098,8 @@ static void crypto4xx_bh_tasklet_cb(unsi
+@@ -1108,8 +1098,8 @@
  			break;
  		/* Read the results only after seeing PE_DONE. */
  		dma_rmb();
@@ -88,7 +82,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	} while (head != tail);
  }
  
-@@ -1122,7 +1111,7 @@ static inline irqreturn_t crypto4xx_inte
+@@ -1121,7 +1111,7 @@
  {
  	struct crypto4xx_core_device *core_dev = data;
  
@@ -97,7 +91,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	tasklet_schedule(&core_dev->tasklet);
  
  	return IRQ_HANDLED;
-@@ -1329,12 +1318,7 @@ static int crypto4xx_probe(struct platfo
+@@ -1328,12 +1318,7 @@
  
  	dev_set_drvdata(dev, core_dev);
  	core_dev->ofdev = ofdev;
@@ -111,7 +105,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  
  	/*
  	 * Older version of 460EX/GT have a hardware bug.
-@@ -1350,19 +1334,19 @@ static int crypto4xx_probe(struct platfo
+@@ -1349,19 +1334,19 @@
  		}
  	}
  
@@ -137,7 +131,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	if (rc)
  		goto err_build_sdr;
  
-@@ -1380,7 +1364,7 @@ static int crypto4xx_probe(struct platfo
+@@ -1379,7 +1364,7 @@
  		goto err_tasklet;
  
  	/* need to setup pdr, rdr, gdr and sdr before this */
@@ -146,7 +140,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  
  	rc = ppc4xx_trng_probe(core_dev);
  	if (rc)
-@@ -1391,7 +1375,7 @@ static int crypto4xx_probe(struct platfo
+@@ -1390,7 +1375,7 @@
  	 * the last step: their self-tests may start running on the engine
  	 * right away, so nothing after this point may fail and unwind.
  	 */
@@ -155,7 +149,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  			       ARRAY_SIZE(crypto4xx_alg));
  	if (rc)
  		goto err_trng;
-@@ -1404,9 +1388,9 @@ err_irq:
+@@ -1403,9 +1388,9 @@
  err_tasklet:
  	tasklet_kill(&core_dev->tasklet);
  err_build_sdr:
@@ -168,7 +162,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	return rc;
  }
  
-@@ -1424,7 +1408,7 @@ static void crypto4xx_remove(struct plat
+@@ -1423,7 +1408,7 @@
  	free_irq(core_dev->irq, core_dev);
  	tasklet_kill(&core_dev->tasklet);
  	/* Un-register with Linux CryptoAPI */
@@ -179,7 +173,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  }
 --- a/drivers/crypto/amcc/crypto4xx_core.h
 +++ b/drivers/crypto/amcc/crypto4xx_core.h
-@@ -96,21 +96,22 @@ struct crypto4xx_device {
+@@ -96,21 +96,22 @@
  	u32 gdr_head;
  	u32 sdr_tail;
  	u32 sdr_head;
@@ -206,7 +200,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  struct crypto4xx_ctx {
 --- a/drivers/crypto/amcc/crypto4xx_trng.c
 +++ b/drivers/crypto/amcc/crypto4xx_trng.c
-@@ -70,7 +70,7 @@ static const struct of_device_id ppc4xx_
+@@ -70,7 +70,7 @@
  
  int ppc4xx_trng_probe(struct crypto4xx_core_device *core_dev)
  {
@@ -215,7 +209,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	struct device_node *trng = NULL;
  	struct hwrng *rng = NULL;
  	int err;
-@@ -116,7 +116,7 @@ err_out:
+@@ -116,7 +116,7 @@
  void ppc4xx_trng_remove(struct crypto4xx_core_device *core_dev)
  {
  	if (core_dev && core_dev->trng) {

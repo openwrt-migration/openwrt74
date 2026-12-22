@@ -30,7 +30,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
 
 --- a/drivers/crypto/amcc/crypto4xx_core.c
 +++ b/drivers/crypto/amcc/crypto4xx_core.c
-@@ -783,10 +783,11 @@ int crypto4xx_build_pd(struct crypto_asy
+@@ -782,10 +782,11 @@
  	pd_uinfo->async_req = req;
  
  	if (iv_len)
@@ -46,7 +46,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	offset_to_sr_ptr = get_dynamic_sa_offset_state_ptr_field(sa);
 --- a/drivers/crypto/amcc/crypto4xx_core.h
 +++ b/drivers/crypto/amcc/crypto4xx_core.h
-@@ -209,6 +209,24 @@ static inline void crypto4xx_memcpy_swab
+@@ -209,6 +209,24 @@
  	}
  }
  
