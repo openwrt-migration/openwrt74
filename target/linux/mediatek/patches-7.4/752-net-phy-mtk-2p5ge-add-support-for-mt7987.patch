@@ -10,6 +10,8 @@ internal 2.5G PHY hardware.
 
 Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 ---
+ drivers/net/phy/mediatek/mtk-2p5ge.c | 363 ++++++++++++++++++++++++++++++++++++++++---------
+ 1 file changed, 354 insertions(+), 9 deletions(-)
 --- a/drivers/net/phy/mediatek/mtk-2p5ge.c
 +++ b/drivers/net/phy/mediatek/mtk-2p5ge.c
 @@ -9,17 +9,76 @@
@@ -104,7 +106,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  #define MTK_PHY_HOST_CMD1		0x800e
  #define MTK_PHY_HOST_CMD2		0x800f
  /* Registers on Token Ring debug nodes */
-@@ -45,7 +112,243 @@ enum {
+@@ -45,7 +112,243 @@
  	PHY_AUX_SPD_2500,
  };
  
@@ -349,12 +351,11 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  {
  	struct device *dev = &phydev->mdio.dev;
  	void __iomem *mcu_csr_base, *pmb_addr;
-@@ -326,7 +629,15 @@ static int mt798x_2p5ge_phy_probe(struct
+@@ -326,7 +629,14 @@
  	struct pinctrl *pinctrl;
  	int ret;
  
-+	priv = devm_kzalloc(&phydev->mdio.dev, sizeof(struct mtk_socphy_priv),
-+			    GFP_KERNEL);
++	priv = devm_kzalloc_obj(&phydev->mdio.dev, struct mtk_socphy_priv);
 +	if (!priv)
 +		return -ENOMEM;
 +
@@ -365,7 +366,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	case MTK_2P5GPHY_ID_MT7988:
  		/* This built-in 2.5GbE hardware only sets MDIO_DEVS_PMAPMD.
  		 * Set the rest by this driver since PCS/AN/VEND1/VEND2 MDIO
-@@ -341,15 +652,36 @@ static int mt798x_2p5ge_phy_probe(struct
+@@ -341,15 +651,36 @@
  		return -EINVAL;
  	}
  
@@ -405,12 +406,11 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	phy_clear_bits_mmd(phydev, MDIO_MMD_VEND2, MTK_PHY_LED0_BLINK_CTRL,
  			   MTK_2P5GPHY_LED_TX_BLINK_SET |
  			   MTK_2P5GPHY_LED_RX_BLINK_SET);
-@@ -365,12 +697,6 @@ static int mt798x_2p5ge_phy_probe(struct
+@@ -365,11 +696,6 @@
  	if (IS_ERR(pinctrl))
  		dev_err(&phydev->mdio.dev, "Fail to set LED pins!\n");
  
--	priv = devm_kzalloc(&phydev->mdio.dev, sizeof(struct mtk_socphy_priv),
--			    GFP_KERNEL);
+-	priv = devm_kzalloc_obj(&phydev->mdio.dev, struct mtk_socphy_priv);
 -	if (!priv)
 -		return -ENOMEM;
 -	phydev->priv = priv;
@@ -418,7 +418,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	mtk_phy_leds_state_init(phydev);
  
  	return 0;
-@@ -378,6 +704,25 @@ static int mt798x_2p5ge_phy_probe(struct
+@@ -377,6 +703,25 @@
  
  static struct phy_driver mtk_2p5gephy_driver[] = {
  	{

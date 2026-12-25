@@ -21,15 +21,15 @@ Signed-off-by: Łukasz Buśko <lukasz.busko@guns4hire.cc>
 
 --- a/Documentation/devicetree/bindings/pci/mediatek-pcie-gen3.yaml
 +++ b/Documentation/devicetree/bindings/pci/mediatek-pcie-gen3.yaml
-@@ -49,6 +49,7 @@ properties:
-       - items:
+@@ -50,6 +50,7 @@
            - enum:
+               - mediatek,mt7981-pcie
                - mediatek,mt7986-pcie
 +              - mediatek,mt7988-pcie
                - mediatek,mt8188-pcie
+               - mediatek,mt8189-pcie
                - mediatek,mt8195-pcie
-           - const: mediatek,mt8192-pcie
-@@ -268,6 +269,36 @@ allOf:
+@@ -275,6 +276,36 @@
  
          resets:
            minItems: 1
