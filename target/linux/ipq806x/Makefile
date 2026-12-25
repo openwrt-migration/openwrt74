@@ -11,6 +11,7 @@ CPU_SUBTYPE:=neon-vfpv4
 SUBTARGETS:=generic chromium
 
 KERNEL_PATCHVER:=6.18
+KERNEL_TESTING_PATCHVER:=7.4
 
 KERNELNAME:=zImage Image dtbs
 
