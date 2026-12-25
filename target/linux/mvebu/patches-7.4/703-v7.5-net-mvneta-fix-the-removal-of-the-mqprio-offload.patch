@@ -43,7 +43,7 @@ Signed-off-by: Paolo Abeni <pabeni@redhat.com>
 
 --- a/drivers/net/ethernet/marvell/mvneta.c
 +++ b/drivers/net/ethernet/marvell/mvneta.c
-@@ -5259,11 +5259,12 @@ static int mvneta_setup_mqprio(struct ne
+@@ -5251,11 +5251,12 @@
  	int rxq, txq, tc, ret;
  	u8 num_tc;
  

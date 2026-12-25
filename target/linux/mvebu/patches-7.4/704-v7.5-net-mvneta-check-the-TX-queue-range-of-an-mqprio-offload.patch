@@ -37,7 +37,7 @@ Signed-off-by: Paolo Abeni <pabeni@redhat.com>
 
 --- a/drivers/net/ethernet/marvell/mvneta.c
 +++ b/drivers/net/ethernet/marvell/mvneta.c
-@@ -5285,7 +5285,8 @@ static int mvneta_setup_mqprio(struct ne
+@@ -5277,7 +5277,8 @@
  		for (rxq = mqprio->qopt.offset[tc];
  		     rxq < mqprio->qopt.count[tc] + mqprio->qopt.offset[tc];
  		     rxq++) {

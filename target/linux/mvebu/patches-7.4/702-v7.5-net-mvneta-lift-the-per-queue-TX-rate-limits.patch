@@ -37,7 +37,7 @@ Signed-off-by: Paolo Abeni <pabeni@redhat.com>
 
 --- a/drivers/net/ethernet/marvell/mvneta.c
 +++ b/drivers/net/ethernet/marvell/mvneta.c
-@@ -5212,9 +5212,16 @@ static int mvneta_enable_per_queue_rate_
+@@ -5204,9 +5204,16 @@
  static void mvneta_disable_per_queue_rate_limit(struct mvneta_port *pp)
  {
  	u32 val = mvreg_read(pp, MVNETA_TXQ_CMD1_REG);
