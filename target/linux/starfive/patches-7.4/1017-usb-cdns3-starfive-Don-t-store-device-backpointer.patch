@@ -19,7 +19,7 @@ Signed-off-by: Emil Renner Berthing <emil.renner.berthing@canonical.com>
  	struct reset_control *resets;
  	struct clk_bulk_data *clks;
  	int num_clks;
-@@ -49,7 +48,7 @@ static int cdns_mode_init(struct device
+@@ -49,7 +48,7 @@
  						      "starfive,stg-syscon", 1, &usb_mode);
  	if (IS_ERR(syscon))
  		return dev_err_probe(dev, PTR_ERR(syscon),
@@ -28,7 +28,7 @@ Signed-off-by: Emil Renner Berthing <emil.renner.berthing@canonical.com>
  
  	regmap_update_bits(syscon, usb_mode,
  			   USB_MISC_CFG_MASK,
-@@ -75,18 +74,17 @@ static int cdns_mode_init(struct device
+@@ -75,18 +74,17 @@
  	return 0;
  }
  
@@ -50,7 +50,7 @@ Signed-off-by: Emil Renner Berthing <emil.renner.berthing@canonical.com>
  		goto err_clk_init;
  	}
  
-@@ -97,7 +95,7 @@ err_clk_init:
+@@ -97,7 +95,7 @@
  	return ret;
  }
  
@@ -59,7 +59,7 @@ Signed-off-by: Emil Renner Berthing <emil.renner.berthing@canonical.com>
  {
  	reset_control_assert(data->resets);
  	clk_bulk_disable_unprepare(data->num_clks, data->clks);
-@@ -113,31 +111,26 @@ static int cdns_starfive_probe(struct pl
+@@ -113,31 +111,26 @@
  	if (!data)
  		return -ENOMEM;
  
@@ -98,7 +98,7 @@ Signed-off-by: Emil Renner Berthing <emil.renner.berthing@canonical.com>
  	}
  
  	device_set_wakeup_capable(dev, true);
-@@ -167,7 +160,7 @@ static void cdns_starfive_remove(struct
+@@ -167,7 +160,7 @@
  
  	pm_runtime_disable(dev);
  	pm_runtime_put_noidle(dev);
@@ -107,7 +107,7 @@ Signed-off-by: Emil Renner Berthing <emil.renner.berthing@canonical.com>
  	platform_set_drvdata(pdev, NULL);
  }
  
-@@ -193,14 +186,14 @@ static int cdns_starfive_resume(struct d
+@@ -193,14 +186,14 @@
  {
  	struct cdns_starfive *data = dev_get_drvdata(dev);
  

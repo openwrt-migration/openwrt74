@@ -14,7 +14,7 @@ Signed-off-by: Kevin.xie <kevin.xie@starfivetech.com>
 
 --- a/drivers/nvme/host/pci.c
 +++ b/drivers/nvme/host/pci.c
-@@ -27,6 +27,7 @@
+@@ -28,6 +28,7 @@
  #include <linux/io-64-nonatomic-lo-hi.h>
  #include <linux/io-64-nonatomic-hi-lo.h>
  #include <linux/sed-opal.h>
@@ -22,7 +22,7 @@ Signed-off-by: Kevin.xie <kevin.xie@starfivetech.com>
  
  #include "trace.h"
  #include "nvme.h"
-@@ -1386,6 +1387,15 @@ static inline bool nvme_poll_cq(struct n
+@@ -1847,6 +1848,15 @@
  {
  	bool found = false;
  
