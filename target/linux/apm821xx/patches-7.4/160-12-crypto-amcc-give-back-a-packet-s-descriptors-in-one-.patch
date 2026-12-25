@@ -27,7 +27,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
 
 --- a/drivers/crypto/amcc/crypto4xx_core.c
 +++ b/drivers/crypto/amcc/crypto4xx_core.c
-@@ -193,11 +193,7 @@ static u32 crypto4xx_put_pd_to_pdr(struc
+@@ -193,11 +193,7 @@
  
  	spin_lock_irqsave(&dev->core_dev->lock, flags);
  	pd_uinfo->state = PD_ENTRY_FREE;
@@ -40,7 +40,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	tail = dev->pdr_tail;
  	spin_unlock_irqrestore(&dev->core_dev->lock, flags);
  
-@@ -246,26 +242,6 @@ static u32 crypto4xx_get_n_gd(struct cry
+@@ -246,26 +242,6 @@
  	return retval;
  }
  
@@ -67,7 +67,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  static inline struct ce_gd *crypto4xx_get_gdp(struct crypto4xx_device *dev,
  					      dma_addr_t *gd_dma, u32 idx)
  {
-@@ -331,24 +307,6 @@ static u32 crypto4xx_get_n_sd(struct cry
+@@ -331,24 +307,6 @@
  	return retval;
  }
  
@@ -92,7 +92,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  static inline struct ce_sd *crypto4xx_get_sdp(struct crypto4xx_device *dev,
  					      dma_addr_t *sd_dma, u32 idx)
  {
-@@ -423,22 +381,27 @@ static void crypto4xx_unmap_pd(struct cr
+@@ -423,22 +381,27 @@
  			pd_uinfo->dst_dma, pd_uinfo->dst_len, 0);
  }
  
@@ -132,7 +132,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  }
  
  static void crypto4xx_cipher_done(struct crypto4xx_device *dev,
-@@ -542,22 +505,6 @@ static void crypto4xx_pd_done(struct cry
+@@ -542,22 +505,6 @@
  	}
  }
  
@@ -155,7 +155,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  int crypto4xx_build_pd(struct crypto_async_request *req,
  		       struct crypto4xx_ctx *ctx,
  		       struct scatterlist *src,
-@@ -762,7 +709,7 @@ int crypto4xx_build_pd(struct crypto_asy
+@@ -762,7 +709,7 @@
  			if (!nbytes)
  				break;
  
@@ -164,7 +164,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  			gd = crypto4xx_get_gdp(dev, &gd_dma, gd_idx);
  		}
  	} else {
-@@ -799,7 +746,7 @@ int crypto4xx_build_pd(struct crypto_asy
+@@ -799,7 +746,7 @@
  		else
  			nbytes = 0;
  		while (nbytes) {

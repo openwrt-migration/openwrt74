@@ -26,7 +26,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
 
 --- a/drivers/crypto/amcc/crypto4xx_core.c
 +++ b/drivers/crypto/amcc/crypto4xx_core.c
-@@ -403,7 +403,7 @@ static u32 crypto4xx_get_n_sd(struct cry
+@@ -402,7 +402,7 @@
  
  	retval = dev->sdr_head;
  	tmp = (dev->sdr_head + n) % PPC4XX_NUM_SD;

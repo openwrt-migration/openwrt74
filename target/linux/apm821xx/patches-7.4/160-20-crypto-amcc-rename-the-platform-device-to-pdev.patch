@@ -19,7 +19,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
 
 --- a/drivers/crypto/amcc/crypto4xx_core.c
 +++ b/drivers/crypto/amcc/crypto4xx_core.c
-@@ -1110,10 +1110,10 @@ static const struct crypto4xx_soc_data p
+@@ -1110,10 +1110,10 @@
  /*
   * Module Initialization Routine
   */
@@ -32,7 +32,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	const struct crypto4xx_soc_data *soc;
  	struct crypto4xx_device *sec_dev;
  	void __iomem *ce_base;
-@@ -1125,11 +1125,11 @@ static int crypto4xx_probe(struct platfo
+@@ -1125,11 +1125,11 @@
  	if (!soc)
  		return -ENODEV;
  
@@ -46,12 +46,11 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	if (IS_ERR(ce_base))
  		return PTR_ERR(ce_base);
  
-@@ -1138,12 +1138,11 @@ static int crypto4xx_probe(struct platfo
+@@ -1138,11 +1138,11 @@
  	mtdcri(SDR0, soc->srst_reg, mfdcri(SDR0, soc->srst_reg) & ~soc->ce_reset);
  	is_revb = soc->is_revb;
  
--	sec_dev = devm_kzalloc(
--		&ofdev->dev, sizeof(struct crypto4xx_device), GFP_KERNEL);
+-	sec_dev = devm_kzalloc_obj(&ofdev->dev, struct crypto4xx_device);
 +	sec_dev = devm_kzalloc(dev, sizeof(*sec_dev), GFP_KERNEL);
  	if (!sec_dev)
  		return -ENOMEM;
@@ -61,7 +60,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	sec_dev->ce_base = ce_base;
  
  	/*
-@@ -1209,9 +1208,9 @@ static int crypto4xx_probe(struct platfo
+@@ -1208,9 +1208,9 @@
  				      ARRAY_SIZE(crypto4xx_alg));
  }
  

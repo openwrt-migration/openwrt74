@@ -26,7 +26,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
 
 --- a/drivers/crypto/amcc/crypto4xx_alg.c
 +++ b/drivers/crypto/amcc/crypto4xx_alg.c
-@@ -78,7 +78,8 @@ static inline int crypto4xx_crypt(struct
+@@ -78,7 +78,8 @@
  		crypto4xx_memcpy_to_le32(iv, req->iv, ivlen);
  
  	return crypto4xx_build_pd(&req->base, ctx, req->src, req->dst,
@@ -36,7 +36,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  		ctx->sa_len, 0, NULL);
  }
  
-@@ -123,22 +124,16 @@ static int crypto4xx_setkey_aes(struct c
+@@ -123,22 +124,16 @@
  {
  	struct crypto4xx_ctx *ctx = crypto_skcipher_ctx(cipher);
  	struct dynamic_sa_ctl *sa;
@@ -61,7 +61,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  
  	set_dynamic_sa_command_0(sa, SA_NOT_SAVE_HASH, (cm == CRYPTO_MODE_ECB ?
  				 SA_NOT_SAVE_IV : SA_SAVE_IV),
-@@ -159,8 +154,8 @@ static int crypto4xx_setkey_aes(struct c
+@@ -159,8 +154,8 @@
  	sa->sa_contents.w = SA_AES_CONTENTS | (keylen << 2);
  	sa->sa_command_1.bf.key_len = keylen >> 3;
  
@@ -72,7 +72,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	sa->sa_command_0.bf.dir = DIR_OUTBOUND;
  	/*
  	 * SA_OPCODE_ENCRYPT is the same value as SA_OPCODE_DECRYPT.
-@@ -214,7 +209,7 @@ int crypto4xx_rfc3686_encrypt(struct skc
+@@ -214,7 +209,7 @@
  
  	return crypto4xx_build_pd(&req->base, ctx, req->src, req->dst,
  				  req->cryptlen, iv, AES_IV_SIZE,
@@ -81,7 +81,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  }
  
  int crypto4xx_rfc3686_decrypt(struct skcipher_request *req)
-@@ -229,7 +224,7 @@ int crypto4xx_rfc3686_decrypt(struct skc
+@@ -229,7 +224,7 @@
  
  	return crypto4xx_build_pd(&req->base, ctx, req->src, req->dst,
  				  req->cryptlen, iv, AES_IV_SIZE,
@@ -90,7 +90,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  }
  
  static int
-@@ -373,15 +368,10 @@ int crypto4xx_setkey_aes_ccm(struct cryp
+@@ -373,15 +368,10 @@
  	if (rc)
  		return rc;
  
@@ -108,7 +108,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	sa->sa_contents.w = SA_AES_CCM_CONTENTS | (keylen << 2);
  
  	set_dynamic_sa_command_0(sa, SA_SAVE_HASH, SA_NOT_SAVE_IV,
-@@ -401,8 +391,8 @@ int crypto4xx_setkey_aes_ccm(struct cryp
+@@ -401,8 +391,8 @@
  
  	crypto4xx_memcpy_to_le32(get_dynamic_sa_key_field(sa), key, keylen);
  
@@ -119,7 +119,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  
  	set_dynamic_sa_command_0(sa, SA_SAVE_HASH, SA_NOT_SAVE_IV,
  				 SA_LOAD_HASH_FROM_SA, SA_LOAD_IV_FROM_STATE,
-@@ -437,7 +427,7 @@ static int crypto4xx_crypt_aes_ccm(struc
+@@ -437,7 +427,7 @@
  	if (crypto4xx_aead_need_fallback(req, len, true, decrypt))
  		return crypto4xx_aead_fallback(req, ctx, decrypt);
  
@@ -128,7 +128,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	sa->sa_command_0.bf.digest_len = crypto_aead_authsize(aead) >> 2;
  
  	if (req->iv[0] == 1) {
-@@ -522,14 +512,9 @@ int crypto4xx_setkey_aes_gcm(struct cryp
+@@ -522,14 +512,9 @@
  	if (rc)
  		return rc;
  
@@ -145,7 +145,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  
  	sa->sa_contents.w = SA_AES_GCM_CONTENTS | (keylen << 2);
  	set_dynamic_sa_command_0(sa, SA_SAVE_HASH, SA_NOT_SAVE_IV,
-@@ -553,18 +538,16 @@ int crypto4xx_setkey_aes_gcm(struct cryp
+@@ -553,18 +538,16 @@
  		key, keylen);
  	if (rc) {
  		pr_err("GCM hash key setting failed = %d\n", rc);
@@ -168,7 +168,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  }
  
  static inline int crypto4xx_crypt_aes_gcm(struct aead_request *req,
-@@ -586,7 +569,7 @@ static inline int crypto4xx_crypt_aes_gc
+@@ -586,7 +569,7 @@
  
  	return crypto4xx_build_pd(&req->base, ctx, req->src, req->dst,
  				  len, iv, sizeof(iv),
@@ -179,7 +179,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  
 --- a/drivers/crypto/amcc/crypto4xx_core.c
 +++ b/drivers/crypto/amcc/crypto4xx_core.c
-@@ -128,33 +128,6 @@ static void crypto4xx_hw_init(struct cry
+@@ -128,33 +128,6 @@
  	}
  }
  
@@ -213,7 +213,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  /*
   * alloc memory for the gather ring
   * no need to alloc buf for the ring
-@@ -889,9 +862,6 @@ static void crypto4xx_ctx_init(struct cr
+@@ -889,9 +862,6 @@
  			       struct crypto4xx_ctx *ctx)
  {
  	ctx->dev = amcc_alg->dev;
@@ -223,7 +223,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  }
  
  static int crypto4xx_sk_init(struct crypto_skcipher *sk)
-@@ -913,16 +883,10 @@ static int crypto4xx_sk_init(struct cryp
+@@ -913,16 +883,10 @@
  	return 0;
  }
  
@@ -240,7 +240,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	if (ctx->sw_cipher.cipher)
  		crypto_free_sync_skcipher(ctx->sw_cipher.cipher);
  }
-@@ -951,7 +915,6 @@ static void crypto4xx_aead_exit(struct c
+@@ -951,7 +915,6 @@
  {
  	struct crypto4xx_ctx *ctx = crypto_aead_ctx(tfm);
  
@@ -258,7 +258,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  #include <crypto/internal/aead.h>
  #include <crypto/internal/skcipher.h>
  #include "crypto4xx_reg_def.h"
-@@ -114,10 +115,20 @@ struct crypto4xx_core_device {
+@@ -114,10 +115,20 @@
  	struct crypto4xx_device dev;
  };
  
@@ -281,7 +281,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	__le32 iv_nonce;
  	u32 sa_len;
  	union {
-@@ -150,8 +161,17 @@ struct crypto4xx_alg {
+@@ -150,8 +161,17 @@
  #define BUILD_PD_ACCESS
  #endif
  

@@ -32,7 +32,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  #include <linux/interrupt.h>
  #include <linux/spinlock.h>
  #include <linux/random.h>
-@@ -169,20 +170,27 @@ static int crypto4xx_build_pdr(struct cr
+@@ -169,20 +170,27 @@
  	return 0;
  }
  
@@ -69,7 +69,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  }
  
  static u32 crypto4xx_put_pd_to_pdr(struct crypto4xx_device *dev, u32 idx)
-@@ -216,32 +224,6 @@ static int crypto4xx_build_gdr(struct cr
+@@ -216,32 +224,6 @@
  	return 0;
  }
  
@@ -102,7 +102,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  static inline struct ce_gd *crypto4xx_get_gdp(struct crypto4xx_device *dev,
  					      dma_addr_t *gd_dma, u32 idx)
  {
-@@ -281,32 +263,6 @@ static int crypto4xx_build_sdr(struct cr
+@@ -281,32 +263,6 @@
  	return 0;
  }
  
@@ -135,7 +135,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  static inline struct ce_sd *crypto4xx_get_sdp(struct crypto4xx_device *dev,
  					      dma_addr_t *sd_dma, u32 idx)
  {
-@@ -613,16 +569,16 @@ int crypto4xx_build_pd(struct crypto_asy
+@@ -613,16 +569,16 @@
  	 * 31 more contexts. Before new requests have to be rejected.
  	 */
  	if (req->flags & CRYPTO_TFM_REQ_MAY_BACKLOG) {
@@ -156,7 +156,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  
  		if (is_busy) {
  			rc = -EBUSY;
-@@ -632,19 +588,22 @@ int crypto4xx_build_pd(struct crypto_asy
+@@ -632,19 +588,22 @@
  
  	rc = -EAGAIN;
  	if (num_gd) {

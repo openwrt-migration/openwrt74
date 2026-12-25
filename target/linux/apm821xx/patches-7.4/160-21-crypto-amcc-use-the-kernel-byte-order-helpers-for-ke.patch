@@ -33,7 +33,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
 
 --- a/drivers/crypto/amcc/crypto4xx_core.c
 +++ b/drivers/crypto/amcc/crypto4xx_core.c
-@@ -413,7 +413,8 @@ static void crypto4xx_aead_done(struct c
+@@ -413,7 +413,8 @@
  
  	if (pd_uinfo->sa_va->sa_command_0.bf.dir == DIR_OUTBOUND) {
  		/* append icv at the end */
@@ -43,7 +43,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  					   sizeof(icv));
  
  		scatterwalk_map_and_copy(icv, dst, aead_req->cryptlen,
-@@ -424,7 +425,8 @@ static void crypto4xx_aead_done(struct c
+@@ -424,7 +425,8 @@
  			aead_req->assoclen + aead_req->cryptlen -
  			cp_len, cp_len, 0);
  
@@ -55,7 +55,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  			err = -EBADMSG;
 --- a/drivers/crypto/amcc/crypto4xx_core.h
 +++ b/drivers/crypto/amcc/crypto4xx_core.h
-@@ -186,37 +186,6 @@ int crypto4xx_decrypt_noiv_block(struct
+@@ -186,37 +186,6 @@
  int crypto4xx_rfc3686_crypt(struct skcipher_request *req);
  
  /*
@@ -93,7 +93,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
   * The shadow SA and state record pools come from dma_alloc_coherent(),
   * which is cache-inhibited on the non-coherent 4xx cores. memcpy() zeroes
   * whole destination cache lines with dcbz, and dcbz on cache-inhibited
-@@ -234,16 +203,33 @@ static inline void crypto4xx_memcpy_to_c
+@@ -234,16 +203,33 @@
  		WRITE_ONCE(*d++, *s++);
  }
  

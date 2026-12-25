@@ -21,10 +21,6 @@ are the same little-endian accesses.
 
 Signed-off-by: Rosen Penev <rosenp@gmail.com>
 ---
- drivers/crypto/amcc/crypto4xx_core.h |  3 +-
- drivers/crypto/amcc/crypto4xx_trng.c | 73 +++++++++++++---------------
- 2 files changed, 35 insertions(+), 41 deletions(-)
-
 --- a/drivers/crypto/amcc/crypto4xx_core.h
 +++ b/drivers/crypto/amcc/crypto4xx_core.h
 @@ -13,6 +13,7 @@
@@ -35,7 +31,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  #include <linux/scatterlist.h>
  #include <linux/workqueue.h>
  #include <crypto/internal/aead.h>
-@@ -107,7 +108,7 @@ struct crypto4xx_device {
+@@ -107,7 +108,7 @@
  struct crypto4xx_core_device {
  	struct device *device;
  	struct platform_device *ofdev;
@@ -106,7 +102,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  }
  
  static void ppc4xx_trng_enable(struct crypto4xx_device *dev, bool enable)
-@@ -72,7 +77,7 @@ int ppc4xx_trng_probe(struct crypto4xx_c
+@@ -72,7 +77,7 @@
  {
  	struct crypto4xx_device *dev = &core_dev->dev;
  	struct device_node *trng = NULL;
@@ -115,11 +111,11 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	int err;
  
  	/* Find the TRNG device node and map it */
-@@ -87,40 +92,28 @@ int ppc4xx_trng_probe(struct crypto4xx_c
+@@ -87,40 +92,28 @@
  	if (IS_ERR(dev->trng_base))
  		return PTR_ERR(dev->trng_base);
  
--	rng = kzalloc(sizeof(*rng), GFP_KERNEL);
+-	rng = kzalloc_obj(*rng);
 -	if (!rng)
 -		return -ENOMEM;
 -

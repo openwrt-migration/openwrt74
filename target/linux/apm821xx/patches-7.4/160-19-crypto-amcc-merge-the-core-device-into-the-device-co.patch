@@ -31,7 +31,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
 
 --- a/drivers/crypto/amcc/crypto4xx_core.c
 +++ b/drivers/crypto/amcc/crypto4xx_core.c
-@@ -133,22 +133,25 @@ static void crypto4xx_hw_init(struct cry
+@@ -133,22 +133,25 @@
  static int crypto4xx_build_pdr(struct crypto4xx_device *dev)
  {
  	int i;
@@ -65,7 +65,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	if (!dev->shadow_sr_pool)
  		return -ENOMEM;
  	for (i = 0; i < PPC4XX_NUM_PD; i++) {
-@@ -199,11 +202,11 @@ static u32 crypto4xx_put_pd_to_pdr(struc
+@@ -199,11 +202,11 @@
  	u32 tail;
  	unsigned long flags;
  
@@ -79,7 +79,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  
  	return tail;
  }
-@@ -215,7 +218,7 @@ static u32 crypto4xx_put_pd_to_pdr(struc
+@@ -215,7 +218,7 @@
   */
  static int crypto4xx_build_gdr(struct crypto4xx_device *dev)
  {
@@ -88,7 +88,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  				       sizeof(struct ce_gd) * PPC4XX_NUM_GD,
  				       &dev->gdr_pa, GFP_KERNEL);
  	if (!dev->gdr)
-@@ -242,14 +245,14 @@ static int crypto4xx_build_sdr(struct cr
+@@ -242,14 +245,14 @@
  	int i;
  
  	dev->scatter_buffer_va =
@@ -107,7 +107,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  				       sizeof(struct ce_sd) * PPC4XX_NUM_SD,
  				       &dev->sdr_pa, GFP_KERNEL);
  	if (!dev->sdr)
-@@ -319,14 +322,14 @@ static void crypto4xx_unmap(struct crypt
+@@ -319,14 +322,14 @@
  			    unsigned long attrs)
  {
  	if (dst_len)
@@ -124,7 +124,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  			   DMA_TO_DEVICE, DMA_ATTR_SKIP_CPU_SYNC);
  }
  
-@@ -350,10 +353,10 @@ static void crypto4xx_ret_sg_desc(struct
+@@ -350,10 +353,10 @@
  	if (!pd_uinfo->num_gd && !pd_uinfo->num_sd)
  		return;
  
@@ -137,7 +137,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  
  	pd_uinfo->num_gd = 0;
  	pd_uinfo->first_sd = 0xffffffff;
-@@ -430,7 +433,7 @@ static void crypto4xx_aead_done(struct c
+@@ -430,7 +433,7 @@
  	crypto4xx_ret_sg_desc(dev, pd_uinfo);
  
  	if (pd->pd_ctl.bf.status & 0xff) {
@@ -146,7 +146,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  				    "aead error status 0x%02x%s%s%s, pad_ctl 0x%08x\n",
  				    pd->pd_ctl.bf.status & 0xff,
  				    pd->pd_ctl.bf.status & 2 ? " (pad fail)" : "",
-@@ -537,7 +540,7 @@ int crypto4xx_build_pd(struct crypto_asy
+@@ -537,7 +540,7 @@
  	 * Map the buffers before reserving any descriptors, so a mapping
  	 * failure has nothing to give back to the rings.
  	 */
@@ -155,7 +155,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  			     DMA_TO_DEVICE);
  	if (!nmapped)
  		return -ENOMEM;
-@@ -545,10 +548,10 @@ int crypto4xx_build_pd(struct crypto_asy
+@@ -545,10 +548,10 @@
  
  	if (!num_sd) {
  		dst_len = min(datalen, dst->length);
@@ -169,7 +169,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  				     DMA_TO_DEVICE);
  			return -ENOMEM;
  		}
-@@ -560,7 +563,7 @@ int crypto4xx_build_pd(struct crypto_asy
+@@ -560,7 +563,7 @@
  	 * In case of run out of any kind of descriptor, the descriptor
  	 * already got must be return the original place.
  	 */
@@ -178,7 +178,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	/*
  	 * Let the caller know to slow down, once more than 13/16ths = 81%
  	 * of the available data contexts are being used simultaneously.
-@@ -611,7 +614,7 @@ int crypto4xx_build_pd(struct crypto_asy
+@@ -611,7 +614,7 @@
  			dev->sdr_head = fst_sd;
  		goto err_unlock;
  	}
@@ -187,7 +187,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  
  	pd = &dev->pdr[pd_entry];
  	/*
-@@ -742,7 +745,7 @@ int crypto4xx_build_pd(struct crypto_asy
+@@ -742,7 +745,7 @@
  	return is_busy ? -EBUSY : -EINPROGRESS;
  
  err_unlock:
@@ -196,7 +196,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	/* The engine never saw the buffers, so there is nothing to sync. */
  	crypto4xx_unmap(dev, src, src_nents, dst_dma, dst_len,
  			DMA_ATTR_SKIP_CPU_SYNC);
-@@ -856,7 +859,7 @@ static int crypto4xx_register_alg(struct
+@@ -856,7 +859,7 @@
  		}
  
  		if (rc) {
@@ -205,7 +205,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  				 "failed to register %s: %d\n",
  				 crypto_alg[i].type == CRYPTO_ALG_TYPE_AEAD ?
  				 crypto_alg[i].u.aead.base.cra_driver_name :
-@@ -892,16 +895,15 @@ static void crypto4xx_unregister_alg(str
+@@ -892,16 +895,15 @@
  
  static void crypto4xx_bh_work(struct work_struct *work)
  {
@@ -227,7 +227,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  		/*
  		 * Pairs with smp_store_release() in crypto4xx_build_pd(): an
  		 * in-use entry has its stale PE_DONE cleared.
-@@ -913,16 +915,16 @@ static void crypto4xx_bh_work(struct wor
+@@ -913,16 +915,16 @@
  			break;
  		/* Read the results only after seeing PE_DONE. */
  		dma_rmb();
@@ -248,7 +248,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  }
  
  /*
-@@ -931,10 +933,10 @@ static void crypto4xx_cancel_bh_work(voi
+@@ -931,10 +933,10 @@
  static inline irqreturn_t crypto4xx_interrupt_handler(int irq, void *data,
  						      u32 clr_val)
  {
@@ -262,7 +262,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  
  	return IRQ_HANDLED;
  }
-@@ -1113,7 +1115,7 @@ static int crypto4xx_probe(struct platfo
+@@ -1113,7 +1115,7 @@
  	int rc;
  	struct device *dev = &ofdev->dev;
  	const struct crypto4xx_soc_data *soc;
@@ -271,15 +271,13 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	void __iomem *ce_base;
  	int irq;
  	u32 pvr;
-@@ -1136,13 +1138,13 @@ static int crypto4xx_probe(struct platfo
+@@ -1136,12 +1138,12 @@
  	mtdcri(SDR0, soc->srst_reg, mfdcri(SDR0, soc->srst_reg) & ~soc->ce_reset);
  	is_revb = soc->is_revb;
  
--	core_dev = devm_kzalloc(
--		&ofdev->dev, sizeof(struct crypto4xx_core_device), GFP_KERNEL);
+-	core_dev = devm_kzalloc_obj(&ofdev->dev, struct crypto4xx_core_device);
 -	if (!core_dev)
-+	sec_dev = devm_kzalloc(
-+		&ofdev->dev, sizeof(struct crypto4xx_device), GFP_KERNEL);
++	sec_dev = devm_kzalloc_obj(&ofdev->dev, struct crypto4xx_device);
 +	if (!sec_dev)
  		return -ENOMEM;
  
@@ -290,7 +288,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  
  	/*
  	 * Older version of 460EX/GT have a hardware bug.
-@@ -1158,19 +1160,18 @@ static int crypto4xx_probe(struct platfo
+@@ -1157,19 +1159,18 @@
  		}
  	}
  
@@ -317,7 +315,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	if (rc)
  		return rc;
  
-@@ -1179,8 +1180,8 @@ static int crypto4xx_probe(struct platfo
+@@ -1178,8 +1179,8 @@
  	 * reverse order, so the IRQ requested below is freed before the
  	 * work is cancelled and the handler cannot queue it again.
  	 */
@@ -328,7 +326,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	if (rc)
  		return rc;
  
-@@ -1188,14 +1189,14 @@ static int crypto4xx_probe(struct platfo
+@@ -1187,14 +1188,14 @@
  	rc = devm_request_irq(dev, irq,
  			      is_revb ? crypto4xx_ce_interrupt_handler_revb :
  					crypto4xx_ce_interrupt_handler,
@@ -346,7 +344,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	if (rc)
  		return rc;
  
-@@ -1204,16 +1205,16 @@ static int crypto4xx_probe(struct platfo
+@@ -1203,16 +1204,16 @@
  	 * the last step: their self-tests may start running on the engine
  	 * right away, so nothing after this point may fail and unwind.
  	 */
@@ -368,7 +366,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  static const struct of_device_id crypto4xx_match[] = {
 --- a/drivers/crypto/amcc/crypto4xx_core.h
 +++ b/drivers/crypto/amcc/crypto4xx_core.h
-@@ -69,7 +69,7 @@ struct pd_uinfo {
+@@ -69,7 +69,7 @@
  };
  
  struct crypto4xx_device {
@@ -377,7 +375,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	void __iomem *ce_base;
  	void __iomem *trng_base;
  
-@@ -95,16 +95,11 @@ struct crypto4xx_device {
+@@ -95,16 +95,11 @@
  	struct list_head alg_list;	/* List of algorithm supported
  					by this device */
  	bool is_revb;
@@ -398,7 +396,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  /* The largest SA any of the algorithms builds: AES-256-GCM. */
 --- a/drivers/crypto/amcc/crypto4xx_trng.c
 +++ b/drivers/crypto/amcc/crypto4xx_trng.c
-@@ -38,9 +38,8 @@ static bool ppc4xx_trng_ready(struct cry
+@@ -38,9 +38,8 @@
  static int ppc4xx_trng_read(struct hwrng *rng, void *data, size_t max,
  			    bool wait)
  {
@@ -410,7 +408,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	u32 *buf = data;
  	size_t read = 0;
  
-@@ -76,11 +75,10 @@ static const struct of_device_id ppc4xx_
+@@ -76,11 +75,10 @@
  	{},
  };
  
@@ -424,7 +422,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	int err;
  
  	/* Find the TRNG device node and map it */
-@@ -90,7 +88,7 @@ int ppc4xx_trng_probe(struct crypto4xx_c
+@@ -90,7 +88,7 @@
  		return 0;
  	}
  
@@ -433,7 +431,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	of_node_put(trng);
  	if (IS_ERR(dev->trng_base))
  		return PTR_ERR(dev->trng_base);
-@@ -99,15 +97,15 @@ int ppc4xx_trng_probe(struct crypto4xx_c
+@@ -99,15 +97,15 @@
  	rng->read = ppc4xx_trng_read;
  	ppc4xx_trng_enable(dev, true);
  	/* Registered first, so it runs after the hwrng is unregistered. */

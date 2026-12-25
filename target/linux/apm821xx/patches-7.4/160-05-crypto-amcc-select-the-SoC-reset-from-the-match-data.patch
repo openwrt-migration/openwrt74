@@ -32,7 +32,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  #include <linux/slab.h>
  #include <asm/dcr.h>
  #include <asm/dcr-regs.h>
-@@ -1212,6 +1210,30 @@ static struct crypto4xx_alg_common crypt
+@@ -1212,6 +1210,30 @@
  	} },
  };
  
@@ -63,7 +63,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  /*
   * Module Initialization Routine
   */
-@@ -1219,12 +1241,16 @@ static int crypto4xx_probe(struct platfo
+@@ -1219,12 +1241,16 @@
  {
  	int rc;
  	struct device *dev = &ofdev->dev;
@@ -82,7 +82,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  
  	irq = platform_get_irq(ofdev, 0);
  	if (irq < 0)
-@@ -1234,35 +1260,10 @@ static int crypto4xx_probe(struct platfo
+@@ -1234,35 +1260,10 @@
  	if (IS_ERR(ce_base))
  		return PTR_ERR(ce_base);
  
@@ -120,9 +120,9 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
 +	mtdcri(SDR0, soc->srst_reg, mfdcri(SDR0, soc->srst_reg) & ~soc->ce_reset);
 +	is_revb = soc->is_revb;
  
- 	core_dev = devm_kzalloc(
- 		&ofdev->dev, sizeof(struct crypto4xx_core_device), GFP_KERNEL);
-@@ -1360,8 +1361,10 @@ static void crypto4xx_remove(struct plat
+ 	core_dev = devm_kzalloc_obj(&ofdev->dev, struct crypto4xx_core_device);
+ 	if (!core_dev)
+@@ -1359,8 +1360,10 @@
  }
  
  static const struct of_device_id crypto4xx_match[] = {

@@ -33,7 +33,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
 
 --- a/drivers/crypto/amcc/crypto4xx_core.c
 +++ b/drivers/crypto/amcc/crypto4xx_core.c
-@@ -982,15 +982,32 @@ static int crypto4xx_register_alg(struct
+@@ -981,15 +981,32 @@
  				  struct crypto4xx_alg_common *crypto_alg,
  				  int array_size)
  {
@@ -48,14 +48,14 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
 +	 * so it cannot simply be unregistered again if a later allocation
 +	 * fails.
 +	 */
-+	algs = kcalloc(array_size, sizeof(*algs), GFP_KERNEL);
++	algs = kzalloc_objs(*algs, array_size);
 +	if (!algs)
 +		return -ENOMEM;
 +
  	for (i = 0; i < array_size; i++) {
--		alg = kzalloc(sizeof(struct crypto4xx_alg), GFP_KERNEL);
+-		alg = kzalloc_obj(struct crypto4xx_alg);
 -		if (!alg)
-+		algs[i] = kzalloc(sizeof(*algs[i]), GFP_KERNEL);
++		algs[i] = kzalloc_obj(*algs[i]);
 +		if (!algs[i]) {
 +			while (i--)
 +				kfree(algs[i]);
@@ -69,7 +69,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  		alg->alg = crypto_alg[i];
  		alg->dev = sec_dev;
  
-@@ -1010,6 +1027,7 @@ static int crypto4xx_register_alg(struct
+@@ -1009,6 +1026,7 @@
  			list_add_tail(&alg->entry, &sec_dev->alg_list);
  	}
  

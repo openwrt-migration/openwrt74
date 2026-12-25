@@ -53,7 +53,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  /*
   * PPC4xx Crypto Engine Initialization Routine
   */
-@@ -434,7 +430,6 @@ static void crypto4xx_ret_sg_desc(struct
+@@ -434,7 +430,6 @@
  	if (pd_uinfo->num_gd) {
  		for (i = 0; i < pd_uinfo->num_gd; i++)
  			crypto4xx_put_gd_to_gdr(dev);
@@ -61,7 +61,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  		pd_uinfo->num_gd = 0;
  	}
  	if (pd_uinfo->num_sd) {
-@@ -750,7 +745,6 @@ int crypto4xx_build_pd(struct crypto_asy
+@@ -750,7 +745,6 @@
  
  		/* get first gd we are going to use */
  		gd_idx = fst_gd;
@@ -69,7 +69,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  		gd = crypto4xx_get_gdp(dev, &gd_dma, gd_idx);
  		pd->src = gd_dma;
  		/* enable gather */
-@@ -777,10 +771,6 @@ int crypto4xx_build_pd(struct crypto_asy
+@@ -777,10 +771,6 @@
  		 * Disable gather in sa command
  		 */
  		sa->sa_command_0.bf.gather = 0;
@@ -80,7 +80,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	}
  	if (!num_sd) {
  		/*
-@@ -1248,7 +1238,6 @@ static int crypto4xx_probe(struct platfo
+@@ -1247,7 +1237,6 @@
  		return -ENOMEM;
  
  	dev_set_drvdata(dev, core_dev);
@@ -99,7 +99,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  union shadow_sa_buf {
  	struct dynamic_sa_ctl sa;
  
-@@ -53,10 +51,7 @@ union shadow_sa_buf {
+@@ -53,10 +51,7 @@
  } __packed;
  
  struct pd_uinfo {
@@ -110,7 +110,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	u32 num_gd;             /* number of gather discriptor
  				used by this packet */
  	u32 first_sd;		/* first scatter discriptor
-@@ -108,7 +103,6 @@ struct crypto4xx_device {
+@@ -108,7 +103,6 @@
  
  struct crypto4xx_core_device {
  	struct device *device;

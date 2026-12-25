@@ -40,7 +40,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
 
 --- a/drivers/crypto/amcc/crypto4xx_core.c
 +++ b/drivers/crypto/amcc/crypto4xx_core.c
-@@ -768,6 +768,12 @@ int crypto4xx_build_pd(struct crypto_asy
+@@ -767,6 +767,12 @@
  	spin_unlock_irqrestore(&dev->core_dev->lock, flags);
  
  	pd = &dev->pdr[pd_entry];
@@ -53,7 +53,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	pd->sa_len = sa_len;
  
  	pd_uinfo = &dev->pdr_uinfo[pd_entry];
-@@ -877,11 +883,20 @@ int crypto4xx_build_pd(struct crypto_asy
+@@ -876,11 +882,20 @@
  		}
  	}
  
@@ -78,7 +78,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  
  	wmb();
  	/* write any value to push engine to read a pd */
-@@ -1028,16 +1043,19 @@ static void crypto4xx_bh_tasklet_cb(unsi
+@@ -1027,16 +1042,19 @@
  	do {
  		pd_uinfo = &core_dev->dev->pdr_uinfo[tail];
  		pd = &core_dev->dev->pdr[tail];

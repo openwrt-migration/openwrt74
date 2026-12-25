@@ -34,7 +34,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
 
 --- a/drivers/crypto/amcc/crypto4xx_core.c
 +++ b/drivers/crypto/amcc/crypto4xx_core.c
-@@ -483,6 +483,30 @@ static void crypto4xx_copy_pkt_to_dst(st
+@@ -482,6 +482,30 @@
  	}
  }
  
@@ -65,7 +65,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  static void crypto4xx_ret_sg_desc(struct crypto4xx_device *dev,
  				  struct pd_uinfo *pd_uinfo)
  {
-@@ -507,18 +531,14 @@ static void crypto4xx_cipher_done(struct
+@@ -506,18 +530,14 @@
  				     struct ce_pd *pd)
  {
  	struct skcipher_request *req;
@@ -87,7 +87,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  
  	if (pd_uinfo->sa_va->sa_command_0.bf.save_iv == SA_SAVE_IV) {
  		struct crypto_skcipher *skcipher = crypto_skcipher_reqtfm(req);
-@@ -547,14 +567,12 @@ static void crypto4xx_aead_done(struct c
+@@ -546,14 +566,12 @@
  	u32 icv[AES_BLOCK_SIZE];
  	int err = 0;
  
@@ -105,7 +105,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  
  	if (pd_uinfo->sa_va->sa_command_0.bf.dir == DIR_OUTBOUND) {
  		/* append icv at the end */
-@@ -661,7 +679,9 @@ int crypto4xx_build_pd(struct crypto_asy
+@@ -660,7 +678,9 @@
  	unsigned int nbytes = datalen;
  	size_t offset_to_sr_ptr;
  	u32 gd_idx = 0;
@@ -116,7 +116,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	bool is_busy, force_sd;
  
  	/*
-@@ -680,15 +700,16 @@ int crypto4xx_build_pd(struct crypto_asy
+@@ -679,15 +699,16 @@
  		|| req_sa->sa_command_1.bf.crypto_mode9_8 == CRYPTO_MODE_OFB)
  		&& (datalen % AES_BLOCK_SIZE);
  
@@ -139,7 +139,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  
  	if (assoclen) {
  		nbytes += assoclen;
-@@ -709,6 +730,27 @@ int crypto4xx_build_pd(struct crypto_asy
+@@ -708,6 +729,27 @@
  	}
  
  	/*
@@ -167,7 +167,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	 * The follow section of code needs to be protected
  	 * The gather ring and scatter ring needs to be consecutive
  	 * In case of run out of any kind of descriptor, the descriptor
-@@ -735,25 +777,23 @@ int crypto4xx_build_pd(struct crypto_asy
+@@ -734,25 +776,23 @@
  			((PPC4XX_NUM_PD * 15) / 16);
  
  		if (is_busy) {
@@ -199,7 +199,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  		}
  	}
  	pd_entry = crypto4xx_get_pd_from_pdr_nolock(dev);
-@@ -762,8 +802,7 @@ int crypto4xx_build_pd(struct crypto_asy
+@@ -761,8 +801,7 @@
  			dev->gdr_head = fst_gd;
  		if (num_sd)
  			dev->sdr_head = fst_sd;
@@ -209,7 +209,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	}
  	spin_unlock_irqrestore(&dev->core_dev->lock, flags);
  
-@@ -780,6 +819,10 @@ int crypto4xx_build_pd(struct crypto_asy
+@@ -779,6 +818,10 @@
  	pd_uinfo->num_gd = num_gd;
  	pd_uinfo->num_sd = num_sd;
  	pd_uinfo->dest_va = dst;
@@ -220,7 +220,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	pd_uinfo->async_req = req;
  
  	if (iv_len)
-@@ -806,28 +849,22 @@ int crypto4xx_build_pd(struct crypto_asy
+@@ -805,28 +848,22 @@
  		sa->sa_command_0.bf.gather = 1;
  		/* walk the sg, and setup gather array */
  
@@ -255,7 +255,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  		/*
  		 * Disable gather in sa command
  		 */
-@@ -844,10 +881,7 @@ int crypto4xx_build_pd(struct crypto_asy
+@@ -843,10 +880,7 @@
  		 */
  		pd_uinfo->first_sd = 0xffffffff;
  		sa->sa_command_0.bf.scatter = 0;
@@ -267,7 +267,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	} else {
  		dma_addr_t sd_dma;
  		struct ce_sd *sd = NULL;
-@@ -904,6 +938,13 @@ int crypto4xx_build_pd(struct crypto_asy
+@@ -903,6 +937,13 @@
  	writel(0, dev->ce_base + CRYPTO4XX_INT_DESCR_RD);
  	writel(1, dev->ce_base + CRYPTO4XX_INT_DESCR_RD);
  	return is_busy ? -EBUSY : -EINPROGRESS;
@@ -283,7 +283,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  /*
 --- a/drivers/crypto/amcc/crypto4xx_core.h
 +++ b/drivers/crypto/amcc/crypto4xx_core.h
-@@ -65,6 +65,10 @@ struct pd_uinfo {
+@@ -65,6 +65,10 @@
  	struct sa_state_record *sr_va;	/* state record for shadow sa */
  	u32 sr_pa;
  	struct scatterlist *dest_va;

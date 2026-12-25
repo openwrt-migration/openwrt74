@@ -28,7 +28,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
 
 --- a/drivers/crypto/amcc/crypto4xx_core.c
 +++ b/drivers/crypto/amcc/crypto4xx_core.c
-@@ -1054,6 +1054,13 @@ static void crypto4xx_bh_work(struct wor
+@@ -1054,6 +1054,13 @@
  	} while (head != tail);
  }
  
@@ -42,7 +42,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  /*
   * Top Half of isr.
   */
-@@ -1304,59 +1311,45 @@ static int crypto4xx_probe(struct platfo
+@@ -1303,59 +1310,45 @@
  	if (rc)
  		return rc;
  
@@ -122,7 +122,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  
 --- a/drivers/crypto/amcc/crypto4xx_core.h
 +++ b/drivers/crypto/amcc/crypto4xx_core.h
-@@ -109,8 +109,6 @@ struct crypto4xx_core_device {
+@@ -109,8 +109,6 @@
  	struct device *device;
  	struct platform_device *ofdev;
  	struct hwrng trng;
@@ -133,7 +133,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	struct crypto4xx_device dev;
 --- a/drivers/crypto/amcc/crypto4xx_trng.c
 +++ b/drivers/crypto/amcc/crypto4xx_trng.c
-@@ -66,6 +66,11 @@ static void ppc4xx_trng_enable(struct cr
+@@ -66,6 +66,11 @@
  	writel(device_ctrl, dev->ce_base + CRYPTO4XX_DEVICE_CTRL);
  }
  
@@ -145,7 +145,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  static const struct of_device_id ppc4xx_trng_match[] = {
  	{ .compatible = "ppc4xx-rng", },
  	{ .compatible = "amcc,ppc460ex-rng", },
-@@ -95,26 +100,18 @@ int ppc4xx_trng_probe(struct crypto4xx_c
+@@ -95,26 +100,18 @@
  	rng->name = KBUILD_MODNAME;
  	rng->read = ppc4xx_trng_read;
  	ppc4xx_trng_enable(dev, true);

@@ -15,7 +15,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
 
 --- a/drivers/crypto/amcc/crypto4xx_alg.c
 +++ b/drivers/crypto/amcc/crypto4xx_alg.c
-@@ -124,10 +124,11 @@ static int crypto4xx_setkey_aes(struct c
+@@ -124,10 +124,11 @@
  {
  	struct crypto4xx_ctx *ctx = crypto_skcipher_ctx(cipher);
  	struct dynamic_sa_ctl *sa;
@@ -30,7 +30,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  
  	/* Create SA */
  	crypto4xx_init_sa(ctx, SA_AES128_LEN + (keylen-16) / 4);
-@@ -466,18 +467,6 @@ int crypto4xx_setauthsize_aead(struct cr
+@@ -466,18 +467,6 @@
   * AES-GCM Functions
   */
  
@@ -49,7 +49,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  static int crypto4xx_compute_gcm_hash_key_sw(__le32 *hash_start, const u8 *key,
  					     unsigned int keylen)
  {
-@@ -505,8 +494,9 @@ int crypto4xx_setkey_aes_gcm(struct cryp
+@@ -505,8 +494,9 @@
  	struct dynamic_sa_ctl *sa;
  	int    rc = 0;
  

@@ -18,7 +18,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
 
 --- a/drivers/crypto/amcc/crypto4xx_alg.c
 +++ b/drivers/crypto/amcc/crypto4xx_alg.c
-@@ -198,22 +198,8 @@ int crypto4xx_setkey_rfc3686(struct cryp
+@@ -198,22 +198,8 @@
  	return 0;
  }
  
@@ -45,7 +45,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	struct crypto4xx_ctx *ctx = crypto_skcipher_ctx(cipher);
 --- a/drivers/crypto/amcc/crypto4xx_core.c
 +++ b/drivers/crypto/amcc/crypto4xx_core.c
-@@ -1054,8 +1054,8 @@ static struct crypto4xx_alg_common crypt
+@@ -1054,8 +1054,8 @@
  		.max_keysize = AES_MAX_KEY_SIZE + CTR_RFC3686_NONCE_SIZE,
  		.ivsize	= CTR_RFC3686_IV_SIZE,
  		.setkey = crypto4xx_setkey_rfc3686,
@@ -58,7 +58,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	} },
 --- a/drivers/crypto/amcc/crypto4xx_core.h
 +++ b/drivers/crypto/amcc/crypto4xx_core.h
-@@ -190,8 +190,7 @@ int crypto4xx_encrypt_iv_block(struct sk
+@@ -190,8 +190,7 @@
  int crypto4xx_decrypt_iv_block(struct skcipher_request *req);
  int crypto4xx_encrypt_noiv_block(struct skcipher_request *req);
  int crypto4xx_decrypt_noiv_block(struct skcipher_request *req);
