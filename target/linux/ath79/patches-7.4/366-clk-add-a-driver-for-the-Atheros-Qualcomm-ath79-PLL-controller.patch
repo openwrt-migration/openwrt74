@@ -87,9 +87,9 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
 ---
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
-@@ -3952,6 +3952,14 @@ F:	drivers/power/reset/atc260x-poweroff.
- F:	drivers/regulator/atc260x-regulator.c
- F:	include/linux/mfd/atc260x/*
+@@ -4334,6 +4334,14 @@
+ F:	Documentation/devicetree/bindings/rtc/andestech,atcrtc100.yaml
+ F:	drivers/rtc/rtc-atcrtc100.c
  
 +ATHEROS 71XX/9XXX CLOCK DRIVER
 +M:	Alban Bedel <albeu@free.fr>
@@ -117,7 +117,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  obj-$(CONFIG_EARLY_PRINTK)		+= early_printk.o
 --- a/drivers/clk/Kconfig
 +++ b/drivers/clk/Kconfig
-@@ -66,6 +66,18 @@ config COMMON_CLK_APPLE_NCO
+@@ -66,6 +66,18 @@
  	  found on Apple SoCs such as t8103 (M1). The blocks are typically
  	  generators of audio clocks.
  
@@ -138,14 +138,14 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	depends on MFD_MAX77686 || MFD_MAX77620 || COMPILE_TEST
 --- a/drivers/clk/Makefile
 +++ b/drivers/clk/Makefile
-@@ -46,6 +46,7 @@ endif
+@@ -57,6 +57,7 @@
+ # hardware specific clock types
  # please keep this section sorted lexicographically by file path name
  obj-$(CONFIG_COMMON_CLK_APPLE_NCO)  	+= clk-apple-nco.o
- obj-$(CONFIG_MACH_ASM9260)		+= clk-asm9260.o
 +obj-$(CONFIG_COMMON_CLK_ATH79)		+= clk-ath79.o
+ obj-$(CONFIG_MACH_ASM9260)		+= clk-asm9260.o
  obj-$(CONFIG_COMMON_CLK_AXI_CLKGEN)	+= clk-axi-clkgen.o
  obj-$(CONFIG_ARCH_AXXIA)		+= clk-axm5516.o
- obj-$(CONFIG_COMMON_CLK_BD718XX)	+= clk-bd718x7.o
 --- /dev/null
 +++ b/drivers/clk/clk-ath79.c
 @@ -0,0 +1,866 @@
