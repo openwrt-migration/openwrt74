@@ -71,7 +71,7 @@ Changes in v2:
  
  Configuration Parameters
  ========================
-@@ -64,6 +65,47 @@ first member and userspace must populate
+@@ -64,6 +65,47 @@
  
  	params->data_size += sizeof(struct rkisp2_params_bls);
  
@@ -121,7 +121,7 @@ Changes in v2:
  
 --- a/drivers/media/platform/rockchip/rkisp2/Makefile
 +++ b/drivers/media/platform/rockchip/rkisp2/Makefile
-@@ -6,7 +6,8 @@ rockchip-isp2-y := rkisp2-capture.o \
+@@ -6,7 +6,8 @@
             rkisp2-dmarx.o \
             rkisp2-isp.o \
             rkisp2-params.o \
@@ -133,7 +133,7 @@ Changes in v2:
  
 --- a/drivers/media/platform/rockchip/rkisp2/rkisp2-common.h
 +++ b/drivers/media/platform/rockchip/rkisp2/rkisp2-common.h
-@@ -105,6 +105,7 @@ enum rkisp2_isp_pad {
+@@ -105,6 +105,7 @@
  	RKISP2_ISP_PAD_SINK_PARAMS,
  	RKISP2_ISP_PAD_SOURCE_VIDEO_MAIN,
  	RKISP2_ISP_PAD_SOURCE_VIDEO_SELF,
@@ -141,7 +141,7 @@ Changes in v2:
  	RKISP2_ISP_PAD_MAX
  };
  
-@@ -321,6 +322,48 @@ struct rkisp2_capture {
+@@ -321,6 +322,48 @@
  };
  
  /*
@@ -190,7 +190,7 @@ Changes in v2:
   * struct rkisp2_params - ISP input parameters device
   *
   * @vnode:			video node
-@@ -385,9 +428,16 @@ struct rkisp2_debug {
+@@ -385,9 +428,16 @@
  	unsigned long irq_delay;
  	unsigned long mipi_error;
  	unsigned long stats_error;
@@ -207,7 +207,7 @@ Changes in v2:
  };
  
  /*
-@@ -409,6 +459,7 @@ struct rkisp2_debug {
+@@ -409,6 +459,7 @@
   * @capture_devs:  capture devices
   * @dmarx:	   ISP memory read device
   * @params:	   ISP parameters metadata output device
@@ -215,7 +215,7 @@ Changes in v2:
   * @pipe:	   media pipeline
   * @stream_lock:   serializes {start/stop}_streaming callbacks between the capture devices.
   * @debug:	   debug params to be exposed on debugfs
-@@ -432,6 +483,7 @@ struct rkisp2_device {
+@@ -432,6 +483,7 @@
  	struct rkisp2_capture capture_devs[2];
  	struct rkisp2_dmarx dmarx;
  	struct rkisp2_params params;
@@ -223,7 +223,7 @@ Changes in v2:
  	struct media_pipeline pipe;
  	struct mutex stream_lock; /* serialize {start/stop}_streaming cb between capture devices */
  	struct rkisp2_debug debug;
-@@ -522,6 +574,7 @@ irqreturn_t rkisp2_capture_isr(int irq,
+@@ -522,6 +574,7 @@
  irqreturn_t rkisp2_mipi_isr(int irq, void *ctx);
  void rkisp2_dmarx_isr(struct rkisp2_device *rkisp2, u32 status);
  void rkisp2_params_isr(struct rkisp2_params *params);
@@ -231,7 +231,7 @@ Changes in v2:
  
  /* register/unregisters functions of the entities */
  int rkisp2_capture_devs_register(struct rkisp2_device *rkisp2);
-@@ -549,6 +602,9 @@ void rkisp2_resizer_pre_configure(struct
+@@ -549,6 +602,9 @@
  				  const struct v4l2_mbus_framefmt *sp_src_frm);
  void rkisp2_resizer_devs_init(struct rkisp2_device *rkisp2);
  
@@ -243,7 +243,7 @@ Changes in v2:
  void rkisp2_debug_cleanup(struct rkisp2_device *rkisp2);
 --- a/drivers/media/platform/rockchip/rkisp2/rkisp2-debug.c
 +++ b/drivers/media/platform/rockchip/rkisp2/rkisp2-debug.c
-@@ -191,6 +191,8 @@ void rkisp2_debug_init(struct rkisp2_dev
+@@ -191,6 +191,8 @@
  			     &debug->mipi_error);
  	debugfs_create_ulong("stats_error", 0444, debug->debugfs_dir,
  			     &debug->stats_error);
@@ -252,7 +252,7 @@ Changes in v2:
  	debugfs_create_ulong("mp_stop_timeout", 0444, debug->debugfs_dir,
  			     &debug->stop_timeout[RKISP2_MAINPATH]);
  	debugfs_create_ulong("sp_stop_timeout", 0444, debug->debugfs_dir,
-@@ -201,6 +203,18 @@ void rkisp2_debug_init(struct rkisp2_dev
+@@ -201,6 +203,18 @@
  			     &debug->frame_drop[RKISP2_SELFPATH]);
  	debugfs_create_ulong("complete_frames", 0444, debug->debugfs_dir,
  			     &debug->complete_frames);
@@ -273,7 +273,7 @@ Changes in v2:
  
 --- a/drivers/media/platform/rockchip/rkisp2/rkisp2-dev.c
 +++ b/drivers/media/platform/rockchip/rkisp2/rkisp2-dev.c
-@@ -132,12 +132,21 @@ static int rkisp2_create_links(struct rk
+@@ -132,12 +132,21 @@
  	if (ret)
  		return ret;
  
@@ -295,7 +295,7 @@ Changes in v2:
  	rkisp2_params_unregister(rkisp2);
  	rkisp2_dmarx_unregister(rkisp2);
  	rkisp2_capture_devs_unregister(rkisp2);
-@@ -166,6 +175,10 @@ static int rkisp2_entities_register(stru
+@@ -166,6 +175,10 @@
  	if (ret)
  		goto error;
  
@@ -308,7 +308,7 @@ Changes in v2:
  		goto error;
 --- a/drivers/media/platform/rockchip/rkisp2/rkisp2-isp.c
 +++ b/drivers/media/platform/rockchip/rkisp2/rkisp2-isp.c
-@@ -738,6 +738,7 @@ int rkisp2_isp_register(struct rkisp2_de
+@@ -738,6 +738,7 @@
  	pads[RKISP2_ISP_PAD_SINK_PARAMS].flags = MEDIA_PAD_FL_SINK;
  	pads[RKISP2_ISP_PAD_SOURCE_VIDEO_MAIN].flags = MEDIA_PAD_FL_SOURCE;
  	pads[RKISP2_ISP_PAD_SOURCE_VIDEO_SELF].flags = MEDIA_PAD_FL_SOURCE;
@@ -316,7 +316,7 @@ Changes in v2:
  
  	ret = media_entity_pads_init(&sd->entity, RKISP2_ISP_PAD_MAX, pads);
  	if (ret)
-@@ -829,6 +830,7 @@ irqreturn_t rkisp2_isp_isr(int irq, void
+@@ -829,6 +830,7 @@
  	if (status & RKISP2_CIF_ISP_FRAME) {
  		rkisp2->debug.complete_frames++;
  		rkisp2_params_isr(&rkisp2->params);
@@ -337,7 +337,7 @@ Changes in v2:
  union rkisp2_params_block {
  	const struct v4l2_isp_params_block_header *header;
  	const struct rkisp2_params_bls *bls;
-@@ -43,6 +47,10 @@ union rkisp2_params_block {
+@@ -43,6 +47,10 @@
  	const struct rkisp2_params_goc *goc;
  	const struct rkisp2_params_lsc *lsc;
  	const struct rkisp2_params_crop *crop;
@@ -348,7 +348,7 @@ Changes in v2:
  	const __u8 *data;
  };
  
-@@ -60,6 +68,14 @@ static void rkisp2_params_lsc(struct rki
+@@ -60,6 +68,14 @@
  			      union rkisp2_params_block block);
  static void rkisp2_params_crop(struct rkisp2_params *params,
  			       union rkisp2_params_block block);
@@ -363,7 +363,7 @@ Changes in v2:
  
  typedef void (*rkisp2_params_handler)(struct rkisp2_params *params,
  				      const union rkisp2_params_block block);
-@@ -84,6 +100,12 @@ rkisp2_params_handlers[] = {
+@@ -84,6 +100,12 @@
  	RKISP2_PARAMS_BLOCK_HANDLER_INFO(GOC, goc, PRE),
  	RKISP2_PARAMS_BLOCK_HANDLER_INFO(LSC, lsc, POST),
  	RKISP2_PARAMS_BLOCK_HANDLER_INFO(CROP, crop, PRE),
@@ -376,7 +376,7 @@ Changes in v2:
  };
  
  static const struct v4l2_isp_params_block_type_info
-@@ -95,6 +117,12 @@ rkisp2_params_block_types_info[] = {
+@@ -95,6 +117,12 @@
  	RKISP2_PARAMS_BLOCK_INFO(GOC, goc),
  	RKISP2_PARAMS_BLOCK_INFO(LSC, lsc),
  	RKISP2_PARAMS_BLOCK_INFO(CROP, crop),
@@ -389,7 +389,7 @@ Changes in v2:
  };
  
  static_assert(ARRAY_SIZE(rkisp2_params_handlers) ==
-@@ -555,6 +583,216 @@ static void rkisp2_params_crop_init(stru
+@@ -555,6 +583,216 @@
  	__rkisp2_params_crop(params, &arg, V4L2_ISP_PARAMS_FL_BLOCK_ENABLE);
  }
  
@@ -1210,14 +1210,14 @@ Changes in v2:
 +}
 --- a/drivers/media/v4l2-core/v4l2-ioctl.c
 +++ b/drivers/media/v4l2-core/v4l2-ioctl.c
-@@ -1468,6 +1468,7 @@ static void v4l_fill_fmtdesc(struct v4l2
+@@ -1468,6 +1468,7 @@
  	case V4L2_META_FMT_RK_ISP1_STAT_3A:	descr = "Rockchip ISP1 3A Statistics"; break;
  	case V4L2_META_FMT_RK_ISP1_EXT_PARAMS:	descr = "Rockchip ISP1 Ext 3A Params"; break;
  	case V4L2_META_FMT_RKISP2_PARAMS:	descr = "Rockchip ISP2 3A Parameters"; break;
 +	case V4L2_META_FMT_RKISP2_STATS:	descr = "Rockchip ISP2 3A Statistics"; break;
  	case V4L2_META_FMT_C3ISP_PARAMS:	descr = "Amlogic C3 ISP Parameters"; break;
  	case V4L2_META_FMT_C3ISP_STATS:		descr = "Amlogic C3 ISP Statistics"; break;
- 	case V4L2_PIX_FMT_NV12_8L128:	descr = "NV12 (8x128 Linear)"; break;
+ 	case V4L2_META_FMT_MALI_C55_PARAMS:	descr = "ARM Mali-C55 ISP Parameters"; break;
 --- a/include/uapi/linux/media/rockchip/rkisp2-config.h
 +++ b/include/uapi/linux/media/rockchip/rkisp2-config.h
 @@ -20,6 +20,17 @@
@@ -1238,7 +1238,7 @@ Changes in v2:
  /**
   * enum rkisp2_isp_version - ISP variants
   *
-@@ -60,6 +71,115 @@ enum rkisp2_isp_crop_en {
+@@ -60,6 +71,115 @@
  	RKISP2_ISP_CROP_ENABLE_SELF = 0x2,
  };
  
@@ -1354,7 +1354,7 @@ Changes in v2:
  /*---------- Parameters ------------*/
  
  /**
-@@ -72,6 +192,12 @@ enum rkisp2_isp_crop_en {
+@@ -72,6 +192,12 @@
   * @RKISP2_PARAMS_BLOCK_GOC: Gamma out correction
   * @RKISP2_PARAMS_BLOCK_LSC: Lens shading correction
   * @RKISP2_PARAMS_BLOCK_CROP: Crop config
@@ -1367,7 +1367,7 @@ Changes in v2:
   */
  enum rkisp2_params_block_type {
  	RKISP2_PARAMS_BLOCK_BLS,
-@@ -81,6 +207,12 @@ enum rkisp2_params_block_type {
+@@ -81,6 +207,12 @@
  	RKISP2_PARAMS_BLOCK_GOC,
  	RKISP2_PARAMS_BLOCK_LSC,
  	RKISP2_PARAMS_BLOCK_CROP,
@@ -1380,7 +1380,7 @@ Changes in v2:
  };
  
  /**
-@@ -142,6 +274,36 @@ struct rkisp2_isp_awb_gains {
+@@ -142,6 +274,36 @@
  };
  
  /**
@@ -1417,7 +1417,7 @@ Changes in v2:
   * struct rkisp2_params_bls - RkISP2 params BLS config
   *
   * RkISP2 parameters Black Level Subtraction configuration block.
-@@ -369,6 +531,102 @@ struct rkisp2_params_crop {
+@@ -369,6 +531,102 @@
  	__u8 reserved1[6];
  } __attribute__((aligned(8)));
  
@@ -1520,7 +1520,7 @@ Changes in v2:
  #define RKISP2_PARAMS_MAX_SIZE					\
  	(sizeof(struct rkisp2_params_bls)			+\
  	sizeof(struct rkisp2_params_awb_gains)			+\
-@@ -376,6 +634,10 @@ struct rkisp2_params_crop {
+@@ -376,6 +634,10 @@
  	sizeof(struct rkisp2_params_ccm)			+\
  	sizeof(struct rkisp2_params_goc)			+\
  	sizeof(struct rkisp2_params_lsc)			+\
@@ -1534,7 +1534,7 @@ Changes in v2:
  #endif /* _UAPI_RKISP2_CONFIG_H */
 --- a/include/uapi/linux/videodev2.h
 +++ b/include/uapi/linux/videodev2.h
-@@ -877,6 +877,7 @@ struct v4l2_pix_format {
+@@ -878,6 +878,7 @@
  
  /* Vendor specific - used for RKISP2 camera sub-system */
  #define V4L2_META_FMT_RKISP2_PARAMS	v4l2_fourcc('R', 'K', '2', 'P') /* Rockchip ISP2 Parameters */

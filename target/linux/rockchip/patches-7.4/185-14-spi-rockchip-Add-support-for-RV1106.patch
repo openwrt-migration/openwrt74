@@ -14,7 +14,7 @@ Signed-off-by: Vladislav Leonov <vlad@zlab.su>
 
 --- a/drivers/spi/spi-rockchip.c
 +++ b/drivers/spi/spi-rockchip.c
-@@ -1035,6 +1035,7 @@ static const struct of_device_id rockchi
+@@ -1017,6 +1017,7 @@
  	{ .compatible = "rockchip,rk3328-spi", },
  	{ .compatible = "rockchip,rk3368-spi", },
  	{ .compatible = "rockchip,rk3399-spi", },

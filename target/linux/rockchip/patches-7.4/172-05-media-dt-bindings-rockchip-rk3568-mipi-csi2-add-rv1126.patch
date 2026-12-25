@@ -9,14 +9,14 @@ compatible string.
 
 Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 ---
- .../devicetree/bindings/media/rockchip,rk3568-mipi-csi2.yaml     | 1 +
+ Documentation/devicetree/bindings/media/rockchip,rk3568-mipi-csi2.yaml |    1 +
  1 file changed, 1 insertion(+)
 
 --- a/Documentation/devicetree/bindings/media/rockchip,rk3568-mipi-csi2.yaml
 +++ b/Documentation/devicetree/bindings/media/rockchip,rk3568-mipi-csi2.yaml
-@@ -23,6 +23,7 @@ properties:
-       - items:
+@@ -25,6 +25,7 @@
            - enum:
+               - rockchip,rk3576-mipi-csi2
                - rockchip,rk3588-mipi-csi2
 +              - rockchip,rv1126-mipi-csi2
            - const: rockchip,rk3568-mipi-csi2

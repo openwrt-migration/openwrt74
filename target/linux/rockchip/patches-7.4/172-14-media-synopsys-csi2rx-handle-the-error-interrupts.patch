@@ -51,7 +51,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  enum dw_mipi_csi2rx_regs_index {
  	DW_MIPI_CSI2RX_N_LANES,
  	DW_MIPI_CSI2RX_RESETN,
-@@ -100,6 +114,25 @@ struct dw_mipi_csi2rx_format {
+@@ -100,6 +114,25 @@
  	u8 csi_dt;
  };
  
@@ -77,7 +77,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  struct dw_mipi_csi2rx_device {
  	struct device *dev;
  
-@@ -108,6 +141,9 @@ struct dw_mipi_csi2rx_device {
+@@ -108,6 +141,9 @@
  	unsigned int clks_num;
  	struct phy *phy;
  	struct reset_control *reset;
@@ -87,7 +87,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  	const struct dw_mipi_csi2rx_format *formats;
  	unsigned int formats_num;
-@@ -343,6 +379,73 @@ static inline u32 dw_mipi_csi2rx_read(st
+@@ -343,6 +379,73 @@
  	return readl(dw_mipi_csi2rx_get_regaddr(csi2, index));
  }
  
@@ -161,7 +161,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  static const struct dw_mipi_csi2rx_format *
  dw_mipi_csi2rx_find_format(struct dw_mipi_csi2rx_device *csi2, u32 mbus_code)
  {
-@@ -425,6 +528,9 @@ static int dw_mipi_csi2rx_start(struct d
+@@ -425,6 +528,9 @@
  	if (csi2->drvdata->dphy_deassert_reset)
  		csi2->drvdata->dphy_deassert_reset(csi2);
  
@@ -171,7 +171,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	dw_mipi_csi2rx_write(csi2, DW_MIPI_CSI2RX_RESETN, 1);
  
  	if (csi2->drvdata->ipi_enable)
-@@ -439,11 +545,7 @@ static void dw_mipi_csi2rx_stop(struct d
+@@ -439,11 +545,7 @@
  
  	dw_mipi_csi2rx_write(csi2, DW_MIPI_CSI2RX_RESETN, 0);
  
@@ -184,7 +184,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  }
  
  static const struct media_entity_operations dw_mipi_csi2rx_media_ops = {
-@@ -985,6 +1087,10 @@ static int dw_mipi_csi2rx_probe(struct p
+@@ -986,6 +1088,10 @@
  		return dev_err_probe(dev, PTR_ERR(csi2->reset),
  				     "failed to get reset\n");
  
@@ -195,7 +195,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	csi2->formats = formats;
  	csi2->formats_num = ARRAY_SIZE(formats);
  
-@@ -997,6 +1103,8 @@ static int dw_mipi_csi2rx_probe(struct p
+@@ -998,6 +1104,8 @@
  		return dev_err_probe(dev, ret,
  				     "failed to initialize MIPI CSI-2 PHY\n");
  
@@ -204,7 +204,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	ret = dw_mipi_csi2rx_register(csi2);
  	if (ret)
  		goto err_phy_exit;
-@@ -1004,6 +1112,7 @@ static int dw_mipi_csi2rx_probe(struct p
+@@ -1005,6 +1113,7 @@
  	return 0;
  
  err_phy_exit:
@@ -212,7 +212,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	phy_exit(csi2->phy);
  
  	return ret;
-@@ -1014,6 +1123,7 @@ static void dw_mipi_csi2rx_remove(struct
+@@ -1015,6 +1124,7 @@
  	struct dw_mipi_csi2rx_device *csi2 = platform_get_drvdata(pdev);
  
  	dw_mipi_csi2rx_unregister(csi2);
@@ -220,7 +220,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	phy_exit(csi2->phy);
  }
  
-@@ -1041,6 +1151,8 @@ static int dw_mipi_csi2rx_runtime_resume
+@@ -1042,6 +1152,8 @@
  		return ret;
  	}
  

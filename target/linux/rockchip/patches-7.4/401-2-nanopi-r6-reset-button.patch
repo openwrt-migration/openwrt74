@@ -2,10 +2,12 @@ Nanopi R6: set up reset button to be handled by openwrt
 
 Set up openwrt to handle the reset button appropriately (so that it
 can trigger the various recovery modes) on the nanopi R6S and R6C models.
+ arch/arm64/boot/dts/rockchip/rk3588s-nanopi-r6.dtsi |    4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
 
 --- a/arch/arm64/boot/dts/rockchip/rk3588s-nanopi-r6.dtsi
 +++ b/arch/arm64/boot/dts/rockchip/rk3588s-nanopi-r6.dtsi
-@@ -46,8 +46,8 @@
+@@ -11,8 +11,8 @@
  		button-user {
  			debounce-interval = <50>;
  			gpios = <&gpio1 RK_PC0 GPIO_ACTIVE_LOW>;
