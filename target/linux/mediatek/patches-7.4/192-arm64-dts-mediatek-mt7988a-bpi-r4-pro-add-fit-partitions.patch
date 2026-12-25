@@ -80,7 +80,7 @@ Signed-off-by: Frank Wunderlich <frank-w@public-files.de>
  	};
  
  	fan: pwm-fan {
-@@ -490,6 +492,26 @@
+@@ -508,6 +510,26 @@
  			compatible = "linux,ubi";
  			reg = <0x200000 0xfe00000>;
  			label = "ubi";
