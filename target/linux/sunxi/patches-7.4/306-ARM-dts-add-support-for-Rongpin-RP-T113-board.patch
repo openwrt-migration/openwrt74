@@ -12,14 +12,14 @@ Signed-off-by: Zoltan HERPAI <wigyori@uid0.hu>
 
 --- a/arch/arm/boot/dts/allwinner/Makefile
 +++ b/arch/arm/boot/dts/allwinner/Makefile
-@@ -265,6 +265,7 @@ dtb-$(CONFIG_MACH_SUN8I) += \
- 	sun8i-t113s-mangopi-mqdual-t113.dtb \
- 	sun8i-t113s-myd-yt113x-emmc.dtb \
- 	sun8i-t113s-myd-yt113x-spi.dtb \
-+	sun8i-t113s-rp-t113.dtb \
- 	sun8i-t113s-netcube-nagami-basic-carrier.dtb \
- 	sun8i-t113s-netcube-nagami-keypad-carrier.dtb \
+@@ -275,6 +275,7 @@
  	sun8i-t3-cqa3t-bv3.dtb \
+ 	sun8i-v3-sl631-imx179.dtb \
+ 	sun8i-v3s-anbernic-rg-nano.dtb \
++	sun8i-t113s-rp-t113.dtb \
+ 	sun8i-v3s-licheepi-zero.dtb \
+ 	sun8i-v3s-licheepi-zero-dock.dtb \
+ 	sun8i-v3s-netcube-kumquat.dtb \
 --- /dev/null
 +++ b/arch/arm/boot/dts/allwinner/sun8i-t113s-rp-t113.dts
 @@ -0,0 +1,213 @@

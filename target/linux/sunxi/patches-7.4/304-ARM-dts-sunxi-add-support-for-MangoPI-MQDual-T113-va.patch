@@ -13,15 +13,15 @@ Signed-off-by: Zoltan HERPAI <wigyori@uid0.hu>
 
 --- a/arch/arm/boot/dts/allwinner/Makefile
 +++ b/arch/arm/boot/dts/allwinner/Makefile
-@@ -262,6 +262,7 @@ dtb-$(CONFIG_MACH_SUN8I) += \
+@@ -266,6 +266,7 @@
  	sun8i-s3-lichee-zero-plus.dtb \
  	sun8i-s3-pinecube.dtb \
  	sun8i-t113s-mangopi-mq-r-t113.dtb \
 +	sun8i-t113s-mangopi-mqdual-t113.dtb \
+ 	sun8i-t113s-netcube-dobermann.dtb \
  	sun8i-t113s-netcube-nagami-basic-carrier.dtb \
  	sun8i-t113s-netcube-nagami-keypad-carrier.dtb \
- 	sun8i-t3-cqa3t-bv3.dtb \
---- /dev/null
+--- a/arch/arm/boot/dts/allwinner/sun8i-t113s-mangopi-mqdual-t113.dts
 +++ b/arch/arm/boot/dts/allwinner/sun8i-t113s-mangopi-mqdual-t113.dts
 @@ -0,0 +1,54 @@
 +// SPDX-License-Identifier: (GPL-2.0+ or MIT)

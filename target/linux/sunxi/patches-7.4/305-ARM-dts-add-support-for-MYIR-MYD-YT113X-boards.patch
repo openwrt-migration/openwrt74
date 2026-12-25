@@ -1,14 +1,14 @@
 --- a/arch/arm/boot/dts/allwinner/Makefile
 +++ b/arch/arm/boot/dts/allwinner/Makefile
-@@ -263,6 +263,8 @@ dtb-$(CONFIG_MACH_SUN8I) += \
- 	sun8i-s3-pinecube.dtb \
- 	sun8i-t113s-mangopi-mq-r-t113.dtb \
- 	sun8i-t113s-mangopi-mqdual-t113.dtb \
-+	sun8i-t113s-myd-yt113x-emmc.dtb \
-+	sun8i-t113s-myd-yt113x-spi.dtb \
+@@ -270,6 +270,8 @@
+ 	sun8i-t113s-netcube-dobermann.dtb \
  	sun8i-t113s-netcube-nagami-basic-carrier.dtb \
  	sun8i-t113s-netcube-nagami-keypad-carrier.dtb \
++	sun8i-t113s-myd-yt113x-emmc.dtb \
++	sun8i-t113s-myd-yt113x-spi.dtb \
  	sun8i-t3-cqa3t-bv3.dtb \
+ 	sun8i-v3-sl631-imx179.dtb \
+ 	sun8i-v3s-anbernic-rg-nano.dtb \
 --- /dev/null
 +++ b/arch/arm/boot/dts/allwinner/sun8i-t113s-myd-yt113x.dtsi
 @@ -0,0 +1,221 @@

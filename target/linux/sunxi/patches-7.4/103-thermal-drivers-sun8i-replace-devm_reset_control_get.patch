@@ -18,7 +18,7 @@ Reviewed-by: Chen-Yu Tsai <wens@kernel.org>
 
 --- a/drivers/thermal/sun8i_thermal.c
 +++ b/drivers/thermal/sun8i_thermal.c
-@@ -342,11 +342,6 @@ out:
+@@ -341,11 +341,6 @@
  	return ret;
  }
  
@@ -30,7 +30,7 @@ Reviewed-by: Chen-Yu Tsai <wens@kernel.org>
  static struct regmap *sun8i_ths_get_sram_regmap(struct device_node *node)
  {
  	struct platform_device *sram_pdev;
-@@ -389,19 +384,10 @@ static int sun8i_ths_resource_init(struc
+@@ -388,19 +383,10 @@
  		return PTR_ERR(tmdev->regmap);
  
  	if (tmdev->chip->has_bus_clk_reset) {

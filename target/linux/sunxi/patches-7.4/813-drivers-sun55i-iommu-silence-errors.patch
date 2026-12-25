@@ -10,7 +10,7 @@ Signed-off-by: Zoltan HERPAI <wigyori@uid0.hu>
 
 --- a/drivers/iommu/sun55i-iommu.c
 +++ b/drivers/iommu/sun55i-iommu.c
-@@ -1108,8 +1108,8 @@ static ssize_t sunxi_iommu_profilling_sh
+@@ -1106,8 +1106,8 @@
  		sunxi_iommu_read(iommu, IOMMU_PMU_ML_REG6);
  
  	spin_unlock(&iommu->iommu_lock);

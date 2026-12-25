@@ -88,11 +88,11 @@ Signed-off-by: Maksim Kiselev <bigunclemax@gmail.com>
 +};
 --- a/arch/arm/boot/dts/allwinner/Makefile
 +++ b/arch/arm/boot/dts/allwinner/Makefile
-@@ -266,6 +266,7 @@ dtb-$(CONFIG_MACH_SUN8I) += \
- 	sun8i-t113s-myd-yt113x-emmc.dtb \
- 	sun8i-t113s-myd-yt113x-spi.dtb \
- 	sun8i-t113s-rp-t113.dtb \
+@@ -279,6 +279,7 @@
+ 	sun8i-v3s-licheepi-zero.dtb \
+ 	sun8i-v3s-licheepi-zero-dock.dtb \
+ 	sun8i-v3s-netcube-kumquat.dtb \
 +	sun8i-t113s-lctechpi-pc-t113.dtb \
- 	sun8i-t113s-netcube-nagami-basic-carrier.dtb \
- 	sun8i-t113s-netcube-nagami-keypad-carrier.dtb \
- 	sun8i-t3-cqa3t-bv3.dtb \
+ 	sun8i-v40-bananapi-m2-berry.dtb
+ sun8i-h2-plus-orangepi-zero-interface-board-dtbs += \
+ 	sun8i-h2-plus-orangepi-zero.dtb sun8i-orangepi-zero-interface-board.dtbo
