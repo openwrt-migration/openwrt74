@@ -9,12 +9,9 @@ are not done.
 
 Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.org>
 ---
- .../vc04_services/vchiq-mmal/mmal-vchiq.c      | 18 +++++++++++++-----
- 1 file changed, 13 insertions(+), 5 deletions(-)
-
---- a/drivers/staging/vc04_services/vchiq-mmal/mmal-vchiq.c
-+++ b/drivers/staging/vc04_services/vchiq-mmal/mmal-vchiq.c
-@@ -420,11 +420,19 @@ buffer_from_host(struct vchiq_mmal_insta
+--- a/drivers/platform/raspberrypi/vchiq-mmal/mmal-vchiq.c
++++ b/drivers/platform/raspberrypi/vchiq-mmal/mmal-vchiq.c
+@@ -421,11 +421,19 @@
  	m.u.buffer_from_host.buffer_header.data =
  		(u32)(unsigned long)buf->buffer;
  	m.u.buffer_from_host.buffer_header.alloc_size = buf->buffer_size;

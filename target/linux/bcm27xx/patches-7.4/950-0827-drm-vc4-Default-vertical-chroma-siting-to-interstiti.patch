@@ -31,7 +31,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
 
 --- a/drivers/gpu/drm/vc4/vc4_plane.c
 +++ b/drivers/gpu/drm/vc4/vc4_plane.c
-@@ -2843,7 +2843,8 @@ struct drm_plane *vc4_plane_init(struct
+@@ -2837,7 +2837,8 @@
  						 BIT(DRM_SCALING_FILTER_DEFAULT) |
  						 BIT(DRM_SCALING_FILTER_NEAREST_NEIGHBOR));
  

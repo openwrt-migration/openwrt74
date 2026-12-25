@@ -36,7 +36,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  
  #include <drm/clients/drm_client_setup.h>
  #include <drm/drm_atomic_helper.h>
-@@ -174,6 +175,19 @@ static void vc4_close(struct drm_device
+@@ -173,6 +174,19 @@
  	kfree(vc4file);
  }
  
@@ -56,7 +56,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  DEFINE_DRM_GEM_FOPS(vc4_drm_fops);
  
  static const struct drm_ioctl_desc vc4_drm_ioctls[] = {
-@@ -210,8 +224,9 @@ const struct drm_driver vc4_drm_driver =
+@@ -209,8 +223,9 @@
  
  	.gem_create_object = vc4_create_object,
  
@@ -67,7 +67,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  
  	.ioctls = vc4_drm_ioctls,
  	.num_ioctls = ARRAY_SIZE(vc4_drm_ioctls),
-@@ -233,8 +248,9 @@ const struct drm_driver vc5_drm_driver =
+@@ -232,8 +247,9 @@
  	.debugfs_init = vc4_debugfs_init,
  #endif
  

@@ -15,7 +15,7 @@ Signed-off-by: Peter Bailey <peter.bailey@raspberrypi.com>
 
 --- a/drivers/tty/serial/amba-pl011.c
 +++ b/drivers/tty/serial/amba-pl011.c
-@@ -1470,6 +1470,24 @@ static void pl011_stop_rx(struct uart_po
+@@ -1551,6 +1551,24 @@
  	pl011_dma_rx_stop(uap);
  }
  
@@ -40,7 +40,7 @@ Signed-off-by: Peter Bailey <peter.bailey@raspberrypi.com>
  static void pl011_throttle_rx(struct uart_port *port)
  {
  	unsigned long flags;
-@@ -2379,6 +2397,7 @@ static const struct uart_ops amba_pl011_
+@@ -2532,6 +2550,7 @@
  	.stop_tx	= pl011_stop_tx,
  	.start_tx	= pl011_start_tx,
  	.stop_rx	= pl011_stop_rx,
@@ -48,7 +48,7 @@ Signed-off-by: Peter Bailey <peter.bailey@raspberrypi.com>
  	.throttle	= pl011_throttle_rx,
  	.unthrottle	= pl011_unthrottle_rx,
  	.enable_ms	= pl011_enable_ms,
-@@ -2413,6 +2432,7 @@ static const struct uart_ops sbsa_uart_p
+@@ -2566,6 +2585,7 @@
  	.stop_tx	= pl011_stop_tx,
  	.start_tx	= pl011_start_tx,
  	.stop_rx	= pl011_stop_rx,

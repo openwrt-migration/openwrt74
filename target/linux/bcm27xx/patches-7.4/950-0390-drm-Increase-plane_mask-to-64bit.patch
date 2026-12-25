@@ -21,18 +21,18 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
 
 --- a/drivers/gpu/drm/drm_atomic.c
 +++ b/drivers/gpu/drm/drm_atomic.c
-@@ -449,7 +449,7 @@ static void drm_atomic_crtc_print_state(
- 	drm_printf(p, "\tactive_changed=%d\n", state->active_changed);
- 	drm_printf(p, "\tconnectors_changed=%d\n", state->connectors_changed);
- 	drm_printf(p, "\tcolor_mgmt_changed=%d\n", state->color_mgmt_changed);
--	drm_printf(p, "\tplane_mask=%x\n", state->plane_mask);
-+	drm_printf(p, "\tplane_mask=%llx\n", state->plane_mask);
- 	drm_printf(p, "\tconnector_mask=%x\n", state->connector_mask);
- 	drm_printf(p, "\tencoder_mask=%x\n", state->encoder_mask);
- 	drm_printf(p, "\tmode: " DRM_MODE_FMT "\n", DRM_MODE_ARG(&state->mode));
+@@ -561,7 +561,7 @@
+ 	drm_printf_indent(p, 1, "active_changed=%d\n", state->active_changed);
+ 	drm_printf_indent(p, 1, "connectors_changed=%d\n", state->connectors_changed);
+ 	drm_printf_indent(p, 1, "color_mgmt_changed=%d\n", state->color_mgmt_changed);
+-	drm_printf_indent(p, 1, "plane_mask=%x\n", state->plane_mask);
++	drm_printf_indent(p, 1, "plane_mask=%llx\n", state->plane_mask);
+ 	drm_printf_indent(p, 1, "connector_mask=%x\n", state->connector_mask);
+ 	drm_printf_indent(p, 1, "encoder_mask=%x\n", state->encoder_mask);
+ 	drm_printf_indent(p, 1, "mode: " DRM_MODE_FMT "\n", DRM_MODE_ARG(&state->mode));
 --- a/drivers/gpu/drm/drm_framebuffer.c
 +++ b/drivers/gpu/drm/drm_framebuffer.c
-@@ -1005,7 +1005,7 @@ static int atomic_remove_fb(struct drm_f
+@@ -1005,7 +1005,7 @@
  	struct drm_connector *conn __maybe_unused;
  	struct drm_connector_state *conn_state;
  	int i, ret;
@@ -43,7 +43,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  retry_disable:
 --- a/drivers/gpu/drm/drm_mode_config.c
 +++ b/drivers/gpu/drm/drm_mode_config.c
-@@ -660,7 +660,7 @@ void drm_mode_config_validate(struct drm
+@@ -889,7 +889,7 @@
  	struct drm_encoder *encoder;
  	struct drm_crtc *crtc;
  	struct drm_plane *plane;
@@ -54,7 +54,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	if (!drm_core_check_feature(dev, DRIVER_MODESET))
 --- a/drivers/gpu/drm/drm_plane.c
 +++ b/drivers/gpu/drm/drm_plane.c
-@@ -376,7 +376,7 @@ static int __drm_universal_plane_init(st
+@@ -376,7 +376,7 @@
  	int ret;
  
  	/* plane index is used with 32bit bitmasks */
@@ -65,7 +65,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	/*
 --- a/drivers/gpu/drm/imx/ipuv3/ipuv3-crtc.c
 +++ b/drivers/gpu/drm/imx/ipuv3/ipuv3-crtc.c
-@@ -230,7 +230,7 @@ static int ipu_crtc_atomic_check(struct
+@@ -228,7 +228,7 @@
  {
  	struct drm_crtc_state *crtc_state = drm_atomic_get_new_crtc_state(state,
  									  crtc);
@@ -76,7 +76,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  		return -EINVAL;
 --- a/include/drm/drm_crtc.h
 +++ b/include/drm/drm_crtc.h
-@@ -192,7 +192,7 @@ struct drm_crtc_state {
+@@ -192,7 +192,7 @@
  	 * @plane_mask: Bitmask of drm_plane_mask(plane) of planes attached to
  	 * this CRTC.
  	 */
@@ -87,7 +87,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	 * @connector_mask: Bitmask of drm_connector_mask(connector) of
 --- a/include/drm/drm_plane.h
 +++ b/include/drm/drm_plane.h
-@@ -960,9 +960,9 @@ static inline unsigned int drm_plane_ind
+@@ -1037,9 +1037,9 @@
   * drm_plane_mask - find the mask of a registered plane
   * @plane: plane to find mask for
   */

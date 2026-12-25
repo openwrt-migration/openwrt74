@@ -14,7 +14,7 @@ Signed-off-by: Peter Bailey <peter.bailey@raspberrypi.com>
 
 --- a/Documentation/devicetree/bindings/net/bluetooth/brcm,bluetooth.yaml
 +++ b/Documentation/devicetree/bindings/net/bluetooth/brcm,bluetooth.yaml
-@@ -109,6 +109,13 @@ properties:
+@@ -110,6 +110,13 @@
        if the device's initial baud rate in normal mode is not supported by the
        host or if the device requires autobaud mode startup before loading FW.
  

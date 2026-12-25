@@ -14,7 +14,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
 
 --- a/drivers/media/i2c/imx296.c
 +++ b/drivers/media/i2c/imx296.c
-@@ -388,10 +388,36 @@ static const struct v4l2_ctrl_ops imx296
+@@ -388,10 +388,36 @@
  	.s_ctrl = imx296_s_ctrl,
  };
  
@@ -52,7 +52,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
  	int ret;
  
  	ret = v4l2_fwnode_device_parse(sensor->dev, &props);
-@@ -406,19 +432,7 @@ static int imx296_ctrls_init(struct imx2
+@@ -406,19 +432,7 @@
  			  V4L2_CID_ANALOGUE_GAIN, IMX296_GAIN_MIN,
  			  IMX296_GAIN_MAX, 1, IMX296_GAIN_MIN);
  
@@ -73,7 +73,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
  
  	sensor->vblank = v4l2_ctrl_new_std(&sensor->ctrls, &imx296_ctrl_ops,
  					   V4L2_CID_VBLANK, 30,
-@@ -707,6 +721,8 @@ static int imx296_set_format(struct v4l2
+@@ -708,6 +722,8 @@
  	format->width = crop->width;
  	format->height = crop->height;
  

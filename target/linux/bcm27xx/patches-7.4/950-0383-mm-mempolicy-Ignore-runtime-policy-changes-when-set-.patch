@@ -38,7 +38,7 @@ Signed-off-by: Trevor Man <tman_github@trejan.com>
  #include <linux/sched.h>
  #include <linux/sched/mm.h>
  #include <linux/sched/numa_balancing.h>
-@@ -140,6 +141,7 @@ static struct mempolicy default_policy =
+@@ -144,6 +145,7 @@
  	.refcnt = ATOMIC_INIT(1), /* never free it */
  	.mode = MPOL_LOCAL,
  };
@@ -46,7 +46,7 @@ Signed-off-by: Trevor Man <tman_github@trejan.com>
  
  static struct mempolicy preferred_node_policy[MAX_NUMNODES];
  
-@@ -1780,12 +1782,21 @@ SYSCALL_DEFINE6(mbind, unsigned long, st
+@@ -1869,12 +1871,21 @@
  static long kernel_set_mempolicy(int mode, const unsigned long __user *nmask,
  				 unsigned long maxnode)
  {
@@ -68,7 +68,7 @@ Signed-off-by: Trevor Man <tman_github@trejan.com>
  	if (err)
  		return err;
  
-@@ -3581,6 +3592,7 @@ static int __init setup_numapolicy(char
+@@ -3685,6 +3696,7 @@
  		default_policy = pol;
  		mpol_to_str(buf, sizeof(buf), &pol);
  		pr_info("NUMA default policy overridden to '%s'\n", buf);

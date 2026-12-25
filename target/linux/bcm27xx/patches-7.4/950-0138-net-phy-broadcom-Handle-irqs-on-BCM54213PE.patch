@@ -23,7 +23,7 @@ Signed-off-by: Nicolai Buchwitz <nb@tipi-net.de>
 
 --- a/drivers/net/phy/broadcom.c
 +++ b/drivers/net/phy/broadcom.c
-@@ -1525,6 +1525,8 @@ static struct phy_driver broadcom_driver
+@@ -1543,6 +1543,8 @@
  	.probe		= bcm54xx_phy_probe,
  	.config_init	= bcm54xx_config_init,
  	.config_intr	= bcm_phy_config_intr,

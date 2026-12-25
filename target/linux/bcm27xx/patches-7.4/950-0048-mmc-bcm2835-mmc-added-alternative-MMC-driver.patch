@@ -282,7 +282,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
 
 --- a/drivers/mmc/core/block.c
 +++ b/drivers/mmc/core/block.c
-@@ -180,6 +180,13 @@ static DEFINE_MUTEX(open_lock);
+@@ -180,6 +180,13 @@
  module_param(perdev_minors, int, 0444);
  MODULE_PARM_DESC(perdev_minors, "Minors numbers to allocate per device");
  
@@ -296,7 +296,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  static inline int mmc_blk_part_switch(struct mmc_card *card,
  				      unsigned int part_type);
  static void mmc_blk_rw_rq_prep(struct mmc_queue_req *mqrq,
-@@ -3277,6 +3284,8 @@ static int mmc_blk_probe(struct mmc_card
+@@ -3209,6 +3216,8 @@
  {
  	struct mmc_blk_data *md;
  	int ret = 0;
@@ -305,7 +305,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  
  	/*
  	 * Check that the card supports the command class(es) we need.
-@@ -3284,7 +3293,16 @@ static int mmc_blk_probe(struct mmc_card
+@@ -3216,7 +3225,16 @@
  	if (!(card->csd.cmdclass & CCC_BLOCK_READ))
  		return -ENODEV;
  
@@ -322,8 +322,8 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
 +		mmc_fixup_device(card, mmc_blk_fixups);
  
  	card->complete_wq = alloc_workqueue("mmc_complete",
- 					WQ_MEM_RECLAIM | WQ_HIGHPRI, 0);
-@@ -3299,6 +3317,17 @@ static int mmc_blk_probe(struct mmc_card
+ 					WQ_MEM_RECLAIM | WQ_HIGHPRI | WQ_PERCPU,
+@@ -3232,6 +3250,17 @@
  		goto out_free;
  	}
  
@@ -343,7 +343,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  		goto out;
 --- a/drivers/mmc/core/core.c
 +++ b/drivers/mmc/core/core.c
-@@ -1861,7 +1861,8 @@ EXPORT_SYMBOL(mmc_erase);
+@@ -1871,7 +1871,8 @@
  
  bool mmc_card_can_erase(struct mmc_card *card)
  {
@@ -355,16 +355,10 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  
 --- a/drivers/mmc/core/quirks.h
 +++ b/drivers/mmc/core/quirks.h
-@@ -162,6 +162,20 @@ static const struct mmc_fixup __maybe_un
- 	MMC_FIXUP("IB2932", CID_MANFID_KINGSTON, 0x0100, add_quirk_mmc,
+@@ -171,6 +171,14 @@
+ 	MMC_FIXUP("IS128G", CID_MANFID_ISSI, CID_OEMID_ANY, add_quirk_mmc,
  		  MMC_QUIRK_FIXED_SECURE_ERASE_TRIM_TIME),
  
-+	/*
-+	 * Some SD cards reports discard support while they don't
-+	 */
-+	MMC_FIXUP(CID_NAME_ANY, CID_MANFID_SANDISK_SD, 0x5344, add_quirk_sd,
-+		  MMC_QUIRK_BROKEN_SD_DISCARD),
-+
 +	/*
 +	 *  On some Kingston SD cards, multiple erases of less than 64
 +	 *  sectors can cause corruption.
@@ -416,7 +410,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  	depends on MMC != n
 --- a/drivers/mmc/host/Makefile
 +++ b/drivers/mmc/host/Makefile
-@@ -23,6 +23,7 @@ obj-$(CONFIG_MMC_SDHCI_F_SDH30)	+= sdhci
+@@ -24,6 +24,7 @@
  obj-$(CONFIG_MMC_SDHCI_MILBEAUT)	+= sdhci-milbeaut.o
  obj-$(CONFIG_MMC_SDHCI_SPEAR)	+= sdhci-spear.o
  obj-$(CONFIG_MMC_SDHCI_AM654)	+= sdhci_am654.o
@@ -1987,16 +1981,6 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
 +MODULE_DESCRIPTION("BCM2835 SDHCI driver");
 +MODULE_LICENSE("GPL v2");
 +MODULE_AUTHOR("Gellert Weisz");
---- a/drivers/mmc/host/sdhci-iproc.c
-+++ b/drivers/mmc/host/sdhci-iproc.c
-@@ -198,6 +198,7 @@ static const struct sdhci_ops sdhci_ipro
- 	.write_b = sdhci_iproc_writeb,
- 	.set_clock = sdhci_set_clock,
- 	.get_max_clock = sdhci_iproc_get_max_clock,
-+	.set_power = sdhci_set_power_and_bus_voltage,
- 	.set_bus_width = sdhci_set_bus_width,
- 	.reset = sdhci_reset,
- 	.set_uhs_signaling = sdhci_set_uhs_signaling,
 --- a/drivers/mmc/host/sdhci.c
 +++ b/drivers/mmc/host/sdhci.c
 @@ -40,7 +40,7 @@
@@ -2008,7 +1992,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  
  #define MAX_TUNING_LOOP 40
  
-@@ -3245,7 +3245,7 @@ static void sdhci_timeout_timer(struct t
+@@ -3245,7 +3245,7 @@
  	spin_lock_irqsave(&host->lock, flags);
  
  	if (host->cmd && !sdhci_data_line_cmd(host->cmd)) {
@@ -2017,7 +2001,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  		       mmc_hostname(host->mmc));
  		sdhci_err_stats_inc(host, REQ_TIMEOUT);
  		sdhci_dumpregs(host);
-@@ -3268,7 +3268,7 @@ static void sdhci_timeout_data_timer(str
+@@ -3268,7 +3268,7 @@
  
  	if (host->data || host->data_cmd ||
  	    (host->cmd && sdhci_data_line_cmd(host->cmd))) {
@@ -2028,7 +2012,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  		sdhci_dumpregs(host);
 --- a/include/linux/mmc/card.h
 +++ b/include/linux/mmc/card.h
-@@ -332,6 +332,7 @@ struct mmc_card {
+@@ -331,6 +331,7 @@
  #define MMC_QUIRK_NO_UHS_DDR50_TUNING	(1<<18) /* Disable DDR50 tuning */
  #define MMC_QUIRK_BROKEN_MDT    (1<<19) /* Wrong manufacturing year */
  #define MMC_QUIRK_FIXED_SECURE_ERASE_TRIM_TIME	(1<<20) /* Secure erase/trim time is fixed regardless of size */

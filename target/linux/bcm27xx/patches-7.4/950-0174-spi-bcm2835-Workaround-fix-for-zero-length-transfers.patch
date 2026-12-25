@@ -30,7 +30,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
 
 --- a/drivers/spi/spi-bcm2835.c
 +++ b/drivers/spi/spi-bcm2835.c
-@@ -1059,6 +1059,16 @@ static int bcm2835_spi_transfer_one(stru
+@@ -1062,6 +1062,16 @@
  	unsigned long hz_per_byte, byte_limit;
  	u32 cs = target->prepare_cs;
  

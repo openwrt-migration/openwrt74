@@ -9,11 +9,6 @@ the relevant MAINTAINERS entries.
 
 Signed-off-by: Lee Jackson <info@arducam.com>
 ---
- .../bindings/media/i2c/arducam-pivariety.yaml | 112 ++++++++++++++++++
- MAINTAINERS                                   |   8 ++
- 2 files changed, 120 insertions(+)
- create mode 100644 Documentation/devicetree/bindings/media/i2c/arducam-pivariety.yaml
-
 --- /dev/null
 +++ b/Documentation/devicetree/bindings/media/i2c/arducam-pivariety.yaml
 @@ -0,0 +1,112 @@
@@ -131,9 +126,9 @@ Signed-off-by: Lee Jackson <info@arducam.com>
 +...
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
-@@ -1996,6 +1996,14 @@ S:	Maintained
- F:	drivers/net/arcnet/
- F:	include/uapi/linux/if_arcnet.h
+@@ -2258,6 +2258,14 @@
+ F:	Documentation/hwmon/arctic_fan_controller.rst
+ F:	drivers/hwmon/arctic_fan_controller.c
  
 +ARDUCAM PIVARIETY SENSOR DRIVER
 +M:	Arducam Kernel Maintenance <info@arducam.com>

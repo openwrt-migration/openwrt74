@@ -10,7 +10,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
 
 --- a/drivers/hwmon/ds1621.c
 +++ b/drivers/hwmon/ds1621.c
-@@ -376,6 +376,16 @@ static const struct i2c_device_id ds1621
+@@ -375,6 +375,16 @@
  };
  MODULE_DEVICE_TABLE(i2c, ds1621_id);
  

@@ -16,7 +16,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
 
 --- a/drivers/spi/spi-dw-core.c
 +++ b/drivers/spi/spi-dw-core.c
-@@ -100,7 +100,8 @@ void dw_spi_set_cs(struct spi_device *sp
+@@ -116,7 +116,8 @@
  	 * support active-high or active-low CS level.
  	 */
  	if (cs_high == enable)

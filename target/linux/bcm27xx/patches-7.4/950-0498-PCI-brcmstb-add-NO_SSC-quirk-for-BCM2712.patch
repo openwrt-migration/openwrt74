@@ -1,0 +1,40 @@
+From e0df611a3358f78149caa9c6ef9d8d7c633d826c Mon Sep 17 00:00:00 2001
+From: Jonathan Bell <jonathan@raspberrypi.com>
+Date: Mon, 3 Mar 2025 15:01:28 +0000
+Subject: [PATCH] PCI: brcmstb: add NO_SSC quirk for BCM2712
+
+The PHY MDIO register map is different on BCM2712, and as the PHY input
+clock is 54MHz not 100MHz, enabling refclk SSC is both broken and
+unfixable.
+
+Mask out attempts to enable SSC with a controller quirk.
+
+Signed-off-by: Jonathan Bell <jonathan@raspberrypi.com>
+---
+ drivers/pci/controller/pcie-brcmstb.c | 11 +++++++++--
+ 1 file changed, 9 insertions(+), 2 deletions(-)
+
+--- a/drivers/pci/controller/pcie-brcmstb.c
++++ b/drivers/pci/controller/pcie-brcmstb.c
+@@ -322,6 +322,12 @@
+ /* SoC uses a Broadcom variant of the MIPS-1 ISA */
+ #define CFG_FLG_IS_BMIPS			BIT(2)
+ 
++/*
++ * MDIO register map differences and required changes to the defaults mean that refclk
++ * spread-spectrum clocking isn't supportable.
++ */
++#define CFG_QUIRK_NO_SSC			BIT(1)
++
+ struct pcie_cfg_data {
+ 	const int *offsets;
+ 	enum pcie_soc_base soc_base;
+@@ -2025,7 +2031,7 @@
+ 	.bridge_sw_init_set = brcm_pcie_bridge_sw_init_set_generic,
+ 	.post_setup	= brcm_pcie_post_setup_bcm2712,
+ 	.quirks		= CFG_QUIRK_AVOID_BRIDGE_SHUTDOWN |
+-		CFG_QUIRK_NO_RGR1_TIMER,
++		CFG_QUIRK_NO_RGR1_TIMER | CFG_QUIRK_NO_SSC,
+ 	.num_inbound_wins = 10,
+ };
+ 

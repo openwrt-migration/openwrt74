@@ -613,22 +613,21 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
 
 --- a/drivers/staging/vc04_services/Kconfig
 +++ b/drivers/staging/vc04_services/Kconfig
-@@ -51,6 +51,7 @@ source "drivers/staging/vc04_services/bc
- source "drivers/staging/vc04_services/bcm2835-camera/Kconfig"
+@@ -3,6 +3,7 @@
  
+ source "drivers/staging/vc04_services/bcm2835-audio/Kconfig"
  source "drivers/staging/vc04_services/vc-sm-cma/Kconfig"
 +source "drivers/staging/vc04_services/bcm2835-codec/Kconfig"
  
- source "drivers/staging/vc04_services/vchiq-mmal/Kconfig"
+ endif
  
 --- a/drivers/staging/vc04_services/Makefile
 +++ b/drivers/staging/vc04_services/Makefile
-@@ -15,4 +15,5 @@ obj-$(CONFIG_SND_BCM2835)		+= bcm2835-au
- obj-$(CONFIG_VIDEO_BCM2835)		+= bcm2835-camera/
- obj-$(CONFIG_BCM2835_VCHIQ_MMAL)	+= vchiq-mmal/
+@@ -2,3 +2,4 @@
+ obj-$(CONFIG_SND_BCM2835)		+= bcm2835-audio/
+ 
  obj-$(CONFIG_BCM_VC_SM_CMA)		+= vc-sm-cma/
 +obj-$(CONFIG_VIDEO_CODEC_BCM2835)	+= bcm2835-codec/
- 
 --- /dev/null
 +++ b/drivers/staging/vc04_services/bcm2835-codec/Kconfig
 @@ -0,0 +1,11 @@
@@ -657,7 +656,6 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
 +++ b/drivers/staging/vc04_services/bcm2835-codec/TODO
 @@ -0,0 +1 @@
 +No issues. Depends on VCHIQ which is in staging.
-\ No newline at end of file
 --- /dev/null
 +++ b/drivers/staging/vc04_services/bcm2835-codec/bcm2835-v4l2-codec.c
 @@ -0,0 +1,4026 @@
@@ -4687,9 +4685,9 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
 +MODULE_LICENSE("GPL");
 +MODULE_VERSION("0.0.1");
 +MODULE_ALIAS("vchiq:bcm2835-codec");
---- a/drivers/staging/vc04_services/vchiq-mmal/mmal-msg-format.h
-+++ b/drivers/staging/vc04_services/vchiq-mmal/mmal-msg-format.h
-@@ -53,6 +53,16 @@ union mmal_es_specific_format {
+--- a/drivers/platform/raspberrypi/vchiq-mmal/mmal-msg-format.h
++++ b/drivers/platform/raspberrypi/vchiq-mmal/mmal-msg-format.h
+@@ -53,6 +53,16 @@
  	struct mmal_subpicture_format subpicture;
  };
  
@@ -4706,9 +4704,9 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  /* Definition of an elementary stream format (MMAL_ES_FORMAT_T) */
  struct mmal_es_format_local {
  	u32 type;	/* enum mmal_es_type */
---- a/drivers/staging/vc04_services/vchiq-mmal/mmal-parameters.h
-+++ b/drivers/staging/vc04_services/vchiq-mmal/mmal-parameters.h
-@@ -223,6 +223,8 @@ enum mmal_parameter_camera_type {
+--- a/drivers/platform/raspberrypi/vchiq-mmal/mmal-parameters.h
++++ b/drivers/platform/raspberrypi/vchiq-mmal/mmal-parameters.h
+@@ -223,6 +223,8 @@
  	MMAL_PARAMETER_SHUTTER_SPEED,
  		/**< Takes a @ref MMAL_PARAMETER_AWB_GAINS_T */
  	MMAL_PARAMETER_CUSTOM_AWB_GAINS,
@@ -4717,7 +4715,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  };
  
  enum mmal_parameter_camera_config_timestamp_mode {
-@@ -615,6 +617,12 @@ enum mmal_parameter_video_type {
+@@ -614,6 +616,12 @@
  
  	/**< Take a @ref MMAL_PARAMETER_BOOLEAN_T */
  	MMAL_PARAMETER_VIDEO_ENCODE_HEADERS_WITH_FRAME,

@@ -71,9 +71,9 @@ Signed-off-by: Jussi Alanärä <jussi@firstview.fi>
  .../interface/vchiq_arm/vchiq_core.c          | 19 +++++++++++++------
  1 file changed, 13 insertions(+), 6 deletions(-)
 
---- a/drivers/staging/vc04_services/interface/vchiq_arm/vchiq_core.c
-+++ b/drivers/staging/vc04_services/interface/vchiq_arm/vchiq_core.c
-@@ -2707,15 +2707,18 @@ void vchiq_msg_queue_push(struct vchiq_i
+--- a/drivers/platform/raspberrypi/vchiq-interface/vchiq_core.c
++++ b/drivers/platform/raspberrypi/vchiq-interface/vchiq_core.c
+@@ -2706,15 +2706,18 @@
  	if (!service)
  		return;
  
@@ -95,7 +95,7 @@ Signed-off-by: Jussi Alanärä <jussi@firstview.fi>
  
  	complete(&service->msg_queue_push);
  }
-@@ -2730,17 +2733,21 @@ struct vchiq_header *vchiq_msg_hold(stru
+@@ -2729,17 +2732,21 @@
  	if (!service)
  		return NULL;
  

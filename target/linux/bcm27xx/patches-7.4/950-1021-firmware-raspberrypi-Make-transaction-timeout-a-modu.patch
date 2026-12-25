@@ -16,7 +16,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
 
 --- a/drivers/firmware/raspberrypi.c
 +++ b/drivers/firmware/raspberrypi.c
-@@ -39,6 +39,10 @@ static struct platform_device *g_pdev;
+@@ -40,6 +40,10 @@
  
  static DEFINE_MUTEX(transaction_lock);
  
@@ -27,7 +27,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
  static void response_callback(struct mbox_client *cl, void *msg)
  {
  	struct rpi_firmware *fw = container_of(cl, struct rpi_firmware, cl);
-@@ -61,7 +65,7 @@ rpi_firmware_transaction(struct rpi_firm
+@@ -62,7 +66,7 @@
  	reinit_completion(&fw->c);
  	ret = mbox_send_message(fw->chan, &message);
  	if (ret >= 0) {

@@ -14,34 +14,24 @@ Signed-off-by: Tvrtko Ursulin <tvrtko.ursulin@igalia.com>
 
 --- a/include/linux/cma.h
 +++ b/include/linux/cma.h
-@@ -70,6 +70,7 @@ static inline bool cma_skip_dt_default_r
- struct folio *cma_alloc_folio(struct cma *cma, int order, gfp_t gfp);
- bool cma_free_folio(struct cma *cma, const struct folio *folio);
- bool cma_validate_zones(struct cma *cma);
+@@ -60,5 +60,14 @@
+ extern int cma_for_each_area(int (*it)(struct cma *cma, void *data), void *data);
+ extern bool cma_intersects(struct cma *cma, unsigned long start, unsigned long end);
+ 
++#ifdef CONFIG_CMA
 +int cma_check_range(u64 *start, u64 *end);
- #else
- static inline struct folio *cma_alloc_folio(struct cma *cma, int order, gfp_t gfp)
- {
-@@ -80,10 +81,16 @@ static inline bool cma_free_folio(struct
- {
- 	return false;
- }
-+
- static inline bool cma_validate_zones(struct cma *cma)
- {
- 	return false;
- }
-+
++#else
 +static inline int cma_check_range(u64 *start, u64 *end)
 +{
 +	return 0;
 +}
- #endif
- 
++#endif
++
+ extern void cma_reserve_pages_on_error(struct cma *cma);
  #endif
 --- a/mm/cma.c
 +++ b/mm/cma.c
-@@ -1128,3 +1128,39 @@ void __init *cma_reserve_early(struct cm
+@@ -1157,3 +1157,39 @@
  
  	return ret;
  }
@@ -91,7 +81,7 @@ Signed-off-by: Tvrtko Ursulin <tvrtko.ursulin@igalia.com>
  #include <asm/numa.h>
  #include <acpi/acpi_numa.h>
  
-@@ -52,6 +53,7 @@ static int __init emu_setup_memblk(struc
+@@ -52,6 +53,7 @@
  {
  	struct numa_memblk *eb = &ei->blk[ei->nr_blks];
  	struct numa_memblk *pb = &pi->blk[phys_blk];
@@ -99,7 +89,7 @@ Signed-off-by: Tvrtko Ursulin <tvrtko.ursulin@igalia.com>
  
  	if (ei->nr_blks >= NR_NODE_MEMBLKS) {
  		pr_err("NUMA: Too many emulated memblks, failing emulation\n");
-@@ -63,6 +65,10 @@ static int __init emu_setup_memblk(struc
+@@ -63,6 +65,10 @@
  	eb->end = pb->start + size;
  	eb->nid = nid;
  

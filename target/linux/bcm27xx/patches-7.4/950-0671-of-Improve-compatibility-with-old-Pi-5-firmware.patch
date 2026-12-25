@@ -1,0 +1,217 @@
+From ec0e437419f36584a7c75af188a2dc36b764137b Mon Sep 17 00:00:00 2001
+From: Phil Elwell <phil@raspberrypi.com>
+Date: Wed, 27 May 2026 22:23:25 +0100
+Subject: [PATCH] of: Improve compatibility with old Pi 5 firmware
+
+With the jump to the 6.18 kernel we dropped a patch that had been
+overriding #size-cells in the upstream bcm2712 dts files. The result
+is cleaner, but only Pi 5 and CM5 EEPROMs since February 2025 are
+compatible with it.
+
+Apply a few hacks to the kernel's early DT parsing and to the 2712 dts
+so that the EEPROM is able to update the CMA section and the kernel is
+able to read the result, despite the fact that it is malformed.
+
+Signed-off-by: Phil Elwell <phil@raspberrypi.com>
+---
+ arch/arm64/boot/dts/broadcom/bcm2712-ds.dtsi | 11 +++++
+ drivers/of/fdt.c                             | 29 ++++++++++++-
+ drivers/of/of_reserved_mem.c                 | 45 +++++++++++++++++---
+ 3 files changed, 78 insertions(+), 7 deletions(-)
+
+--- a/arch/arm64/boot/dts/broadcom/bcm2712-ds.dtsi
++++ b/arch/arm64/boot/dts/broadcom/bcm2712-ds.dtsi
+@@ -60,6 +60,17 @@
+ 	};
+ };
+ 
++/*
++ * With a #size-cells of 2, the 'size' property should be 2 cells long.
++ * Unfortunately the old firmware will only write the CMA value correctly
++ * if the property is 1 cell long. Fortunately the new firmware silently
++ * makes 'size' 2 cells long, so create what is actually an invalid DTS file
++ * on the understanding that it will be patched up as needed.
++ */
++&cma {
++	size = <0x4000000>; /* 64MB */
++};
++
+ &soc {
+ 	system_timer: timer@7c003000 {
+ 		compatible = "brcm,bcm2835-system-timer";
+--- a/drivers/of/fdt.c
++++ b/drivers/of/fdt.c
+@@ -1045,6 +1045,7 @@
+ 		const __be32 *reg;
+ 		int i, l;
+ 		bool hotpluggable;
++		int actual_size_cells = dt_root_size_cells;
+ 
+ 		/* We are scanning "memory" nodes only */
+ 		if (type == NULL || strcmp(type, "memory") != 0)
+@@ -1053,21 +1054,51 @@
+ 		if (!of_fdt_device_is_available(fdt, node))
+ 			continue;
+ 
+-		reg = of_flat_dt_get_addr_size_prop(node, "linux,usable-memory", &l);
++		reg = of_get_flat_dt_prop(node, "linux,usable-memory", &l);
+ 		if (reg == NULL)
+-			reg = of_flat_dt_get_addr_size_prop(node, "reg", &l);
++			reg = of_get_flat_dt_prop(node, "reg", &l);
+ 		if (reg == NULL)
+ 			continue;
+ 
++		if (dt_root_size_cells == 2 &&
++		    l % ((dt_root_addr_cells + 1) * sizeof(__be32)) == 0) {
++			const int size_cells = 1;
++			const __be32 *r = reg;
++			const __be32 *endp = reg + (l / sizeof(__be32));
++			bool ok = true;
++
++			/* Scan reg to see if the content makes sense with size-cells == 1 */
++			while ((endp - r) >= (dt_root_addr_cells + size_cells)) {
++				const u64 megabyte = 1024 * 1024ull;
++				const u64 max_memory = 64 * 1024 * 1024 * 1024ull;
++				u64 base, size;
++
++				base = dt_mem_next_cell(dt_root_addr_cells, &r);
++				size = dt_mem_next_cell(size_cells, &r);
++				if (base % megabyte != 0 || base >= max_memory ||
++				    size % megabyte != 0 || size >= max_memory ||
++				    size == 0)
++					ok = false;
++			}
++			if (ok)
++				actual_size_cells = size_cells;
++		}
++
++		if (l % ((dt_root_addr_cells + actual_size_cells) * sizeof(__be32)))
++			continue;
++		l /= (dt_root_addr_cells + actual_size_cells) * sizeof(__be32);
++
+ 		hotpluggable = of_get_flat_dt_prop(node, "hotpluggable", NULL);
+ 
+ 		pr_debug("memory scan node %s, reg {addr,size} entries %d,\n",
+ 			 fdt_get_name(fdt, node, NULL), l);
+ 
+ 		for (i = 0; i < l; i++) {
++			const __be32 *p = reg + i * (dt_root_addr_cells + actual_size_cells);
+ 			u64 base, size;
+ 
+-			of_flat_dt_read_addr_size(reg, i, &base, &size);
++			base = dt_mem_next_cell(dt_root_addr_cells, &p);
++			size = dt_mem_next_cell(actual_size_cells, &p);
+ 
+ 			if (size == 0)
+ 				continue;
+--- a/drivers/of/of_reserved_mem.c
++++ b/drivers/of/of_reserved_mem.c
+@@ -148,14 +148,27 @@
+ 	const __be32 *prop;
+ 	bool nomap;
+ 	u64 b, s;
++	int actual_size_cells;
+ 
+-	prop = of_flat_dt_get_addr_size_prop(node, "reg", &len);
++	prop = of_get_flat_dt_prop(node, "reg", &len);
+ 	if (!prop || !len)
+ 		return -ENOENT;
+ 
+-	if (len > 1)
++	if (dt_root_addr_cells == 2 &&
++	    dt_root_size_cells == 2 &&
++	    len == (2 + 1) * sizeof(__be32)) {
++		pr_warn("invalid reg property size in '%s' - firmware out-of-date?\n",
++			uname);
++		actual_size_cells = 1;
++	} else {
++		if (len % ((dt_root_addr_cells + dt_root_size_cells) * sizeof(__be32)))
++			return -ENOENT;
++		actual_size_cells = dt_root_size_cells;
++	}
++
++	if (len > (dt_root_addr_cells + actual_size_cells) * sizeof(__be32))
+ 		pr_warn("Reserved memory: node '%s' has %d <base size> entries, only the first is used\n",
+-			uname, len);
++			uname, len / ((dt_root_addr_cells + actual_size_cells) * sizeof(__be32)));
+ 
+ 	nomap = of_get_flat_dt_prop(node, "no-map", NULL) != NULL;
+ 
+@@ -163,7 +176,12 @@
+ 	if (err && err != -ENODEV)
+ 		return err;
+ 
+-	of_flat_dt_read_addr_size(prop, 0, &b, &s);
++	{
++		const __be32 *p = prop;
++
++		b = dt_mem_next_cell(dt_root_addr_cells, &p);
++		s = dt_mem_next_cell(actual_size_cells, &p);
++	}
+ 	base = b;
+ 	size = s;
+ 
+@@ -288,6 +306,7 @@
+ 		const __be32 *prop;
+ 		const char *uname;
+ 		u64 b, s;
++		bool old_fw_reg = false;
+ 		int ret;
+ 		int len;
+ 
+@@ -295,14 +314,25 @@
+ 			continue;
+ 
+ 		prop = of_flat_dt_get_addr_size_prop(child, "reg", &len);
+-		if (!prop || !len)
+-			continue;
++		if (!prop || !len) {
++			prop = of_get_flat_dt_prop(child, "reg", &len);
++			if (!prop || dt_root_addr_cells != 2 ||
++			    dt_root_size_cells != 2 || len != 12)
++				continue;
++			old_fw_reg = true;
++		}
+ 
+ 		ret = fdt_validate_reserved_mem_node(child, NULL);
+ 		if (ret && ret != -ENODEV)
+ 			continue;
+ 
+-		of_flat_dt_read_addr_size(prop, 0, &b, &s);
++		if (old_fw_reg) {
++			/* Handle this specific error case from old firmware */
++			b = of_read_number(prop, dt_root_addr_cells);
++			s = of_read_number(prop + 2, 1);
++		} else {
++			of_flat_dt_read_addr_size(prop, 0, &b, &s);
++		}
+ 		base = b;
+ 		size = s;
+ 
+@@ -456,16 +486,24 @@
+ 	const __be32 *prop;
+ 	bool nomap;
+ 	int ret;
++	int actual_size_cells;
+ 
+ 	prop = of_get_flat_dt_prop(node, "size", &len);
+ 	if (!prop)
+ 		return -EINVAL;
++	if (dt_root_size_cells == 2 && len == sizeof(__be32)) {
++		pr_warn("invalid reg property size in '%s' - firmware out-of-date?\n",
++			uname);
++		actual_size_cells = 1;
++	} else {
++		actual_size_cells = dt_root_size_cells;
++	}
+ 
+-	if (len != dt_root_size_cells * sizeof(__be32)) {
++	if (len != actual_size_cells * sizeof(__be32)) {
+ 		pr_err("invalid size property in '%s' node.\n", uname);
+ 		return -EINVAL;
+ 	}
+-	size = dt_mem_next_cell(dt_root_size_cells, &prop);
++	size = dt_mem_next_cell(actual_size_cells, &prop);
+ 
+ 	prop = of_get_flat_dt_prop(node, "alignment", &len);
+ 	if (prop) {

@@ -10,9 +10,9 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  drivers/staging/vc04_services/vchiq-mmal/mmal-parameters.h | 6 ++++++
  1 file changed, 6 insertions(+)
 
---- a/drivers/staging/vc04_services/vchiq-mmal/mmal-parameters.h
-+++ b/drivers/staging/vc04_services/vchiq-mmal/mmal-parameters.h
-@@ -609,6 +609,12 @@ enum mmal_parameter_video_type {
+--- a/drivers/platform/raspberrypi/vchiq-mmal/mmal-parameters.h
++++ b/drivers/platform/raspberrypi/vchiq-mmal/mmal-parameters.h
+@@ -608,6 +608,12 @@
  
  	/**< Takes a @ref MMAL_PARAMETER_UINT32_T */
  	MMAL_PARAMETER_VIDEO_DROPPABLE_PFRAME_LENGTH,

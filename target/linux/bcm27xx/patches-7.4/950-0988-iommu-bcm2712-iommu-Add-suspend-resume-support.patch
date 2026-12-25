@@ -1,0 +1,184 @@
+From 28a4512ac38d676e53f42f3fd24b17ad2331be6c Mon Sep 17 00:00:00 2001
+From: Peter Bailey <peter.bailey@raspberrypi.com>
+Date: Wed, 12 Aug 2026 15:49:49 +0100
+Subject: [PATCH] iommu: bcm2712-iommu: Add suspend/resume support
+
+Disable the iommu on suspend and reinitialise it on resume.
+
+Move allocating top_table and default_page into another function so that
+they do not run again on resume.
+
+Signed-off-by: Peter Bailey <peter.bailey@raspberrypi.com>
+---
+ drivers/iommu/bcm2712-iommu.c | 75 ++++++++++++++++++++++++++---------
+ 1 file changed, 57 insertions(+), 18 deletions(-)
+
+--- a/drivers/iommu/bcm2712-iommu.c
++++ b/drivers/iommu/bcm2712-iommu.c
+@@ -29,6 +29,7 @@
+ #include <linux/iopoll.h>
+ #include <linux/of_platform.h>
+ #include <linux/platform_device.h>
++#include <linux/pm.h>
+ #include <linux/spinlock.h>
+ #include <linux/sizes.h>
+ #include <linux/generic_pt/iommu.h>
+@@ -143,7 +144,7 @@
+ 	return container_of(domain, struct bcm2712_iommu_domain, base);
+ }
+ 
+-static void bcm2712_iommu_init(struct bcm2712_iommu *mmu)
++static void bcm2712_iommu_hw_init(struct bcm2712_iommu *mmu)
+ {
+ 	unsigned int bigpage_width, superpage_width;
+ 	u32 u = bcm2712_iommu_readl(mmu, MMMU_DEBUG_INFO_OFFSET);
+@@ -210,14 +211,54 @@
+ }
+ 
+ 
++static int bcm2712_iommu_hw_attach(struct bcm2712_iommu *mmu,
++				   struct bcm2712_iommu_domain *mydomain)
++	__must_hold(&mmu->hw_lock)
++{
++	struct pt_iommu_bcm2712_hw_info info;
++	u32 default_page_pfn;
++
++	/* Configure translation aperture */
++	bcm2712_iommu_writel(mmu, MMMU_ADDR_CAP_OFFSET,
++			     MMMU_ADDR_CAP_ENABLE |
++				     (mydomain->base.geometry.aperture_end >>
++				      ADDR_CAP_SHIFT));
++
++	/*
++	 * When the IOMMU handles a request, it adds the
++	 * PT_PA_BASE_OFFSET to (IOVA>>32) to calculate the PFN of the
++	 * corresponding L1 directory page.
++	 * IOVA bits [31:22] are then used to fetch the L1 descriptor
++	 * within (which in turn points to the L2 table).
++	 * This clever logic would allow for a L1 table larger than 4kb
++	 * (and hence a larger aperture).
++	 */
++	pt_iommu_bcm2712_hw_info(&mydomain->pt, &info);
++	bcm2712_iommu_writel(mmu, MMMU_PT_PA_BASE_OFFSET,
++			     info.pt_base >> IOMMU_PAGE_SHIFT);
++
++	/* Disable bypass window */
++	bcm2712_iommu_writel(mmu, MMMU_BYPASS_START_OFFSET, 0);
++	bcm2712_iommu_writel(mmu, MMMU_BYPASS_END_OFFSET, 0);
++
++	/*
++	 * A default (error) page is used to catch illegal reads/writes.
++	 */
++	default_page_pfn = virt_to_phys(mydomain->default_page) >>
++			   IOMMU_PAGE_SHIFT;
++	bcm2712_iommu_writel(mmu, MMMU_ILLEGAL_ADR_OFFSET,
++			     MMMU_ILLEGAL_ADR_ENABLE |
++				     default_page_pfn);
++
++	return bcm2712_iommu_clear_and_enable(mmu);
++}
++
+ static int bcm2712_iommu_attach_dev(struct iommu_domain *domain,
+ 				    struct device *dev,
+ 				    struct iommu_domain *old)
+ {
+ 	struct bcm2712_iommu *mmu = dev_iommu_priv_get(dev);
+ 	struct bcm2712_iommu_domain *mydomain = to_bcm2712_domain(domain);
+-	struct pt_iommu_bcm2712_hw_info info;
+-	u32 default_page_pfn;
+ 	int ret = 0;
+ 
+ 	/* all attached devices must belong to the same IOMMU instance */
+@@ -228,39 +269,7 @@
+ 		if (mmu->domain == mydomain)
+ 			break;
+ 
+-		/* Configure translation aperture */
+-		bcm2712_iommu_writel(mmu, MMMU_ADDR_CAP_OFFSET,
+-				     MMMU_ADDR_CAP_ENABLE |
+-					     (domain->geometry.aperture_end >>
+-					      ADDR_CAP_SHIFT));
+-
+-		/*
+-		 * When the IOMMU handles a request, it adds the
+-		 * PT_PA_BASE_OFFSET to (IOVA>>32) to calculate the PFN of the
+-		 * corresponding L1 directory page.
+-		 * IOVA bits [31:22] are then used to fetch the L1 descriptor
+-		 * within (which in turn points to the L2 table).
+-		 * This clever logic would allow for a L1 table larger than 4kb
+-		 * (and hence a larger aperture).
+-		 */
+-		pt_iommu_bcm2712_hw_info(&mydomain->pt, &info);
+-		bcm2712_iommu_writel(mmu, MMMU_PT_PA_BASE_OFFSET,
+-				     info.pt_base >> IOMMU_PAGE_SHIFT);
+-
+-		/* Disable bypass window */
+-		bcm2712_iommu_writel(mmu, MMMU_BYPASS_START_OFFSET, 0);
+-		bcm2712_iommu_writel(mmu, MMMU_BYPASS_END_OFFSET, 0);
+-
+-		/*
+-		 * A default (error) page is used to catch illegal reads/writes.
+-		 */
+-		default_page_pfn = virt_to_phys(mydomain->default_page) >>
+-				   IOMMU_PAGE_SHIFT;
+-		bcm2712_iommu_writel(mmu, MMMU_ILLEGAL_ADR_OFFSET,
+-				     MMMU_ILLEGAL_ADR_ENABLE |
+-					     default_page_pfn);
+-
+-		ret = bcm2712_iommu_clear_and_enable(mmu);
++		ret = bcm2712_iommu_hw_attach(mmu, mydomain);
+ 		if (ret) {
+ 			bcm2712_iommu_writel(mmu, MMMU_CTRL_OFFSET, 0);
+ 			mmu->domain = NULL;
+@@ -472,6 +481,34 @@
+ 	{ /* sentinel */ }
+ };
+ 
++static int bcm2712_iommu_suspend(struct device *dev)
++{
++	struct bcm2712_iommu *mmu = dev_get_drvdata(dev);
++
++	bcm2712_iommu_writel(mmu, MMMU_CTRL_OFFSET, 0); /* disable the MMU */
++
++	return 0;
++}
++
++static int bcm2712_iommu_resume(struct device *dev)
++{
++	struct bcm2712_iommu *mmu = dev_get_drvdata(dev);
++
++	scoped_guard(spinlock_irqsave, &mmu->hw_lock) {
++		bcm2712_iommu_hw_init(mmu);
++
++		/* Re-apply the active domain's translation setup */
++		if (mmu->domain)
++			bcm2712_iommu_hw_attach(mmu, mmu->domain);
++	}
++
++	return 0;
++}
++
++static const struct dev_pm_ops bcm2712_iommu_pm_ops = {
++	LATE_SYSTEM_SLEEP_PM_OPS(bcm2712_iommu_suspend, bcm2712_iommu_resume)
++};
++
+ static int bcm2712_iommu_init_cache(struct bcm2712_iommu *mmu,
+ 				    struct platform_device *pdev)
+ {
+@@ -519,7 +556,7 @@
+ 		return ret;
+ 
+ 	platform_set_drvdata(pdev, mmu);
+-	bcm2712_iommu_init(mmu);
++	bcm2712_iommu_hw_init(mmu);
+ 
+ 	ret = iommu_device_sysfs_add(&mmu->iommu, dev, NULL, "%s",
+ 				     dev_name(dev));
+@@ -539,6 +576,7 @@
+ 	.driver	= {
+ 		.name		     = "bcm2712-iommu",
+ 		.of_match_table	     = bcm2712_iommu_of_match,
++		.pm		     = pm_sleep_ptr(&bcm2712_iommu_pm_ops),
+ 		.suppress_bind_attrs = true,
+ 	},
+ 	.probe	= bcm2712_iommu_probe,

@@ -16,7 +16,7 @@ Signed-off-by: Jonathan Lemon <jonathan.lemon@gmail.com>
 
 --- a/drivers/net/phy/broadcom.c
 +++ b/drivers/net/phy/broadcom.c
-@@ -1519,8 +1519,14 @@ static struct phy_driver broadcom_driver
+@@ -1537,8 +1537,14 @@
  	PHY_ID_MATCH_EXACT(PHY_ID_BCM54213PE),
  	.name		= "Broadcom BCM54213PE",
  	/* PHY_GBIT_FEATURES */

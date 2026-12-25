@@ -47,7 +47,7 @@ Signed-off-by: Alberto Solavagione <albertosolavagione30@gmail.com>
 
 --- a/drivers/clk/bcm/clk-bcm2835.c
 +++ b/drivers/clk/bcm/clk-bcm2835.c
-@@ -2324,8 +2324,15 @@ static int bcm2835_clk_probe(struct plat
+@@ -2322,8 +2322,15 @@
  	if (ret)
  		return ret;
  
@@ -64,7 +64,7 @@ Signed-off-by: Alberto Solavagione <albertosolavagione30@gmail.com>
  }
  
  static const struct cprman_plat_data cprman_bcm2835_plat_data = {
-@@ -2351,7 +2358,15 @@ static struct platform_driver bcm2835_cl
+@@ -2349,7 +2356,15 @@
  	.probe          = bcm2835_clk_probe,
  };
  

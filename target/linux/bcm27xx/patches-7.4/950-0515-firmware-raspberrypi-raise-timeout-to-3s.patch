@@ -64,7 +64,7 @@ Signed-off-by: Etienne Buira <etienne.buira@free.fr>
 
 --- a/drivers/firmware/raspberrypi.c
 +++ b/drivers/firmware/raspberrypi.c
-@@ -61,7 +61,7 @@ rpi_firmware_transaction(struct rpi_firm
+@@ -62,7 +62,7 @@
  	reinit_completion(&fw->c);
  	ret = mbox_send_message(fw->chan, &message);
  	if (ret >= 0) {

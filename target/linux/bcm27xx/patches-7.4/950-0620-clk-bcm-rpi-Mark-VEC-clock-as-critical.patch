@@ -12,11 +12,12 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
 
 --- a/drivers/clk/bcm/clk-raspberrypi.c
 +++ b/drivers/clk/bcm/clk-raspberrypi.c
-@@ -162,6 +162,7 @@ raspberrypi_clk_variants[RPI_FIRMWARE_NU
- 	[RPI_FIRMWARE_VEC_CLK_ID] = {
- 		.export = true,
- 		.minimize = true,
-+		.flags = CLK_IS_CRITICAL,
+@@ -167,7 +167,7 @@
+ 		 * lockup in RPi 3B. Therefore, make sure it's left enabled
+ 		 * during boot.
+ 		 */
+-		.flags = CLK_IGNORE_UNUSED,
++		.flags = CLK_IS_CRITICAL | CLK_IGNORE_UNUSED,
  	},
  	[RPI_FIRMWARE_DISP_CLK_ID] = {
  		.export = true,

@@ -26,15 +26,14 @@ Signed-off-by: Jonathan Bell <jonathan@raspberrypi.com>
 
 --- a/drivers/usb/host/xhci-ring.c
 +++ b/drivers/usb/host/xhci-ring.c
-@@ -754,9 +754,9 @@ static int xhci_move_dequeue_past_td(str
+@@ -714,8 +714,9 @@
  	}
  
  	if ((ep->ep_state & SET_DEQ_PENDING)) {
--		xhci_warn(xhci, "Set TR Deq already pending, don't submit for 0x%pad\n",
--			  &addr);
+-		xhci_warn(xhci, "Set TR Deq already pending\n");
 -		return -EBUSY;
 +		xhci_warn(xhci, "WARN A Set TR Deq Ptr command is pending for slot %u ep %u\n",
-+			  slot_id, ep_index);
++			  ep->vdev->slot_id, ep->ep_index);
 +		ep->ep_state &= ~SET_DEQ_PENDING;
  	}
  

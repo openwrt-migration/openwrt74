@@ -14,7 +14,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
 
 --- a/drivers/gpu/drm/vc4/vc4_dsi.c
 +++ b/drivers/gpu/drm/vc4/vc4_dsi.c
-@@ -928,6 +928,21 @@ static void vc4_dsi_bridge_pre_enable(st
+@@ -929,6 +929,21 @@
  			"Failed to set phy clock to %ld: %d\n", phy_clock, ret);
  	}
  
@@ -36,7 +36,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	/* Reset the DSI and all its fifos. */
  	DSI_PORT_WRITE(CTRL,
  		       DSI_CTRL_SOFT_RESET_CFG |
-@@ -986,21 +1001,6 @@ static void vc4_dsi_bridge_pre_enable(st
+@@ -987,21 +1002,6 @@
  		mdelay(1);
  	}
  

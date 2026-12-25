@@ -28,8 +28,8 @@ Branch: rpi-5.10.y
  .../vc04_services/vchiq-mmal/mmal-vchiq.h     |  1 +
  4 files changed, 71 insertions(+), 3 deletions(-)
 
---- a/drivers/staging/vc04_services/vchiq-mmal/Kconfig
-+++ b/drivers/staging/vc04_services/vchiq-mmal/Kconfig
+--- a/drivers/platform/raspberrypi/vchiq-mmal/Kconfig
++++ b/drivers/platform/raspberrypi/vchiq-mmal/Kconfig
 @@ -1,6 +1,7 @@
  config BCM2835_VCHIQ_MMAL
  	tristate "BCM2835 MMAL VCHIQ service"
@@ -39,9 +39,9 @@ Branch: rpi-5.10.y
  	help
  	  Enables the MMAL API over VCHIQ interface as used for the
  	  majority of the multimedia services on VideoCore.
---- a/drivers/staging/vc04_services/vchiq-mmal/mmal-common.h
-+++ b/drivers/staging/vc04_services/vchiq-mmal/mmal-common.h
-@@ -50,6 +50,10 @@ struct mmal_buffer {
+--- a/drivers/platform/raspberrypi/vchiq-mmal/mmal-common.h
++++ b/drivers/platform/raspberrypi/vchiq-mmal/mmal-common.h
+@@ -50,6 +50,10 @@
  
  	struct mmal_msg_context *msg_context;
  
@@ -52,22 +52,22 @@ Branch: rpi-5.10.y
  	u32 cmd;		/* MMAL command. 0=data. */
  	unsigned long length;
  	u32 mmal_flags;
---- a/drivers/staging/vc04_services/vchiq-mmal/mmal-vchiq.c
-+++ b/drivers/staging/vc04_services/vchiq-mmal/mmal-vchiq.c
-@@ -28,9 +28,12 @@
- #include "../include/linux/raspberrypi/vchiq.h"
- #include "../interface/vchiq_arm/vchiq_arm.h"
+--- a/drivers/platform/raspberrypi/vchiq-mmal/mmal-vchiq.c
++++ b/drivers/platform/raspberrypi/vchiq-mmal/mmal-vchiq.c
+@@ -29,9 +29,12 @@
+ #include <linux/raspberrypi/vchiq_arm.h>
+ 
  #include "mmal-common.h"
 +#include "mmal-parameters.h"
  #include "mmal-vchiq.h"
  #include "mmal-msg.h"
  
-+#include "../vc-sm-cma/vc_sm_knl.h"
++#include "../../../staging/vc04_services/vc-sm-cma/vc_sm_knl.h"
 +
  /*
   * maximum number of components supported.
   * This matches the maximum permitted by default on the VPU
-@@ -417,8 +420,13 @@ buffer_from_host(struct vchiq_mmal_insta
+@@ -418,8 +421,13 @@
  
  	/* buffer header */
  	m.u.buffer_from_host.buffer_header.cmd = 0;
@@ -83,7 +83,7 @@ Branch: rpi-5.10.y
  	m.u.buffer_from_host.buffer_header.alloc_size = buf->buffer_size;
  	if (port->type == MMAL_PORT_TYPE_OUTPUT) {
  		m.u.buffer_from_host.buffer_header.length = 0;
-@@ -584,6 +592,22 @@ static void buffer_to_host_cb(struct vch
+@@ -585,6 +593,22 @@
  
  		msg_context->u.bulk.status = msg->h.status;
  
@@ -106,7 +106,7 @@ Branch: rpi-5.10.y
  	} else if (msg->u.buffer_from_host.buffer_header.length == 0) {
  		/* empty buffer */
  		if (msg->u.buffer_from_host.buffer_header.flags &
-@@ -1530,6 +1554,9 @@ int vchiq_mmal_port_parameter_set(struct
+@@ -1531,6 +1555,9 @@
  
  	mutex_unlock(&instance->vchiq_mutex);
  
@@ -116,7 +116,7 @@ Branch: rpi-5.10.y
  	return ret;
  }
  EXPORT_SYMBOL_GPL(vchiq_mmal_port_parameter_set);
-@@ -1698,6 +1725,31 @@ int vchiq_mmal_submit_buffer(struct vchi
+@@ -1699,6 +1726,31 @@
  	unsigned long flags = 0;
  	int ret;
  
@@ -148,7 +148,7 @@ Branch: rpi-5.10.y
  	ret = buffer_from_host(instance, port, buffer);
  	if (ret == -EINVAL) {
  		/* Port is disabled. Queue for when it is enabled. */
-@@ -1731,6 +1783,16 @@ int mmal_vchi_buffer_cleanup(struct mmal
+@@ -1732,6 +1784,16 @@
  		release_msg_context(msg_context);
  	buf->msg_context = NULL;
  
@@ -165,9 +165,9 @@ Branch: rpi-5.10.y
  	return 0;
  }
  EXPORT_SYMBOL_GPL(mmal_vchi_buffer_cleanup);
---- a/drivers/staging/vc04_services/vchiq-mmal/mmal-vchiq.h
-+++ b/drivers/staging/vc04_services/vchiq-mmal/mmal-vchiq.h
-@@ -49,6 +49,7 @@ typedef void (*vchiq_mmal_buffer_cb)(str
+--- a/drivers/platform/raspberrypi/vchiq-mmal/mmal-vchiq.h
++++ b/drivers/platform/raspberrypi/vchiq-mmal/mmal-vchiq.h
+@@ -49,6 +49,7 @@
  
  struct vchiq_mmal_port {
  	bool enabled;

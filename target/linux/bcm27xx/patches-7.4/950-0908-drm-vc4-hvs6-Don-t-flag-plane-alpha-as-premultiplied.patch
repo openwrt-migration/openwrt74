@@ -22,7 +22,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
 
 --- a/drivers/gpu/drm/vc4/vc4_plane.c
 +++ b/drivers/gpu/drm/vc4/vc4_plane.c
-@@ -1333,7 +1333,8 @@ static u32 vc4_hvs5_get_alpha_blend_mode
+@@ -1327,7 +1327,8 @@
  		}
  	case VC4_GEN_6_D:
  		/* 2712-D configures fixed alpha mode in CTL0 */

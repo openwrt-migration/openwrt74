@@ -18,7 +18,7 @@ Signed-off-by: Peter Bailey <peter.bailey@raspberrypi.com>
 
 --- a/drivers/nvme/host/pci.c
 +++ b/drivers/nvme/host/pci.c
-@@ -19,6 +19,7 @@
+@@ -20,6 +20,7 @@
  #include <linux/module.h>
  #include <linux/mutex.h>
  #include <linux/nodemask.h>
@@ -26,7 +26,7 @@ Signed-off-by: Peter Bailey <peter.bailey@raspberrypi.com>
  #include <linux/once.h>
  #include <linux/pci.h>
  #include <linux/suspend.h>
-@@ -3576,6 +3577,10 @@ static struct nvme_dev *nvme_pci_alloc_d
+@@ -4075,6 +4076,10 @@
  			 "platform quirk: setting simple suspend\n");
  		quirks |= NVME_QUIRK_SIMPLE_SUSPEND;
  	}
@@ -34,6 +34,6 @@ Signed-off-by: Peter Bailey <peter.bailey@raspberrypi.com>
 +	if (!(quirks & NVME_QUIRK_FORCE_NO_SIMPLE_SUSPEND) &&
 +	    of_machine_is_compatible("brcm,bcm2712"))
 +		quirks |= NVME_QUIRK_SIMPLE_SUSPEND;
- 	ret = nvme_init_ctrl(&dev->ctrl, &pdev->dev, &nvme_pci_ctrl_ops,
- 			     quirks);
- 	if (ret)
+ 	qentry = detect_dynamic_quirks(pdev);
+ 	if (qentry) {
+ 		quirks |= qentry->enabled_quirks;
