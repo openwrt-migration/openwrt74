@@ -293,7 +293,7 @@ static int __init ltq_msi_pic_of_init(struct device_node *node,
 		goto err_unmap;
 	}
 
-	priv->msi_domain = pci_msi_create_irq_domain(of_fwnode_handle(node),
+	priv->msi_domain = msi_create_irq_domain(of_fwnode_handle(node),
 						     &ltq_msi_pic_domain_info,
 						     priv->inner_domain);
 	if (!priv->msi_domain) {
