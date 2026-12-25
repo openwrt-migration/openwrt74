@@ -25,7 +25,7 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
 
 --- a/drivers/net/ethernet/cortina/gemini.c
 +++ b/drivers/net/ethernet/cortina/gemini.c
-@@ -2391,7 +2391,7 @@ static void gemini_port_remove(struct ge
+@@ -2390,7 +2390,7 @@
  		phy_disconnect(port->netdev->phydev);
  		unregister_netdev(port->netdev);
  	}
@@ -34,7 +34,7 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
  	geth_cleanup_freeq(port->geth);
  }
  
-@@ -2518,25 +2518,19 @@ static int gemini_ethernet_port_probe(st
+@@ -2517,25 +2517,19 @@
  	port->irq = irq;
  
  	/* Clock the port */
@@ -67,7 +67,7 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
  	reset_control_reset(port->reset);
  	usleep_range(100, 500);
  
-@@ -2597,24 +2591,20 @@ static int gemini_ethernet_port_probe(st
+@@ -2596,24 +2590,20 @@
  					port_names[port->id],
  					port);
  	if (ret)

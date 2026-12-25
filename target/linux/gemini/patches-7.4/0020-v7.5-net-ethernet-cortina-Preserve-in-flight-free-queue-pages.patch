@@ -109,7 +109,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  #include <linux/cache.h>
  #include <linux/interrupt.h>
  #include <linux/reset.h>
-@@ -89,11 +91,13 @@ MODULE_PARM_DESC(debug, "Debug level (0=
+@@ -89,11 +91,13 @@
  /**
   * struct gmac_queue_page - page buffer per-page info
   * @page: the page struct
@@ -124,7 +124,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  };
  
  struct gmac_txq {
-@@ -170,6 +174,7 @@ struct gemini_ethernet {
+@@ -170,6 +174,7 @@
  	struct gmac_queue_page	*freeq_pages;
  	struct xarray	freeq_mappings;
  	unsigned int	num_freeq_pages;
@@ -132,7 +132,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	spinlock_t	freeq_lock; /* Locks queue from reentrance */
  };
  
-@@ -768,15 +773,32 @@ geth_freeq_mapping_index(const struct ge
+@@ -768,15 +773,32 @@
  	return (unsigned long)(mapping >> geth->freeq_frag_order);
  }
  
@@ -168,7 +168,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	struct page *page;
  	bool valid;
  
-@@ -784,7 +806,7 @@ static struct page *geth_freeq_lookup(st
+@@ -784,7 +806,7 @@
  
  	spin_lock_irqsave(&geth->freeq_lock, flags);
  	gpage = xa_load(&geth->freeq_mappings, index);
@@ -177,7 +177,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  		goto err_unlock;
  
  	page = gpage->page;
-@@ -795,6 +817,21 @@ static struct page *geth_freeq_lookup(st
+@@ -795,6 +817,21 @@
  	if (!valid)
  		goto err_unlock;
  
@@ -199,7 +199,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	*page_offs = mapping - page_mapping;
  	spin_unlock_irqrestore(&geth->freeq_lock, flags);
  	return page;
-@@ -841,7 +878,7 @@ static void gmac_cleanup_rxq(struct net_
+@@ -841,7 +878,7 @@
  		if (!mapping)
  			continue;
  
@@ -208,7 +208,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  		if (!page) {
  			dev_err(geth->dev, "could not find page\n");
  			continue;
-@@ -854,32 +891,22 @@ static void gmac_cleanup_rxq(struct net_
+@@ -854,32 +891,22 @@
  			  port->rxq_ring, port->rxq_dma_base);
  }
  
@@ -246,7 +246,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	}
  	if (page_mapping > U32_MAX - (PAGE_SIZE - 1)) {
  		dev_err_ratelimited(geth->dev,
-@@ -887,9 +914,35 @@ static struct page *geth_freeq_alloc_map
+@@ -887,9 +914,35 @@
  		dma_unmap_single(geth->dev, page_mapping, PAGE_SIZE,
  				 DMA_FROM_DEVICE);
  		put_page(page);
@@ -283,7 +283,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	/* The assign the page mapping (physical address) to the buffer address
  	 * in the hardware queue. PAGE_SHIFT on ARM is 12 (1 page is 4096 bytes,
  	 * 4k), and the default RX frag order is 11 (fragments are up 20 2048
-@@ -899,8 +952,11 @@ static struct page *geth_freeq_alloc_map
+@@ -899,8 +952,11 @@
  	frag_len = 1 << geth->freeq_frag_order; /* Usually 2048 */
  	fpp_order = PAGE_SHIFT - geth->freeq_frag_order;
  	fragments = 1 << fpp_order;
@@ -296,7 +296,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	for (i = 0; i < fragments; i++) {
  		mapping = page_mapping + i * frag_len;
  		ret = xa_insert(&geth->freeq_mappings,
-@@ -909,33 +965,22 @@ static struct page *geth_freeq_alloc_map
+@@ -909,33 +965,22 @@
  		if (ret)
  			goto err_mappings;
  	}
@@ -340,7 +340,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  
  err_mappings:
  	while (i--) {
-@@ -943,88 +988,147 @@ err_mappings:
+@@ -943,88 +988,147 @@
  		xa_erase(&geth->freeq_mappings,
  			 geth_freeq_mapping_index(geth, mapping));
  	}
@@ -534,12 +534,11 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	geth->freeq_ring = dma_alloc_coherent(geth->dev,
  		sizeof(*geth->freeq_ring) << geth->freeq_order,
  		&geth->freeq_dma_base, GFP_KERNEL);
-@@ -1036,28 +1140,22 @@ static int geth_setup_freeq(struct gemin
+@@ -1036,27 +1140,22 @@
  	}
  
  	/* Allocate page metadata referenced by the mapping index */
--	geth->freeq_pages = kcalloc(pages, sizeof(*geth->freeq_pages),
--				    GFP_KERNEL);
+-	geth->freeq_pages = kzalloc_objs(*geth->freeq_pages, pages);
 +	geth->freeq_pages = kzalloc_objs(*geth->freeq_pages, page_slots);
  	if (!geth->freeq_pages)
  		goto err_freeq;
@@ -572,7 +571,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  
  	qt.bits32 = readl(geth->base + GLOBAL_QUEUE_THRESHOLD_REG);
  	qt.bits.swfq_empty = 32;
-@@ -1070,18 +1168,13 @@ static int geth_setup_freeq(struct gemin
+@@ -1069,18 +1168,13 @@
  
  	return 0;
  
@@ -598,7 +597,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	kfree(geth->freeq_pages);
  	geth->freeq_pages = NULL;
  	geth->num_freeq_pages = 0;
-@@ -1099,11 +1192,6 @@ err_freeq:
+@@ -1098,11 +1192,6 @@
   */
  static void geth_cleanup_freeq(struct gemini_ethernet *geth)
  {
@@ -610,7 +609,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	if (!geth->freeq_ring)
  		return;
  
-@@ -1111,17 +1199,10 @@ static void geth_cleanup_freeq(struct ge
+@@ -1110,17 +1199,10 @@
  	       geth->base + GLOBAL_SWFQ_RWPTR_REG + 2);
  	writel(0, geth->base + GLOBAL_SW_FREEQ_BASE_SIZE_REG);
  
@@ -631,7 +630,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	kfree(geth->freeq_pages);
  	geth->freeq_pages = NULL;
  	geth->num_freeq_pages = 0;
-@@ -1161,7 +1242,9 @@ static int geth_resize_freeq(struct gemi
+@@ -1160,7 +1242,9 @@
  	struct net_device *netdev = port->netdev;
  	struct gemini_ethernet_port *other_port;
  	struct net_device *other_netdev;
@@ -641,7 +640,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	unsigned int new_order;
  	u16 rptr;
  	int ret;
-@@ -1177,9 +1260,7 @@ static int geth_resize_freeq(struct gemi
+@@ -1176,9 +1260,7 @@
  	else
  		other_port = geth->port0;
  	other_netdev = other_port ? other_port->netdev : NULL;
@@ -652,7 +651,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  
  	new_size = 1 << (port->rxq_order + 1);
  	netdev_dbg(netdev, "port %d size: %d order %d\n",
-@@ -1201,8 +1282,19 @@ static int geth_resize_freeq(struct gemi
+@@ -1200,8 +1282,19 @@
  	new_order = max_t(unsigned int, new_order, fls(rptr));
  	dev_dbg(geth->dev, "set shared queue to size %d order %d\n",
  		new_size, new_order);
@@ -674,7 +673,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  
  	disable_irq(geth->port1->irq);
  	geth_set_freeq_irq(geth, false);
-@@ -1629,7 +1721,7 @@ static unsigned int gmac_rx(struct net_d
+@@ -1628,7 +1721,7 @@
  			goto err_drop;
  		}
  
@@ -683,7 +682,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  		if (!page) {
  			dev_err_ratelimited(geth->dev,
  					    "could not find mapping\n");
-@@ -1726,7 +1818,7 @@ static int gmac_napi_poll(struct napi_st
+@@ -1725,7 +1818,7 @@
  	port->freeq_refill += freeq_consumed;
  	if (port->freeq_refill > freeq_threshold) {
  		port->freeq_refill -= freeq_threshold;
@@ -692,7 +691,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	}
  
  	if (!reschedule && received < budget &&
-@@ -1981,10 +2073,7 @@ static int gmac_open(struct net_device *
+@@ -1980,10 +2073,7 @@
  	phy_start(netdev->phydev);
  
  	err = geth_resize_freeq(port);
@@ -704,7 +703,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  		netdev_err(netdev, "could not resize freeq\n");
  		goto err_stop_phy;
  	}
-@@ -2343,14 +2432,20 @@ static int gmac_set_ringparam(struct net
+@@ -2342,14 +2432,20 @@
  			      struct netlink_ext_ack *extack)
  {
  	struct gemini_ethernet_port *port = netdev_priv(netdev);
@@ -725,7 +724,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	}
  	if (rp->tx_pending) {
  		port->txq_order = min(15, ilog2(rp->tx_pending - 1) + 1);
-@@ -2456,7 +2551,7 @@ static irqreturn_t gemini_port_irq_threa
+@@ -2455,7 +2551,7 @@
  
  	geth = port->geth;
  	/* The queue is half empty so refill it */
