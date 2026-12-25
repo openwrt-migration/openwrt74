@@ -51,7 +51,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 
 --- a/drivers/media/platform/rockchip/rkisp2/Makefile
 +++ b/drivers/media/platform/rockchip/rkisp2/Makefile
-@@ -7,7 +7,8 @@ rockchip-isp2-y := rkisp2-capture.o \
+@@ -7,7 +7,8 @@
             rkisp2-isp.o \
             rkisp2-params.o \
  	   rkisp2-resizer.o \
@@ -63,7 +63,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
 --- a/drivers/media/platform/rockchip/rkisp2/rkisp2-capture.c
 +++ b/drivers/media/platform/rockchip/rkisp2/rkisp2-capture.c
-@@ -912,6 +912,8 @@ static void rkisp2_cap_stream_enable(str
+@@ -912,6 +912,8 @@
  	if (!other->is_streaming) {
  		u32 reg;
  
@@ -72,7 +72,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  		/* Force cfg update.  */
  		reg = rkisp2_read(rkisp2, RKISP2_CIF_MI_INIT)
  		    & RKISP2_CIF_MI_INIT_MP_OUTPUT_MASK;
-@@ -968,7 +970,7 @@ static void rkisp2_pipeline_stream_disab
+@@ -968,7 +970,7 @@
  	 * If the other capture is streaming, isp and sensor nodes shouldn't
  	 * be disabled, skip them.
  	 */
@@ -91,7 +91,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  #include <linux/media/rockchip/rkisp2-config.h>
  #include <media/media-device.h>
  #include <media/media-entity.h>
-@@ -149,6 +150,7 @@ enum rkisp2_feature {
+@@ -149,6 +150,7 @@
   * @features: bitmask of rkisp2_feature features implemented by the ISP
   * @max_width: maximum input frame width
   * @max_height: maximum input frame height
@@ -99,7 +99,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
   *
   * This structure contains information about the ISP specific to a particular
   * ISP model, version, or integration in a particular SoC.
-@@ -162,6 +164,7 @@ struct rkisp2_info {
+@@ -162,6 +164,7 @@
  	unsigned int features;
  	unsigned int max_width;
  	unsigned int max_height;
@@ -107,7 +107,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  };
  
  /*
-@@ -205,11 +208,13 @@ struct rkisp2_vdev_node {
+@@ -205,11 +208,13 @@
   * @vb:		vb2 buffer
   * @queue:	entry of the buffer in the queue
   * @buff_addr:	dma addresses of each plane, used only by the capture devices: selfpath, mainpath
@@ -121,7 +121,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  };
  
  /*
-@@ -274,6 +279,10 @@ struct rkisp2_dmarx_chan {
+@@ -274,6 +279,10 @@
  	const struct rkisp2_rawrd_cfg *cfg;
  	enum rkisp2_rawrd_id id;
  	bool streaming;
@@ -132,7 +132,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  };
  
  struct rkisp2_dmarx {
-@@ -281,6 +290,14 @@ struct rkisp2_dmarx {
+@@ -281,6 +290,14 @@
  	unsigned int num_chans;
  };
  
@@ -147,7 +147,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  /*
   * struct rkisp2_capture - ISP capture video device
   *
-@@ -470,6 +487,7 @@ struct rkisp2_debug {
+@@ -470,6 +487,7 @@
   * @resizer_devs:  resizer sub-devices
   * @capture_devs:  capture devices
   * @dmarx:	   ISP memory read device
@@ -155,7 +155,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
   * @params:	   ISP parameters metadata output device
   * @stats:	   ISP statistics metadata capture device
   * @pipe:	   media pipeline
-@@ -496,6 +514,7 @@ struct rkisp2_device {
+@@ -496,6 +514,7 @@
  	struct rkisp2_resizer resizer_devs[2];
  	struct rkisp2_capture capture_devs[2];
  	struct rkisp2_dmarx dmarx;
@@ -163,7 +163,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	struct rkisp2_params params;
  	struct rkisp2_stats stats;
  	struct media_pipeline pipe;
-@@ -603,6 +622,7 @@ irqreturn_t rkisp2_capture_isr(int irq,
+@@ -603,6 +622,7 @@
  irqreturn_t rkisp2_mipi_isr(int irq, void *ctx);
  void rkisp2_dmarx_isr(struct rkisp2_device *rkisp2);
  bool rkisp2_dmarx_input_idle(struct rkisp2_device *rkisp2);
@@ -171,7 +171,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  void rkisp2_params_isr(struct rkisp2_params *params);
  irqreturn_t rkisp2_stats_isr_eof(struct rkisp2_stats *stats);
  
-@@ -614,6 +634,23 @@ int rkisp2_isp_register(struct rkisp2_de
+@@ -614,6 +634,23 @@
  void rkisp2_isp_unregister(struct rkisp2_device *rkisp2);
  int rkisp2_dmarx_register(struct rkisp2_device *rkisp2);
  void rkisp2_dmarx_unregister(struct rkisp2_device *rkisp2);
@@ -197,7 +197,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  void rkisp2_params_unregister(struct rkisp2_device *rkisp2);
 --- a/drivers/media/platform/rockchip/rkisp2/rkisp2-debug.c
 +++ b/drivers/media/platform/rockchip/rkisp2/rkisp2-debug.c
-@@ -31,7 +31,7 @@ struct rkisp2_debug_register {
+@@ -31,7 +31,7 @@
  }
  
  /* Keep this up-to-date when adding new registers. */
@@ -206,7 +206,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  static int rkisp2_debug_dump_regs(struct rkisp2_device *rkisp2,
  				  struct seq_file *m, unsigned int offset,
-@@ -103,6 +103,24 @@ static int rkisp2_debug_dump_isp_regs_sh
+@@ -103,6 +103,24 @@
  }
  DEFINE_SHOW_ATTRIBUTE(rkisp2_debug_dump_isp_regs);
  
@@ -231,7 +231,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  static int rkisp2_debug_dump_mi_mp_show(struct seq_file *m, void *p)
  {
  	static const struct rkisp2_debug_register registers[] = {
-@@ -226,6 +244,8 @@ void rkisp2_debug_init(struct rkisp2_dev
+@@ -226,6 +244,8 @@
  			    &rkisp2_debug_dump_isp_regs_fops);
  	debugfs_create_file("mi_mp", 0444, regs_dir, rkisp2,
  			    &rkisp2_debug_dump_mi_mp_fops);
@@ -242,7 +242,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  void rkisp2_debug_cleanup(struct rkisp2_device *rkisp2)
 --- a/drivers/media/platform/rockchip/rkisp2/rkisp2-dev.c
 +++ b/drivers/media/platform/rockchip/rkisp2/rkisp2-dev.c
-@@ -115,7 +115,8 @@ static int rkisp2_create_links(struct rk
+@@ -115,7 +115,8 @@
  	for (i = 0; i < rkisp2->dmarx.num_chans; i++) {
  		struct media_entity *source =
  			&rkisp2->dmarx.chan[i].vnode.vdev.entity;
@@ -252,7 +252,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  		ret = media_create_pad_link(source, 0,
  					    &rkisp2->isp.sd.entity,
-@@ -150,6 +151,7 @@ static void rkisp2_entities_unregister(s
+@@ -150,6 +151,7 @@
  {
  	rkisp2_stats_unregister(rkisp2);
  	rkisp2_params_unregister(rkisp2);
@@ -260,7 +260,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	rkisp2_dmarx_unregister(rkisp2);
  	rkisp2_capture_devs_unregister(rkisp2);
  	rkisp2_isp_unregister(rkisp2);
-@@ -173,6 +175,10 @@ static int rkisp2_entities_register(stru
+@@ -173,6 +175,10 @@
  	if (ret)
  		goto error;
  
@@ -271,7 +271,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	ret = rkisp2_params_register(rkisp2);
  	if (ret)
  		goto error;
-@@ -227,6 +233,7 @@ static const struct rkisp2_info rv1126_i
+@@ -227,6 +233,7 @@
  		    RKISP2_FEATURE_RAWRD_CLK | RKISP2_FEATURE_RAWRD_RESET,
  	.max_width = 4416,
  	.max_height = 3312,
@@ -291,7 +291,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  static const struct rkisp2_dmarx_fmt rkisp2_rawrd_formats[] = {
  	{
  		.fourcc = V4L2_PIX_FMT_SRGGB8,
-@@ -332,19 +335,25 @@ void rkisp2_dmarx_isr(struct rkisp2_devi
+@@ -332,19 +335,25 @@
  		spin_lock(&chan->buf_lock);
  		done = chan->curr_buf;
  		chan->curr_buf = NULL;
@@ -319,7 +319,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  		dev_dbg(rkisp2->dev, "%s: %s buffer %pad done\n",
  			__func__, chan->cfg->name, &done->buff_addr[0]);
  	}
-@@ -391,36 +400,53 @@ static int rkisp2_rawrd_buf_init(struct
+@@ -391,36 +400,53 @@
  	return 0;
  }
  
@@ -386,7 +386,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	/*
  	 * TODO Use stream counter to stop/start all video nodes when all are
  	 * started / one is stopped
-@@ -428,6 +454,19 @@ static void rkisp2_rawrd_stop_streaming(
+@@ -428,6 +454,19 @@
  	 * writing 0 is ok for now
  	 */
  	rkisp2_write(rkisp2, MI_RD_CTRL2, 0);
@@ -406,7 +406,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  	v4l2_pipeline_pm_put(entity);
  	pm_runtime_put(rkisp2->dev);
-@@ -435,18 +474,41 @@ static void rkisp2_rawrd_stop_streaming(
+@@ -435,18 +474,41 @@
  	mutex_unlock(&rkisp2->stream_lock);
  }
  
@@ -450,7 +450,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	ret = video_device_pipeline_start(&chan->vnode.vdev, &rkisp2->pipe);
  	if (ret)
  		goto err_unlock;
-@@ -459,25 +521,7 @@ static int rkisp2_rawrd_start_streaming(
+@@ -459,25 +521,7 @@
  	if (ret)
  		goto err_pm_put;
  
@@ -477,7 +477,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  	mutex_unlock(&rkisp2->stream_lock);
  	return 0;
-@@ -492,6 +536,72 @@ err_unlock:
+@@ -492,6 +536,72 @@
  	return ret;
  }
  
@@ -550,7 +550,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  static const struct vb2_ops rkisp2_rawrd_vb2_ops = {
  	.queue_setup = rkisp2_rawrd_queue_setup,
  	.buf_prepare = rkisp2_rawrd_buf_prepare,
-@@ -691,6 +801,7 @@ int rkisp2_dmarx_register(struct rkisp2_
+@@ -691,6 +801,7 @@
  		chan->fmt_cnt = ARRAY_SIZE(rkisp2_rawrd_formats);
  		chan->id = i;
  		spin_lock_init(&chan->buf_lock);
@@ -569,7 +569,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  {
  	struct media_entity *entity = &isp->sd.entity;
  	struct media_link *link;
-@@ -50,8 +50,23 @@ static u16 rkisp2_isp_get_active_sink_pa
+@@ -50,8 +50,23 @@
  		}
  	}
  
@@ -594,7 +594,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  }
  
  /* ----------------------------------------------------------------------------
-@@ -662,41 +677,62 @@ static const struct v4l2_subdev_pad_ops
+@@ -663,41 +678,62 @@
   * Stream operations
   */
  
@@ -675,7 +675,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	}
  
  	isp->frame_sequence = -1;
-@@ -711,16 +747,25 @@ static int rkisp2_isp_s_stream(struct v4
+@@ -712,16 +748,25 @@
  	if (ret)
  		goto out_unlock;
  

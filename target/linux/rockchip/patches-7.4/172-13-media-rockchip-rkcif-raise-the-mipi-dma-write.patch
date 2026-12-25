@@ -21,7 +21,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 
 --- a/drivers/media/platform/rockchip/rkcif/rkcif-capture-mipi.c
 +++ b/drivers/media/platform/rockchip/rkcif/rkcif-capture-mipi.c
-@@ -37,7 +37,12 @@
+@@ -45,7 +45,12 @@
  #define RK3588_MIPI_CTRL0_CROP_EN     BIT(4)
  #define RK3588_MIPI_CTRL0_PARSE(type) ((type) << 1)
  
@@ -35,7 +35,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  #define RKCIF_MIPI_CTRL0_DT_ID(id)    ((id) << 10)
  #define RKCIF_MIPI_CTRL0_VC_ID(id)    ((id) << 8)
-@@ -1006,12 +1011,13 @@ static int rkcif_mipi_start_streaming(st
+@@ -1159,12 +1164,13 @@
  	rkcif_mipi_stream_write(stream, RKCIF_MIPI_CTRL1, ctrl1);
  	rkcif_mipi_stream_write(stream, RKCIF_MIPI_CTRL0, ctrl0);
  

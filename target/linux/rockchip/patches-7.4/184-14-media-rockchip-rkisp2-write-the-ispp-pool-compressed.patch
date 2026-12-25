@@ -27,7 +27,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 
 --- a/drivers/media/platform/rockchip/ispp/stream.c
 +++ b/drivers/media/platform/rockchip/ispp/stream.c
-@@ -1648,6 +1648,8 @@ static int start_isp(struct rkispp_devic
+@@ -1648,6 +1648,8 @@
  	cfg.buf_num = RKISPP_BUF_POOL_MAX;
  	cfg.width = w;
  	cfg.height = h;
@@ -38,7 +38,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  		cfg.buf[i].gain = vdev->pool[i].gain.dma_addr;
 --- a/drivers/media/platform/rockchip/rkisp2/rkisp2-capture.c
 +++ b/drivers/media/platform/rockchip/rkisp2/rkisp2-capture.c
-@@ -731,15 +731,16 @@ irqreturn_t rkisp2_capture_isr(int irq,
+@@ -731,15 +731,16 @@
  	if (!status)
  		return IRQ_NONE;
  
@@ -60,7 +60,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  		if (!cap->is_stopping) {
 --- a/drivers/media/platform/rockchip/rkisp2/rkisp2-common.h
 +++ b/drivers/media/platform/rockchip/rkisp2/rkisp2-common.h
-@@ -690,7 +690,7 @@ bool rkisp2_vicap_available(struct rkisp
+@@ -690,7 +690,7 @@
  bool rkisp2_isp_dma_linked(struct rkisp2_isp *isp);
  void rkisp2_ispp_pipe_iommu_map(struct rkisp2_isp *isp);
  void rkisp2_ispp_pipe_vstart(struct rkisp2_isp *isp);
@@ -71,7 +71,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  void rkisp2_vicap_drain(struct rkisp2_device *rkisp2);
 --- a/drivers/media/platform/rockchip/rkisp2/rkisp2-isp.c
 +++ b/drivers/media/platform/rockchip/rkisp2/rkisp2-isp.c
-@@ -789,17 +789,33 @@ static bool rkisp2_ispp_pipe_quick(struc
+@@ -790,17 +790,33 @@
  	return isp->ispp.cfg.work_mode & RKISP2_ISPP_WORK_QUICK;
  }
  
@@ -109,7 +109,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  }
  
  void rkisp2_ispp_pipe_vstart(struct rkisp2_isp *isp)
-@@ -823,7 +839,7 @@ void rkisp2_ispp_pipe_vstart(struct rkis
+@@ -824,7 +840,7 @@
  	spin_unlock_irqrestore(&isp->ispp.lock, flags);
  }
  
@@ -118,7 +118,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  {
  	const struct rkisp2_ispp_cfg *cfg = &isp->ispp.cfg;
  	unsigned long flags;
-@@ -845,6 +861,14 @@ void rkisp2_ispp_pipe_frame_end(struct r
+@@ -846,6 +862,14 @@
  				ktime_get_ns());
  }
  
@@ -133,7 +133,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  static void rkisp2_ispp_pipe_put(struct rkisp2_isp *isp, unsigned int idx)
  {
  	unsigned long flags;
-@@ -855,13 +879,13 @@ static void rkisp2_ispp_pipe_put(struct
+@@ -856,13 +880,13 @@
  	spin_unlock_irqrestore(&isp->ispp.lock, flags);
  }
  
@@ -150,7 +150,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	plane = cfg->width * cfg->height;
  	rkisp2_write(rkisp2, RKISP2_CIF_MI_MP_Y_SIZE_INIT, plane);
  	rkisp2_write(rkisp2, RKISP2_CIF_MI_MP_CB_SIZE_INIT, plane);
-@@ -870,8 +894,6 @@ static void rkisp2_ispp_pipe_mi_reload(s
+@@ -871,8 +895,6 @@
  	rkisp2_write(rkisp2, RKISP2_CIF_MI_MP_CB_OFFS_CNT_INIT, 0);
  	rkisp2_write(rkisp2, RKISP2_CIF_MI_MP_CR_OFFS_CNT_INIT, 0);
  
@@ -159,7 +159,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	mi_ctrl = rkisp2_read(rkisp2, RKISP2_CIF_MI_CTRL);
  	mi_ctrl &= ~RKISP2_MI_CTRL_MP_FMT_MASK;
  	mi_ctrl &= ~GENMASK(17, 16);
-@@ -890,6 +912,39 @@ static void rkisp2_ispp_pipe_mi_reload(s
+@@ -891,6 +913,39 @@
  		mi_ctrl |= RKISP2_CIF_MI_MP_PINGPONG_ENABLE;
  	}
  	rkisp2_write(rkisp2, RKISP2_CIF_MI_CTRL, mi_ctrl);
@@ -199,7 +199,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  	/* gain map write path */
  	rkisp2_write(rkisp2, MI_GAIN_WR_SIZE,
-@@ -914,10 +969,9 @@ static void rkisp2_ispp_pipe_mi_reload(s
+@@ -915,10 +970,9 @@
  	/* latched by the soft update the VICAP start does afterwards */
  	rkisp2_write(rkisp2, RKISP2_CIF_MI_INIT,
  		     RKISP2_CIF_MI_INIT_MP_OUTPUT_YUV422);
@@ -211,7 +211,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  }
  
  static int rkisp2_ispp_pipe_start(struct rkisp2_isp *isp)
-@@ -926,8 +980,6 @@ static int rkisp2_ispp_pipe_start(struct
+@@ -927,8 +981,6 @@
  	const struct rkisp2_ispp_cfg *cfg = &isp->ispp.cfg;
  	u32 val;
  
@@ -220,7 +220,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	if (!cfg->buf_num || cfg->buf_num > RKISP2_ISPP_BUF_MAX)
  		return -EINVAL;
  
-@@ -991,7 +1043,7 @@ static void rkisp2_ispp_pipe_stop(struct
+@@ -992,7 +1044,7 @@
  
  	rkisp2_write(rkisp2, RKISP2_CIF_MI_IMSC,
  		     rkisp2_read(rkisp2, RKISP2_CIF_MI_IMSC) &
@@ -229,7 +229,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  	rkisp2_write(rkisp2, MI_WR_CTRL2,
  		     rkisp2_read(rkisp2, MI_WR_CTRL2) &
-@@ -1020,22 +1072,20 @@ void rkisp2_ispp_pipe_iommu_map(struct r
+@@ -1021,22 +1073,20 @@
  	struct rkisp2_device *rkisp2 = isp->rkisp2;
  	const struct rkisp2_ispp_cfg *cfg = &isp->ispp.cfg;
  	struct iommu_domain *dom;
@@ -256,7 +256,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	for (i = 0; i < cfg->buf_num; i++) {
  		ret = iommu_map(dom, cfg->buf[i].pic_phys,
  				cfg->buf[i].pic_phys,
-@@ -1077,11 +1127,14 @@ static int rkisp2_ispp_set(struct rkisp2
+@@ -1078,11 +1128,14 @@
  		return -EBUSY;
  	}
  
@@ -298,7 +298,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  struct rkisp2_ispp_pool_buf {
  	/* semi-planar YUV422 picture: the Y plane, then the UV plane */
  	dma_addr_t pic;
-@@ -56,6 +64,9 @@ struct rkisp2_ispp_cfg {
+@@ -56,6 +64,9 @@
  	u8 buf_num;
  	u32 width;
  	u32 height;

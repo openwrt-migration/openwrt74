@@ -11,7 +11,7 @@
  	};
  
  	chosen {
-@@ -29,22 +33,19 @@
+@@ -29,21 +33,18 @@
  		pinctrl-names = "default";
  		pinctrl-0 = <&green_led>, <&heartbeat_led>;
  
@@ -22,7 +22,6 @@
  			function = LED_FUNCTION_POWER;
  			gpios = <&gpio0 RK_PA6 GPIO_ACTIVE_HIGH>;
 -			label = "rockpis:green:power";
- 			linux,default-trigger = "default-on";
  		};
  
 -		blue-led {

@@ -86,7 +86,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
-@@ -22344,6 +22344,7 @@ L:	linux-media@vger.kernel.org
+@@ -24438,6 +24438,7 @@
  L:	linux-rockchip@lists.infradead.org
  S:	Maintained
  F:	Documentation/devicetree/bindings/media/rockchip,rv1126-rkvenc.yaml
@@ -96,14 +96,14 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  M:	Luca Ceresoli <luca.ceresoli@bootlin.com>
 --- a/drivers/media/platform/rockchip/Kconfig
 +++ b/drivers/media/platform/rockchip/Kconfig
-@@ -7,3 +7,4 @@ source "drivers/media/platform/rockchip/
+@@ -7,3 +7,4 @@
  source "drivers/media/platform/rockchip/rkisp1/Kconfig"
  source "drivers/media/platform/rockchip/rkvdec/Kconfig"
  source "drivers/media/platform/rockchip/rkisp2/Kconfig"
 +source "drivers/media/platform/rockchip/rkvenc/Kconfig"
 --- a/drivers/media/platform/rockchip/Makefile
 +++ b/drivers/media/platform/rockchip/Makefile
-@@ -4,3 +4,4 @@ obj-y += rkcif/
+@@ -4,3 +4,4 @@
  obj-y += rkisp1/
  obj-y += rkvdec/
  obj-y += rkisp2/

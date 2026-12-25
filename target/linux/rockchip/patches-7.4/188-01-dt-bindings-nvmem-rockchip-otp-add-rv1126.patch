@@ -14,8 +14,8 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 
 --- a/Documentation/devicetree/bindings/nvmem/rockchip,otp.yaml
 +++ b/Documentation/devicetree/bindings/nvmem/rockchip,otp.yaml
-@@ -16,16 +16,17 @@ properties:
-       - rockchip,rk3308-otp
+@@ -19,16 +19,17 @@
+       - rockchip,rk3568-otp
        - rockchip,rk3576-otp
        - rockchip,rk3588-otp
 +      - rockchip,rv1126-otp
@@ -31,10 +31,10 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
    clock-names:
 -    minItems: 3
 +    minItems: 2
-     items:
-       - const: otp
-       - const: apb_pclk
-@@ -45,8 +46,6 @@ required:
+     maxItems: 4
+ 
+   resets:
+@@ -44,8 +45,6 @@
    - reg
    - clocks
    - clock-names
@@ -43,7 +43,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  allOf:
    - $ref: nvmem.yaml#
-@@ -54,6 +53,29 @@ allOf:
+@@ -53,6 +52,29 @@
  
    - if:
        properties:

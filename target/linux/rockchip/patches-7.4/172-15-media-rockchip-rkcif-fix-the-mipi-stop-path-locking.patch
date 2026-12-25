@@ -25,7 +25,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 
 --- a/drivers/media/platform/rockchip/rkcif/rkcif-capture-mipi.c
 +++ b/drivers/media/platform/rockchip/rkcif/rkcif-capture-mipi.c
-@@ -968,16 +968,13 @@ static int rkcif_mipi_start_streaming(st
+@@ -1116,16 +1116,13 @@
  	struct rkcif_interface *interface = stream->interface;
  	const struct rkcif_output_fmt *active_out_fmt;
  	const struct rkcif_mipi_match_data *match_data;
@@ -44,7 +44,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  	height = stream->pix.height;
  	width = stream->pix.width;
-@@ -995,6 +992,7 @@ static int rkcif_mipi_start_streaming(st
+@@ -1146,6 +1143,7 @@
  	int_mask |= RKCIF_MIPI_INT_FRAME1_END(stream->id);
  	int_mask |= rkcif_mipi_error_mask(interface);
  
@@ -52,7 +52,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	int_temp = rkcif_mipi_read(interface, RKCIF_MIPI_INTEN);
  	int_temp |= int_mask;
  	rkcif_mipi_write(interface, RKCIF_MIPI_INTEN, int_temp);
-@@ -1002,6 +1000,7 @@ static int rkcif_mipi_start_streaming(st
+@@ -1153,6 +1151,7 @@
  	int_temp = rkcif_mipi_read(interface, RKCIF_MIPI_INTSTAT);
  	int_temp &= ~int_mask;
  	rkcif_mipi_write(interface, RKCIF_MIPI_INTSTAT, int_temp);
@@ -60,7 +60,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  	rkcif_mipi_stream_write(stream, RKCIF_MIPI_FRAME0_VLW_Y, vlw);
  	rkcif_mipi_stream_write(stream, RKCIF_MIPI_FRAME1_VLW_Y, vlw);
-@@ -1019,20 +1018,14 @@ static int rkcif_mipi_start_streaming(st
+@@ -1172,20 +1171,14 @@
  				 RKCIF_MIPI_CTRL_WATER_LINE_25 |
  				 RKCIF_MIPI_CTRL_WATER_LINE_ENABLE);
  
@@ -83,7 +83,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  	rkcif_mipi_stream_write(stream, RKCIF_MIPI_CTRL0, 0);
  
-@@ -1041,6 +1034,7 @@ static void rkcif_mipi_stop_streaming(st
+@@ -1194,6 +1187,7 @@
  	int_mask |= RKCIF_MIPI_INT_FRAME0_END(stream->id);
  	int_mask |= RKCIF_MIPI_INT_FRAME1_END(stream->id);
  
@@ -91,7 +91,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	int_temp = rkcif_mipi_read(interface, RKCIF_MIPI_INTEN);
  	int_temp &= ~int_mask;
  	if (!(int_temp & RKCIF_MIPI_INT_ALL_END))
-@@ -1050,10 +1044,9 @@ static void rkcif_mipi_stop_streaming(st
+@@ -1203,10 +1197,9 @@
  	int_temp = rkcif_mipi_read(interface, RKCIF_MIPI_INTSTAT);
  	int_temp &= ~int_mask;
  	rkcif_mipi_write(interface, RKCIF_MIPI_INTSTAT, int_temp);
@@ -103,7 +103,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  }
  
  static void rkcif_mipi_set_crop(struct rkcif_stream *stream, u16 left, u16 top)
-@@ -1144,6 +1137,7 @@ int rkcif_mipi_register(struct rkcif_dev
+@@ -1297,6 +1290,7 @@
  		interface->in_fmts_num = ARRAY_SIZE(mipi_in_fmts);
  		interface->set_crop = rkcif_mipi_set_crop;
  		interface->streams_num = 0;
@@ -113,7 +113,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  			continue;
 --- a/drivers/media/platform/rockchip/rkcif/rkcif-common.h
 +++ b/drivers/media/platform/rockchip/rkcif/rkcif-common.h
-@@ -224,6 +224,9 @@ struct rkcif_interface {
+@@ -224,6 +224,9 @@
  	unsigned long error_count[RKCIF_MIPI_ERRORS_MAX];
  	unsigned long restarts;
  

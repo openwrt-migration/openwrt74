@@ -19,18 +19,18 @@ Signed-off-by: Vladislav Leonov <vlad@zlab.su>
 
 --- a/drivers/clk/rockchip/Makefile
 +++ b/drivers/clk/rockchip/Makefile
-@@ -18,7 +18,7 @@ clk-rockchip-y += gate-link.o
- clk-rockchip-$(CONFIG_RESET_CONTROLLER) += softrst.o
+@@ -19,7 +19,7 @@
  
  obj-$(CONFIG_CLK_PX30)          += clk-px30.o
+ obj-$(CONFIG_CLK_RV1103B)	+= clk-rv1103b.o
 -obj-$(CONFIG_CLK_RV1106)	+= clk-rv1106.o
 +obj-$(CONFIG_CLK_RV1106)	+= clk-rv1106.o rst-rv1106.o
  obj-$(CONFIG_CLK_RV110X)        += clk-rv1108.o
  obj-$(CONFIG_CLK_RV1126)        += clk-rv1126.o
- obj-$(CONFIG_CLK_RK3036)        += clk-rk3036.o
+ obj-$(CONFIG_CLK_RV1126B)	+= clk-rv1126b.o rst-rv1126b.o
 --- a/drivers/clk/rockchip/clk-rv1106.c
 +++ b/drivers/clk/rockchip/clk-rv1106.c
-@@ -1077,6 +1077,8 @@ static int __init clk_rv1106_probe(struc
+@@ -1077,6 +1077,8 @@
  					ARRAY_SIZE(rv1106_grf_clk_branches));
  	}
  
@@ -41,14 +41,14 @@ Signed-off-by: Vladislav Leonov <vlad@zlab.su>
  	rockchip_clk_of_add_provider(np, ctx);
 --- a/drivers/clk/rockchip/clk.h
 +++ b/drivers/clk/rockchip/clk.h
-@@ -1249,6 +1249,7 @@ static inline void rockchip_register_sof
+@@ -1392,6 +1392,7 @@
  	return rockchip_register_softrst_lut(np, NULL, num_regs, base, flags);
  }
  
 +void rv1106_rst_init(struct device_node *np, void __iomem *reg_base);
+ void rv1126b_rst_init(struct device_node *np, void __iomem *reg_base);
+ void rk3506_rst_init(struct device_node *np, void __iomem *reg_base);
  void rk3528_rst_init(struct device_node *np, void __iomem *reg_base);
- void rk3562_rst_init(struct device_node *np, void __iomem *reg_base);
- void rk3576_rst_init(struct device_node *np, void __iomem *reg_base);
 --- /dev/null
 +++ b/drivers/clk/rockchip/rst-rv1106.c
 @@ -0,0 +1,340 @@

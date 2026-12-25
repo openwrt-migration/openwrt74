@@ -96,7 +96,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
-@@ -22317,6 +22317,8 @@ L:	linux-media@vger.kernel.org
+@@ -24411,6 +24411,8 @@
  L:	linux-rockchip@lists.infradead.org
  S:	Maintained
  F:	Documentation/devicetree/bindings/media/rockchip-ispp.yaml
@@ -1320,7 +1320,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 +#endif
 --- /dev/null
 +++ b/drivers/media/platform/rockchip/ispp/ispp.c
-@@ -0,0 +1,464 @@
+@@ -0,0 +1,467 @@
 +// SPDX-License-Identifier: GPL-2.0
 +/*
 + * Rockchip ISPP subdev
@@ -1515,6 +1515,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 +}
 +
 +static int rkispp_sd_set_fmt(struct v4l2_subdev *sd,
++			     const struct v4l2_subdev_client_info *ci,
 +			     struct v4l2_subdev_state *state,
 +			     struct v4l2_subdev_format *fmt)
 +{
@@ -1543,6 +1544,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 +}
 +
 +static int rkispp_sd_get_selection(struct v4l2_subdev *sd,
++				   const struct v4l2_subdev_client_info *ci,
 +				   struct v4l2_subdev_state *state,
 +				   struct v4l2_subdev_selection *sel)
 +{
@@ -1571,6 +1573,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 +}
 +
 +static int rkispp_sd_set_selection(struct v4l2_subdev *sd,
++				   const struct v4l2_subdev_client_info *ci,
 +				   struct v4l2_subdev_state *state,
 +				   struct v4l2_subdev_selection *sel)
 +{

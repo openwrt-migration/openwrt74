@@ -37,7 +37,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 
 --- a/drivers/media/platform/rockchip/rkisp2/rkisp2-capture.c
 +++ b/drivers/media/platform/rockchip/rkisp2/rkisp2-capture.c
-@@ -757,8 +757,6 @@ irqreturn_t rkisp2_capture_isr(int irq,
+@@ -757,8 +757,6 @@
  		wake_up(&cap->done);
  	}
  
@@ -56,7 +56,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  struct regmap;
  
  /*
-@@ -114,6 +115,11 @@ enum rkisp2_isp_pad {
+@@ -114,6 +115,11 @@
   *
   * @RKISP2_FEATURE_DUAL_CROP: The ISP has the dual crop block at the resizer input
   * @RKISP2_FEATURE_ACK_FRM_PRO: SWS_CFG has the frame process acknowledge disable bit
@@ -68,7 +68,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
   *
   * The ISP features are stored in a bitmask in &rkisp2_info.features and allow
   * the driver to implement support for features present in some ISP versions
-@@ -122,6 +128,11 @@ enum rkisp2_isp_pad {
+@@ -122,6 +128,11 @@
  enum rkisp2_feature {
  	RKISP2_FEATURE_DUAL_CROP = BIT(0),
  	RKISP2_FEATURE_ACK_FRM_PRO = BIT(1),
@@ -80,7 +80,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  };
  
  #define rkisp2_has_feature(rkisp2, feature) \
-@@ -244,7 +255,6 @@ struct rkisp2_dmarx_fmt {
+@@ -244,7 +255,6 @@
  
  struct rkisp2_rawrd_cfg {
  	const char *name;
@@ -88,7 +88,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	u32 base_reg;
  	u32 length_reg;
  	u32 enable_mask;
-@@ -474,6 +484,8 @@ struct rkisp2_device {
+@@ -474,6 +484,8 @@
  	struct device *dev;
  	unsigned int clk_size;
  	struct clk_bulk_data clks[RKISP2_MAX_BUS_CLK];
@@ -97,7 +97,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	struct regmap *gasket;
  	unsigned int gasket_id;
  	struct v4l2_device v4l2_dev;
-@@ -589,7 +601,7 @@ const struct rkisp2_mbus_info *rkisp2_mb
+@@ -589,7 +601,7 @@
  irqreturn_t rkisp2_isp_isr(int irq, void *ctx);
  irqreturn_t rkisp2_capture_isr(int irq, void *ctx);
  irqreturn_t rkisp2_mipi_isr(int irq, void *ctx);
@@ -116,7 +116,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  #include <media/v4l2-fwnode.h>
  #include <media/v4l2-mc.h>
  #include <media/videobuf2-dma-contig.h>
-@@ -199,18 +200,43 @@ static const char * const rk3588_isp_clk
+@@ -199,18 +200,43 @@
  	"clk_core_vicap",
  };
  
@@ -161,7 +161,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	.max_width = 4672,
  	.max_height = 3504,
  };
-@@ -220,6 +246,10 @@ static const struct of_device_id rkisp2_
+@@ -220,6 +246,10 @@
  		.compatible = "rockchip,rk3588-isp",
  		.data = &rk3588_isp_info,
  	},
@@ -172,7 +172,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	{},
  };
  MODULE_DEVICE_TABLE(of, rkisp2_of_match);
-@@ -287,6 +317,13 @@ static int rkisp2_probe(struct platform_
+@@ -287,6 +317,13 @@
  	if (ret)
  		return ret;
  	rkisp2->clk_size = info->clk_size;
@@ -188,7 +188,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
 --- a/drivers/media/platform/rockchip/rkisp2/rkisp2-dmarx.c
 +++ b/drivers/media/platform/rockchip/rkisp2/rkisp2-dmarx.c
-@@ -81,7 +81,6 @@ static const struct rkisp2_dmarx_fmt rki
+@@ -81,7 +81,6 @@
  static const struct rkisp2_rawrd_cfg rkisp2_rawrd_cfgs[RKISP2_RAWRD_MAX] = {
  	[RKISP2_RAWRD0] = {
  		.name = RKISP2_RAWRD0_NAME,
@@ -196,7 +196,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  		.base_reg = MI_RAW2_RD_BASE,
  		.length_reg = MI_RAW2_RD_LENGTH,
  		.enable_mask = SW_CSI_RAW2_RD_EN_ORG,
-@@ -89,7 +88,6 @@ static const struct rkisp2_rawrd_cfg rki
+@@ -89,7 +88,6 @@
  	},
  	[RKISP2_RAWRD1] = {
  		.name = RKISP2_RAWRD1_NAME,
@@ -204,7 +204,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  		.base_reg = MI_RAW0_RD_BASE,
  		.length_reg = MI_RAW0_RD_LENGTH,
  		.enable_mask = SW_CSI_RAW0_RD_EN_ORG,
-@@ -97,7 +95,6 @@ static const struct rkisp2_rawrd_cfg rki
+@@ -97,7 +95,6 @@
  	},
  	[RKISP2_RAWRD2] = {
  		.name = RKISP2_RAWRD2_NAME,
@@ -212,7 +212,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  		.base_reg = MI_RAW1_RD_BASE,
  		.length_reg = MI_RAW1_RD_LENGTH,
  		.enable_mask = SW_CSI_RAW1_RD_EN_ORG,
-@@ -202,7 +199,8 @@ static int rkisp2_rawrd_try_fmt(struct r
+@@ -202,7 +199,8 @@
  				chan->rkisp2->info->max_height);
  
  	pix->plane_fmt[0].bytesperline = DIV_ROUND_UP(pix->width * fmt->bpp, 8);
@@ -222,7 +222,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  	return 0;
  }
-@@ -224,8 +222,9 @@ static void rkisp2_rawrd_select(struct r
+@@ -224,8 +222,9 @@
  
  	val |= SW_CSI_RAW_RD_CH_SEL(chan->cfg->channel_sel);
  	if (use_uncompress)
@@ -234,7 +234,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	rkisp2_write(rkisp2, CSI2RX_RAW_RD_CTRL, val);
  }
  
-@@ -318,19 +317,15 @@ bool rkisp2_dmarx_input_idle(struct rkis
+@@ -318,19 +317,15 @@
  	return streaming && idle;
  }
  
@@ -281,7 +281,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  static u16 rkisp2_isp_get_active_sink_pad(struct rkisp2_isp *isp)
  {
  	struct media_entity *entity = &isp->sd.entity;
-@@ -186,12 +193,26 @@ static int rkisp2_config_cif(struct rkis
+@@ -186,12 +193,26 @@
  	if (ret)
  		return ret;
  
@@ -309,7 +309,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  static void rkisp2_isp_stop(struct rkisp2_isp *isp)
  {
  	struct rkisp2_device *rkisp2 = isp->rkisp2;
-@@ -248,6 +269,11 @@ static void rkisp2_isp_stop(struct rkisp
+@@ -248,6 +269,11 @@
  	readx_poll_timeout(readl, rkisp2->base_addr + RKISP2_CIF_ISP_RIS,
  			   val, val & RKISP2_CIF_ISP_OFF, 20, 100);
  	/* No need to reset stats3a, as the ISP soft reset covers it */
@@ -321,7 +321,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	rkisp2_write(rkisp2, RKISP2_CIF_VI_IRCL,
  		     RKISP2_CIF_VI_IRCL_MIPI_SW_RST |
  		     RKISP2_CIF_VI_IRCL_ISP_SW_RST);
-@@ -267,6 +293,8 @@ static void rkisp2_config_clk(struct rki
+@@ -267,6 +293,8 @@
  	rkisp2_write(rkisp2, RKISP2_CIF_VI_ICCL, val);
  
  	val = RKISP2_CIF_CLK_CTRL_ISP_3A | RKISP2_CIF_CLK_CTRL_ISP_RAW;
@@ -330,7 +330,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	rkisp2_write(rkisp2, RKISP2_CIF_VI_ISP_CLK_CTRL_V12, val);
  
  	rkisp2_sws_config(rkisp2);
-@@ -286,6 +314,9 @@ static int rkisp2_isp_start(struct rkisp
+@@ -286,6 +314,9 @@
  	val |= RKISP2_CIF_ISP_CTRL_ISP_CFG_UPD |
  	       RKISP2_CIF_ISP_CTRL_ISP_ENABLE |
  	       RKISP2_CIF_ISP_CTRL_ISP_INFORM_ENABLE | RKISP2_CIF_ISP_CTRL_ISP_CFG_UPD_PERMANENT;
@@ -340,7 +340,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	rkisp2_write(rkisp2, RKISP2_CIF_ISP_CTRL, val);
  
  	rkisp2_params_post_configure(&rkisp2->params);
-@@ -845,6 +876,7 @@ irqreturn_t rkisp2_isp_isr(int irq, void
+@@ -846,6 +877,7 @@
  
  	if (status & RKISP2_CIF_ISP_FRAME) {
  		rkisp2->debug.complete_frames++;
@@ -348,7 +348,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  		/* a CFG_UPD before the 3A done bits are cleared corrupts the stats */
  		rkisp2_stats_isr_eof(&rkisp2->stats);
  		rkisp2_params_isr(&rkisp2->params);
-@@ -854,3 +886,25 @@ irqreturn_t rkisp2_isp_isr(int irq, void
+@@ -855,3 +887,25 @@
  
  	return IRQ_HANDLED;
  }

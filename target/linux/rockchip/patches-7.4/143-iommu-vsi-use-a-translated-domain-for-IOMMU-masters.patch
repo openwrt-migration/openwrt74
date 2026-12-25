@@ -20,7 +20,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 
 --- a/drivers/iommu/vsi-iommu.c
 +++ b/drivers/iommu/vsi-iommu.c
-@@ -640,6 +640,12 @@ static int vsi_iommu_of_xlate(struct dev
+@@ -654,6 +654,12 @@
  	return iommu_fwspec_add_ids(dev, args->args, 1);
  }
  
@@ -33,7 +33,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  static const struct iommu_ops vsi_iommu_ops = {
  	.identity_domain = &vsi_identity_domain,
  	.release_domain = &vsi_identity_domain,
-@@ -648,6 +654,7 @@ static const struct iommu_ops vsi_iommu_
+@@ -662,6 +668,7 @@
  	.probe_device = vsi_iommu_probe_device,
  	.release_device = vsi_iommu_release_device,
  	.device_group = generic_single_device_group,

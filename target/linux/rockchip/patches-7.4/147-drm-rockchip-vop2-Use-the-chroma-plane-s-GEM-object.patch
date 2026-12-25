@@ -23,7 +23,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 
 --- a/drivers/gpu/drm/rockchip/rockchip_drm_vop2.c
 +++ b/drivers/gpu/drm/rockchip/rockchip_drm_vop2.c
-@@ -1203,7 +1203,8 @@ static void vop2_plane_atomic_update(str
+@@ -1315,7 +1315,8 @@
  		if ((pstate->rotation & DRM_MODE_REFLECT_Y) && !afbc_en)
  			offset += fb->pitches[1] * ((pstate->src_h >> 16) - 2) / vsub;
  

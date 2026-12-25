@@ -37,7 +37,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 
 --- a/drivers/media/platform/rockchip/rkvenc/Kconfig
 +++ b/drivers/media/platform/rockchip/rkvenc/Kconfig
-@@ -3,7 +3,10 @@ config VIDEO_ROCKCHIP_RKVENC
+@@ -3,7 +3,10 @@
  	tristate "Rockchip RKVENC (vepu540/vepu541) H.264/HEVC encoder"
  	depends on ARCH_ROCKCHIP || COMPILE_TEST
  	depends on VIDEO_DEV
@@ -59,7 +59,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  		     rkvenc-ref.o \
 --- /dev/null
 +++ b/drivers/media/platform/rockchip/rkvenc/rkvenc-dvfs.c
-@@ -0,0 +1,364 @@
+@@ -0,0 +1,365 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Frequency scaling and cooling of the RKVENC v1 encoder. devfreq is
@@ -355,8 +355,9 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 +		return ret;
 +	dvfs->qos_added = true;
 +
-+	dvfs->cdev = thermal_of_cooling_device_register(dev->of_node, "rkvenc",
-+							dvfs, &rkvenc_cdev_ops);
++	dvfs->cdev = thermal_of_cooling_device_register(dev->of_node, 0,
++							"rkvenc", dvfs,
++							&rkvenc_cdev_ops);
 +	if (IS_ERR(dvfs->cdev)) {
 +		ret = PTR_ERR(dvfs->cdev);
 +		dvfs->cdev = NULL;
@@ -426,7 +427,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 +}
 --- a/drivers/media/platform/rockchip/rkvenc/rkvenc-v4l2.c
 +++ b/drivers/media/platform/rockchip/rkvenc/rkvenc-v4l2.c
-@@ -351,6 +351,7 @@ static void rkvenc_stop_streaming(struct
+@@ -351,6 +351,7 @@
  	struct vb2_v4l2_buffer *vbuf;
  
  	v4l2_m2m_update_stop_streaming_state(ctx->m2m_ctx, q);
@@ -434,7 +435,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  	if (V4L2_TYPE_IS_OUTPUT(q->type)) {
  		while ((vbuf = v4l2_m2m_src_buf_remove(ctx->m2m_ctx)))
-@@ -457,17 +458,22 @@ static void rkvenc_device_run(void *priv
+@@ -457,17 +458,22 @@
  	else
  		rkvenc_hevc_build_pic(ctx, &f.hevc, idr);
  
@@ -459,7 +460,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  finish_error:
  	dev->job_running = false;
  	dev->job_ctx = NULL;
-@@ -481,7 +487,9 @@ static int rkvenc_job_ready(void *priv)
+@@ -481,7 +487,9 @@
  {
  	struct rkvenc_ctx *ctx = priv;
  
@@ -470,7 +471,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  }
  
  const struct v4l2_m2m_ops rkvenc_m2m_ops = {
-@@ -951,6 +959,7 @@ static int rkvenc_open(struct file *filp
+@@ -951,6 +959,7 @@
  	if (ret)
  		goto err_m2m;
  
@@ -478,7 +479,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	v4l2_fh_add(&ctx->fh, filp);
  	return 0;
  
-@@ -966,6 +975,7 @@ static int rkvenc_release(struct file *f
+@@ -966,6 +975,7 @@
  {
  	struct rkvenc_ctx *ctx = fh_to_rkvenc_ctx(filp->private_data);
  
@@ -488,7 +489,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	v4l2_fh_del(&ctx->fh, filp);
 --- a/drivers/media/platform/rockchip/rkvenc/rkvenc.c
 +++ b/drivers/media/platform/rockchip/rkvenc/rkvenc.c
-@@ -222,6 +222,7 @@ static void rkvenc_finish_job(struct rkv
+@@ -222,6 +222,7 @@
  
  	dev->job_ctx = NULL;
  	pm_runtime_put(dev->dev);
@@ -496,7 +497,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  	if (state == VB2_BUF_STATE_DONE) {
  		rkvenc_job_done(dev, ctx, bytes, qp_sum);
-@@ -453,12 +454,18 @@ static int rkvenc_probe(struct platform_
+@@ -453,12 +454,18 @@
  		goto err_unreg_v4l2;
  	}
  
@@ -516,7 +517,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  err_release_m2m:
  	v4l2_m2m_release(rkvenc->m2m_dev);
  err_unreg_v4l2:
-@@ -473,6 +480,7 @@ static void rkvenc_remove(struct platfor
+@@ -473,6 +480,7 @@
  	struct rkvenc_dev *rkvenc = platform_get_drvdata(pdev);
  
  	cancel_delayed_work_sync(&rkvenc->watchdog);
@@ -582,7 +583,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  /**
   * struct rkvenc_variant - per-SoC integration differences.
   * @vepu540: RK3566/RK3568 "vepu540" rather than RV1109/RV1126 "vepu541".
-@@ -59,6 +94,7 @@ struct rkvenc_dev {
+@@ -59,6 +94,7 @@
  	const struct rkvenc_variant *variant;
  
  	struct rkvenc_img img;
@@ -590,7 +591,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  	struct mutex vdev_lock;		/* serialises the video node ioctls */
  	spinlock_t irq_lock;
-@@ -120,6 +156,7 @@ struct rkvenc_ctx {
+@@ -120,6 +156,7 @@
  	struct v4l2_m2m_ctx *m2m_ctx;
  	struct v4l2_ctrl_handler ctrl_hdl;
  	struct mutex vlock;
@@ -598,7 +599,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  	u32 src_fourcc;
  	u32 coded_fourcc;
-@@ -183,6 +220,16 @@ void rkvenc_job_fail(struct rkvenc_dev *
+@@ -183,6 +220,16 @@
  int rkvenc_v4l2_init(struct rkvenc_dev *dev);
  void rkvenc_v4l2_cleanup(struct rkvenc_dev *dev);
  

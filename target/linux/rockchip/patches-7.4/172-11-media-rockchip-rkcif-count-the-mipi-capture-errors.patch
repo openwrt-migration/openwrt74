@@ -32,7 +32,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  #include <linux/interrupt.h>
  
  #include <media/mipi-csi2.h>
-@@ -44,6 +45,35 @@
+@@ -52,6 +53,35 @@
  
  #define RKCIF_MIPI_INT_FRAME0_END(id) BIT(8 + (id) * 2 + 0)
  #define RKCIF_MIPI_INT_FRAME1_END(id) BIT(8 + (id) * 2 + 1)
@@ -68,7 +68,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  static const struct rkcif_output_fmt mipi_out_fmts[] = {
  	/* YUV formats */
-@@ -510,10 +540,14 @@ rkcif_rk3568_mipi_ctrl0(struct rkcif_str
+@@ -518,10 +548,14 @@
  const struct rkcif_mipi_match_data rkcif_rk3568_vicap_mipi_match_data = {
  	.mipi_num = 1,
  	.mipi_ctrl0 = rkcif_rk3568_mipi_ctrl0,
@@ -83,7 +83,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	},
  	.regs_id = {
  		[RKCIF_ID0] = {
-@@ -623,10 +657,14 @@ rkcif_rk3588_mipi_ctrl0(struct rkcif_str
+@@ -767,10 +801,14 @@
  const struct rkcif_mipi_match_data rkcif_rk3588_vicap_mipi_match_data = {
  	.mipi_num = 6,
  	.mipi_ctrl0 = rkcif_rk3588_mipi_ctrl0,
@@ -98,7 +98,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	},
  	.regs_id = {
  		[RKCIF_ID0] = {
-@@ -791,6 +829,50 @@ rkcif_mipi_stream_read(struct rkcif_stre
+@@ -939,6 +977,50 @@
  	return readl(stream->rkcif->base_addr + addr);
  }
  
@@ -149,7 +149,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  static void rkcif_mipi_queue_buffer(struct rkcif_stream *stream,
  				    unsigned int index)
  {
-@@ -862,6 +944,7 @@ static int rkcif_mipi_start_streaming(st
+@@ -1013,6 +1095,7 @@
  
  	int_mask |= RKCIF_MIPI_INT_FRAME0_END(stream->id);
  	int_mask |= RKCIF_MIPI_INT_FRAME1_END(stream->id);
@@ -157,7 +157,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  	int_temp = rkcif_mipi_read(interface, RKCIF_MIPI_INTEN);
  	int_temp |= int_mask;
-@@ -908,6 +991,8 @@ static void rkcif_mipi_stop_streaming(st
+@@ -1061,6 +1144,8 @@
  
  	int_temp = rkcif_mipi_read(interface, RKCIF_MIPI_INTEN);
  	int_temp &= ~int_mask;
@@ -166,7 +166,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	rkcif_mipi_write(interface, RKCIF_MIPI_INTEN, int_temp);
  
  	int_temp = rkcif_mipi_read(interface, RKCIF_MIPI_INTSTAT);
-@@ -960,6 +1045,8 @@ irqreturn_t rkcif_mipi_isr(int irq, void
+@@ -1113,6 +1198,8 @@
  		if (intstat)
  			ret = IRQ_HANDLED;
  
@@ -175,7 +175,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  		for (unsigned int j = 0; j < interface->streams_num; j++) {
  			struct rkcif_stream *stream = &interface->streams[j];
  
-@@ -1002,6 +1089,8 @@ int rkcif_mipi_register(struct rkcif_dev
+@@ -1155,6 +1242,8 @@
  		if (ret)
  			continue;
  
@@ -184,7 +184,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  		for (unsigned int j = 0; j < RKCIF_ID_MAX; j++) {
  			struct rkcif_stream *stream = &interface->streams[j];
  
-@@ -1029,6 +1118,7 @@ err:
+@@ -1182,6 +1271,7 @@
  		for (unsigned int j = 0; j < interface->streams_num; j++)
  			rkcif_stream_unregister(&interface->streams[j]);
  
@@ -192,7 +192,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  		rkcif_interface_unregister(interface);
  	}
  	return ret;
-@@ -1046,6 +1136,7 @@ void rkcif_mipi_unregister(struct rkcif_
+@@ -1199,6 +1289,7 @@
  		for (unsigned int j = 0; j < interface->streams_num; j++)
  			rkcif_stream_unregister(&interface->streams[j]);
  
@@ -205,12 +205,12 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 @@ -29,6 +29,7 @@
  
  #define RKCIF_DRIVER_NAME "rockchip-cif"
- #define RKCIF_CLK_MAX	  5
+ #define RKCIF_CLK_MAX	  8
 +#define RKCIF_MIPI_ERRORS_MAX 5
  
  enum rkcif_format_type {
  	RKCIF_FMT_TYPE_INVALID,
-@@ -212,15 +213,25 @@ struct rkcif_interface {
+@@ -212,15 +213,25 @@
  		struct rkcif_dvp dvp;
  	};
  
@@ -233,10 +233,10 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  			  const struct rkcif_output_fmt *active_out_fmt);
 +	const struct rkcif_mipi_error *errors;
 +	unsigned int errors_num;
+ 	u32 (*mipi_ctrl1)(struct rkcif_stream *stream,
+ 			  const struct rkcif_output_fmt *active_out_fmt);
  	struct {
- 		unsigned int offset;
- 	} blocks[RKCIF_MIPI_MAX - RKCIF_MIPI_BASE];
-@@ -259,6 +270,7 @@ struct rkcif_device {
+@@ -261,6 +272,7 @@
  	struct media_device media_dev;
  	struct v4l2_device v4l2_dev;
  	struct v4l2_async_notifier notifier;
@@ -254,7 +254,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  #include <linux/delay.h>
  #include <linux/interrupt.h>
  #include <linux/mfd/syscon.h>
-@@ -251,6 +252,8 @@ static int rkcif_probe(struct platform_d
+@@ -272,6 +273,8 @@
  	v4l2_async_nf_init(&rkcif->notifier, &rkcif->v4l2_dev);
  	rkcif->notifier.ops = &rkcif_notifier_ops;
  
@@ -263,7 +263,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	ret = rkcif_register(rkcif);
  	if (ret) {
  		dev_err(dev, "failed to register media entities: %d\n", ret);
-@@ -266,6 +269,7 @@ static int rkcif_probe(struct platform_d
+@@ -287,6 +290,7 @@
  err_rkcif_unregister:
  	rkcif_unregister(rkcif);
  err_notifier_cleanup:
@@ -271,7 +271,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	v4l2_async_nf_cleanup(&rkcif->notifier);
  	media_device_unregister(&rkcif->media_dev);
  err_v4l2_dev_unregister:
-@@ -282,6 +286,7 @@ static void rkcif_remove(struct platform
+@@ -303,6 +307,7 @@
  
  	v4l2_async_nf_unregister(&rkcif->notifier);
  	rkcif_unregister(rkcif);
@@ -281,7 +281,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	v4l2_device_unregister(&rkcif->v4l2_dev);
 --- a/drivers/media/platform/rockchip/rkcif/rkcif-regs.h
 +++ b/drivers/media/platform/rockchip/rkcif/rkcif-regs.h
-@@ -132,6 +132,8 @@ enum rkcif_mipi_register_index {
+@@ -132,6 +132,8 @@
  	RKCIF_MIPI_CTRL,
  	RKCIF_MIPI_INTEN,
  	RKCIF_MIPI_INTSTAT,

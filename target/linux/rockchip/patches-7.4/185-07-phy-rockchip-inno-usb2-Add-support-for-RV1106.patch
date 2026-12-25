@@ -28,7 +28,7 @@ Signed-off-by: Vladislav Leonov <vlad@zlab.su>
 
 --- a/drivers/phy/rockchip/phy-rockchip-inno-usb2.c
 +++ b/drivers/phy/rockchip/phy-rockchip-inno-usb2.c
-@@ -1637,6 +1637,38 @@ static int rk3588_usb2phy_tuning(struct
+@@ -1638,6 +1638,38 @@
  	return ret;
  }
  
@@ -67,7 +67,7 @@ Signed-off-by: Vladislav Leonov <vlad@zlab.su>
  static const struct rockchip_usb2phy_cfg rk3036_phy_cfgs[] = {
  	{
  		.reg = 0x17c,
-@@ -2344,6 +2376,49 @@ static const struct rockchip_usb2phy_cfg
+@@ -2345,6 +2377,49 @@
  	{ /* sentinel */ }
  };
  
@@ -117,7 +117,7 @@ Signed-off-by: Vladislav Leonov <vlad@zlab.su>
  static const struct rockchip_usb2phy_cfg rv1108_phy_cfgs[] = {
  	{
  		.reg = 0x100,
-@@ -2443,6 +2518,7 @@ static const struct of_device_id rockchi
+@@ -2444,6 +2519,7 @@
  	{ .compatible = "rockchip,rk3568-usb2phy", .data = &rk3568_phy_cfgs },
  	{ .compatible = "rockchip,rk3576-usb2phy", .data = &rk3576_phy_cfgs },
  	{ .compatible = "rockchip,rk3588-usb2phy", .data = &rk3588_phy_cfgs },
