@@ -55,7 +55,7 @@ Signed-off-by: Paolo Abeni <pabeni@redhat.com>
 
 --- a/drivers/net/ethernet/marvell/mvneta.c
 +++ b/drivers/net/ethernet/marvell/mvneta.c
-@@ -5232,11 +5232,10 @@ static void mvneta_disable_per_queue_rat
+@@ -5224,11 +5224,10 @@
  	}
  }
  
@@ -69,7 +69,7 @@ Signed-off-by: Paolo Abeni <pabeni@redhat.com>
  
  	/* Convert to from Bps to bps */
  	max_rate *= 8;
-@@ -5251,12 +5250,8 @@ static int mvneta_setup_queue_rates(stru
+@@ -5243,12 +5242,8 @@
  	    refill_val > MVNETA_TXQ_BUCKET_REFILL_VALUE_MAX)
  		return -EINVAL;
  
@@ -84,7 +84,7 @@ Signed-off-by: Paolo Abeni <pabeni@redhat.com>
  
  	return 0;
  }
-@@ -5284,8 +5279,10 @@ static void mvneta_restore_per_queue_rat
+@@ -5276,8 +5271,10 @@
  static int mvneta_setup_mqprio(struct net_device *dev,
  			       struct tc_mqprio_qopt_offload *mqprio)
  {
@@ -96,7 +96,7 @@ Signed-off-by: Paolo Abeni <pabeni@redhat.com>
  	u8 num_tc;
  
  	num_tc = mqprio->qopt.num_tc;
-@@ -5294,58 +5291,59 @@ static int mvneta_setup_mqprio(struct ne
+@@ -5286,58 +5283,59 @@
  	if (num_tc && mqprio->qopt.hw != TC_MQPRIO_HW_OFFLOAD_TCS)
  		return 0;
  
