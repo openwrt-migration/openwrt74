@@ -50,7 +50,7 @@ Signed-off-by: Alexandru Gagniuc <mr.nuke.me@gmail.com>
  #define XAUI_CONTROL				0x8004
  #define TX_IPG_CHECK_DISABLE			BIT(0)
  
-@@ -621,3 +632,151 @@ int qca8084_qxgmii_set_mode(struct mdio_
+@@ -621,3 +632,151 @@
  
  	return qca8084_xpcs_set_mode(xpcs_mdiodev);
  }
@@ -204,7 +204,7 @@ Signed-off-by: Alexandru Gagniuc <mr.nuke.me@gmail.com>
 +}
 --- a/drivers/net/phy/qcom/qca8084_serdes.h
 +++ b/drivers/net/phy/qcom/qca8084_serdes.h
-@@ -17,4 +17,7 @@ void qca8084_package_xpcs_and_pcs_remove
+@@ -17,4 +17,7 @@
  					 struct mdio_device *pcs_mdiodev);
  int qca8084_qxgmii_set_mode(struct mdio_device *xpcs_mdiodev,
  			    struct mdio_device *pcs_mdiodev);
@@ -214,7 +214,7 @@ Signed-off-by: Alexandru Gagniuc <mr.nuke.me@gmail.com>
  #endif /* _QCA8084_SERDES_H_ */
 --- a/drivers/net/phy/qcom/qca808x.c
 +++ b/drivers/net/phy/qcom/qca808x.c
-@@ -997,6 +997,7 @@ static int qca8084_config_init(struct ph
+@@ -1002,6 +1002,7 @@
  
  static void qca8084_link_change_notify(struct phy_device *phydev)
  {
@@ -222,7 +222,7 @@ Signed-off-by: Alexandru Gagniuc <mr.nuke.me@gmail.com>
  	int ret;
  
  	/* Assert the FIFO between PHY and MAC. */
-@@ -1028,14 +1029,25 @@ static void qca8084_link_change_notify(s
+@@ -1033,14 +1034,25 @@
  		}
  	}
  

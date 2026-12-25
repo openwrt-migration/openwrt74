@@ -109,7 +109,7 @@ Signed-off-by: Luo Jie <quic_luoj@quicinc.com>
  enum pcs_clk_id {
  	PCS_CLK,
  	PCS_RX_ROOT_CLK,
-@@ -76,6 +162,8 @@ static const char *const pcs_clock_names
+@@ -76,6 +162,8 @@
  	[PCS_TX_ROOT_CLK] =	"pcs_tx_root",
  };
  
@@ -118,7 +118,7 @@ Signed-off-by: Luo Jie <quic_luoj@quicinc.com>
  struct mdio_device *qca8084_package_pcs_probe(struct device_node *pcs_np)
  {
  	struct qca8084_pcs_data *pcs_data;
-@@ -247,3 +335,289 @@ void qca8084_package_xpcs_and_pcs_remove
+@@ -247,3 +335,289 @@
  	mdio_device_put(xpcs_mdiodev);
  	mdio_device_put(pcs_mdiodev);
  }
@@ -410,7 +410,7 @@ Signed-off-by: Luo Jie <quic_luoj@quicinc.com>
 +}
 --- a/drivers/net/phy/qcom/qca8084_serdes.h
 +++ b/drivers/net/phy/qcom/qca8084_serdes.h
-@@ -15,4 +15,6 @@ struct mdio_device *qca8084_package_pcs_
+@@ -15,4 +15,6 @@
  struct mdio_device *qca8084_package_xpcs_probe(struct device_node *xpcs_np);
  void qca8084_package_xpcs_and_pcs_remove(struct mdio_device *xpcs_mdiodev,
  					 struct mdio_device *pcs_mdiodev);
@@ -419,7 +419,7 @@ Signed-off-by: Luo Jie <quic_luoj@quicinc.com>
  #endif /* _QCA8084_SERDES_H_ */
 --- a/drivers/net/phy/qcom/qca808x.c
 +++ b/drivers/net/phy/qcom/qca808x.c
-@@ -947,6 +947,14 @@ static int qca8084_phy_package_config_in
+@@ -952,6 +952,14 @@
  
  	usleep_range(10000, 11000);
  
@@ -434,7 +434,7 @@ Signed-off-by: Luo Jie <quic_luoj@quicinc.com>
  	/* Initialize the PHY package clock and reset, which is the
  	 * necessary config sequence after GPIO reset on the PHY package.
  	 */
-@@ -1185,6 +1193,9 @@ static int qca8084_probe(struct phy_devi
+@@ -1190,6 +1198,9 @@
  
  static void qca8084_remove(struct phy_device *phydev)
  {

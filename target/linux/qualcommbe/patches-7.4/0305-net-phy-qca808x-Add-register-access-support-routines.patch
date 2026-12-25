@@ -21,7 +21,7 @@ Signed-off-by: Luo Jie <quic_luoj@quicinc.com>
 
 --- a/drivers/net/phy/qcom/qca808x.c
 +++ b/drivers/net/phy/qcom/qca808x.c
-@@ -111,6 +111,22 @@
+@@ -114,6 +114,22 @@
  #define QCA8084_MMD7_IPG_OP			0x901d
  #define QCA8084_IPG_10_TO_11_EN			BIT(0)
  
@@ -44,7 +44,7 @@ Signed-off-by: Luo Jie <quic_luoj@quicinc.com>
  MODULE_DESCRIPTION("Qualcomm Atheros QCA808X PHY driver");
  MODULE_AUTHOR("Matus Ujhelyi, Luo Jie");
  MODULE_LICENSE("GPL");
-@@ -120,6 +136,78 @@ struct qca808x_priv {
+@@ -123,6 +139,78 @@
  	struct qcom_phy_hw_stats hw_stats;
  };
  
