@@ -17,7 +17,7 @@ Date:   Tue Jun 17 13:58:19 2025 +0200
 
 --- a/arch/mips/cavium-octeon/octeon-platform.c
 +++ b/arch/mips/cavium-octeon/octeon-platform.c
-@@ -1134,6 +1134,41 @@ end_led:
+@@ -1134,6 +1134,41 @@
  	}
  #endif
  
@@ -61,7 +61,7 @@ Date:   Tue Jun 17 13:58:19 2025 +0200
  
 --- a/arch/mips/cavium-octeon/setup.c
 +++ b/arch/mips/cavium-octeon/setup.c
-@@ -43,6 +43,7 @@
+@@ -44,6 +44,7 @@
  #include <asm/time.h>
  
  #include <asm/octeon/octeon.h>
@@ -69,7 +69,7 @@ Date:   Tue Jun 17 13:58:19 2025 +0200
  #include <asm/octeon/pci-octeon.h>
  #include <asm/octeon/cvmx-rst-defs.h>
  
-@@ -1207,6 +1208,9 @@ void __init device_tree_init(void)
+@@ -1242,6 +1243,9 @@
  		octeon_prune_device_tree();
  		pr_info("Using internal Device Tree.\n");
  	}
