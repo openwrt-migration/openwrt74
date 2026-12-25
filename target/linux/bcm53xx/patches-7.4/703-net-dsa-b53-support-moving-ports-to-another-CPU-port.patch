@@ -31,7 +31,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
 ---
 --- a/drivers/net/dsa/b53/b53_common.c
 +++ b/drivers/net/dsa/b53/b53_common.c
-@@ -569,11 +569,52 @@ void b53_imp_vlan_setup(struct dsa_switc
+@@ -569,11 +569,52 @@
  	b53_for_each_port(dev, i) {
  		b53_read16(dev, B53_PVLAN_PAGE, B53_PVLAN_PORT_MASK(i), &pvlan);
  		pvlan |= BIT(cpu_port);
@@ -84,7 +84,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  static void b53_port_set_ucast_flood(struct b53_device *dev, int port,
  				     bool unicast)
  {
-@@ -2586,9 +2627,11 @@ enum dsa_tag_protocol b53_get_tag_protoc
+@@ -2610,9 +2651,11 @@
  	}
  
  	/* Broadcom BCM58xx chips have a flow accelerator on Port 8
@@ -98,7 +98,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  		dev->tag_protocol = DSA_TAG_PROTO_BRCM_PREPEND;
  		goto out;
  	}
-@@ -2882,6 +2925,8 @@ static const struct phylink_mac_ops b53_
+@@ -2906,6 +2949,8 @@
  
  static const struct dsa_switch_ops b53_switch_ops = {
  	.get_tag_protocol	= b53_get_tag_protocol,
