@@ -9,6 +9,7 @@ FEATURES:=boot-part ext4 fpu legacy-sdcard rootfs-part rtc squashfs usb
 SUBTARGETS:=cortexa9
 
 KERNEL_PATCHVER:=6.18
+KERNEL_TESTING_PATCHVER:=7.4
 
 define Target/Description
 	Build firmware images for Samsung Exynos based boards (Hardkernel ODROID).
