@@ -37,7 +37,7 @@ Reviewed-by: Chen-Yu Tsai <wens@kernel.org>
  struct tsensor {
  	struct ths_device		*tmdev;
  	struct thermal_zone_device	*tzd;
-@@ -114,6 +120,15 @@ static int sun50i_h5_calc_temp(struct th
+@@ -114,6 +120,15 @@
  		return -1590 * reg / 10 + 276000;
  }
  
@@ -53,7 +53,7 @@ Reviewed-by: Chen-Yu Tsai <wens@kernel.org>
  static int sun8i_ths_get_temp(struct thermal_zone_device *tz, int *temp)
  {
  	struct tsensor *s = thermal_zone_device_priv(tz);
-@@ -299,6 +314,97 @@ static int sun50i_h6_ths_calibrate(struc
+@@ -298,6 +313,97 @@
  	return 0;
  }
  
@@ -151,7 +151,7 @@ Reviewed-by: Chen-Yu Tsai <wens@kernel.org>
  static int sun8i_ths_calibrate(struct ths_device *tmdev)
  {
  	struct nvmem_cell *calcell = NULL;
-@@ -722,6 +828,31 @@ static const struct ths_thermal_chip sun
+@@ -721,6 +827,31 @@
  	.calc_temp = sun8i_ths_calc_temp,
  };
  
@@ -183,7 +183,7 @@ Reviewed-by: Chen-Yu Tsai <wens@kernel.org>
  static const struct of_device_id of_ths_match[] = {
  	{ .compatible = "allwinner,sun8i-a83t-ths", .data = &sun8i_a83t_ths },
  	{ .compatible = "allwinner,sun8i-h3-ths", .data = &sun8i_h3_ths },
-@@ -732,6 +863,8 @@ static const struct of_device_id of_ths_
+@@ -731,6 +862,8 @@
  	{ .compatible = "allwinner,sun50i-h6-ths", .data = &sun50i_h6_ths },
  	{ .compatible = "allwinner,sun20i-d1-ths", .data = &sun20i_d1_ths },
  	{ .compatible = "allwinner,sun50i-h616-ths", .data = &sun50i_h616_ths },

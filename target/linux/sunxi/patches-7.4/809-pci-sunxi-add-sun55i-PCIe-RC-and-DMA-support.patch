@@ -5,17 +5,17 @@ Subject: [PATCH 5035/5039] pci: sunxi: add sun55i PCIe RC and DMA support
 
 Signed-off-by: Marvin Wewer <mwewer37@proton.me>
 ---
- drivers/pci/Kconfig                      |    1 +
- drivers/pci/Makefile                     |    1 +
- drivers/pci/pcie-sunxi/Kconfig           |   26 +
- drivers/pci/pcie-sunxi/Makefile          |    8 +
- drivers/pci/pcie-sunxi/pcie-sunxi-dma.c  |  198 ++++
- drivers/pci/pcie-sunxi/pcie-sunxi-dma.h  |  279 +++++
- drivers/pci/pcie-sunxi/pcie-sunxi-plat.c | 1233 ++++++++++++++++++++++
- drivers/pci/pcie-sunxi/pcie-sunxi-rc.c   |  864 +++++++++++++++
- drivers/pci/pcie-sunxi/pcie-sunxi.h      |  392 +++++++
- include/sunxi-gpio.h                     |  188 ++++
- 10 files changed, 3190 insertions(+)
+ drivers/pci/Kconfig                       |    1 +
+ drivers/pci/Makefile                      |    1 +
+ drivers/pci/pcie-sunxi/Kconfig            |   26 +
+ drivers/pci/pcie-sunxi/Makefile           |    8 +
+ drivers/pci/pcie-sunxi/pcie-sunxi-dma.c   |  198 +++
+ drivers/pci/pcie-sunxi/pcie-sunxi-dma.h   |  280 +++++
+ drivers/pci/pcie-sunxi/pcie-sunxi-plat.c  | 1233 +++++++++++++++++++++
+ drivers/pci/pcie-sunxi/pcie-sunxi-rc.c    |  857 +++++++++++++++
+ drivers/pci/pcie-sunxi/pcie-sunxi.h       |  392 +++++++
+ include/sunxi-gpio.h                      |  188 +++
+ 10 files changed, 3184 insertions(+)
  create mode 100644 drivers/pci/pcie-sunxi/Kconfig
  create mode 100644 drivers/pci/pcie-sunxi/Makefile
  create mode 100644 drivers/pci/pcie-sunxi/pcie-sunxi-dma.c
@@ -24,25 +24,25 @@ Signed-off-by: Marvin Wewer <mwewer37@proton.me>
  create mode 100644 drivers/pci/pcie-sunxi/pcie-sunxi-rc.c
  create mode 100644 drivers/pci/pcie-sunxi/pcie-sunxi.h
  create mode 100644 include/sunxi-gpio.h
-
 --- a/drivers/pci/Kconfig
 +++ b/drivers/pci/Kconfig
-@@ -328,5 +328,6 @@ source "drivers/pci/controller/Kconfig"
+@@ -283,5 +283,6 @@
  source "drivers/pci/endpoint/Kconfig"
  source "drivers/pci/switch/Kconfig"
  source "drivers/pci/pwrctrl/Kconfig"
 +source "drivers/pci/pcie-sunxi/Kconfig"
  
- endif
+ endif # PCI
 --- a/drivers/pci/Makefile
 +++ b/drivers/pci/Makefile
-@@ -43,5 +43,6 @@ obj-$(CONFIG_PCI_ENDPOINT)	+= endpoint/
+@@ -46,6 +46,7 @@
  
  obj-y				+= controller/
  obj-y				+= switch/
 +obj-y				+= pcie-sunxi/
  
  subdir-ccflags-$(CONFIG_PCI_DEBUG) := -DDEBUG
+ 
 --- /dev/null
 +++ b/drivers/pci/pcie-sunxi/Kconfig
 @@ -0,0 +1,26 @@
@@ -85,7 +85,7 @@ Signed-off-by: Marvin Wewer <mwewer37@proton.me>
 +
 --- /dev/null
 +++ b/drivers/pci/pcie-sunxi/pcie-sunxi-dma.c
-@@ -0,0 +1,199 @@
+@@ -0,0 +1,198 @@
 +// SPDX-License-Identifier: GPL-2.0
 +/* Copyright(c) 2020 - 2023 Allwinner Technology Co.,Ltd. All rights reserved. */
 +/*
@@ -109,7 +109,6 @@ Signed-off-by: Marvin Wewer <mwewer37@proton.me>
 +#include <linux/miscdevice.h>
 +#include <linux/of_address.h>
 +#include <linux/of_device.h>
-+#include <linux/of_gpio.h>
 +#include <linux/of_pci.h>
 +#include <linux/platform_device.h>
 +#include <linux/poll.h>
@@ -570,7 +569,7 @@ Signed-off-by: Marvin Wewer <mwewer37@proton.me>
 +
 --- /dev/null
 +++ b/drivers/pci/pcie-sunxi/pcie-sunxi-plat.c
-@@ -0,0 +1,1234 @@
+@@ -0,0 +1,1233 @@
 +// SPDX-License-Identifier: GPL-2.0
 +/* Copyright(c) 2020 - 2023 Allwinner Technology Co.,Ltd. All rights reserved. */
 +/*
@@ -592,7 +591,6 @@ Signed-off-by: Marvin Wewer <mwewer37@proton.me>
 +#include <linux/interrupt.h>
 +#include <linux/kernel.h>
 +#include <linux/module.h>
-+#include <linux/of_gpio.h>
 +#include <linux/of_device.h>
 +#include <linux/pci.h>
 +#include <linux/platform_device.h>
@@ -1807,7 +1805,7 @@ Signed-off-by: Marvin Wewer <mwewer37@proton.me>
 +
 --- /dev/null
 +++ b/drivers/pci/pcie-sunxi/pcie-sunxi-rc.c
-@@ -0,0 +1,865 @@
+@@ -0,0 +1,857 @@
 +/* SPDX-License-Identifier: GPL-2.0-or-later */
 +/* Copyright(c) 2020 - 2023 Allwinner Technology Co.,Ltd. All rights reserved. */
 +// SPDX_License-Identifier: GPL-2.0
@@ -1854,6 +1852,7 @@ Signed-off-by: Marvin Wewer <mwewer37@proton.me>
 +#include <linux/irq.h>
 +#include <linux/irqdomain.h>
 +#include <linux/irqchip/chained_irq.h>
++#include <linux/irqchip/irq-msi-lib.h>
 +#include <linux/kernel.h>
 +#include <linux/module.h>
 +#include <linux/msi.h>
@@ -1903,21 +1902,9 @@ Signed-off-by: Marvin Wewer <mwewer37@proton.me>
 +	return ret;
 +}
 +
-+static void sunxi_msi_top_irq_ack(struct irq_data *d)
++static void sunxi_msi_irq_ack(struct irq_data *d)
 +{
-+	/* NULL */
-+}
-+
-+static struct irq_chip sunxi_msi_top_chip = {
-+	.name	     = "SUNXI-PCIe-MSI",
-+	.irq_ack     = sunxi_msi_top_irq_ack,
-+	.irq_mask    = pci_msi_mask_irq,
-+	.irq_unmask  = pci_msi_unmask_irq,
-+};
-+
-+static int sunxi_msi_set_affinity(struct irq_data *d, const struct cpumask *mask, bool force)
-+{
-+	return -EINVAL;
++	/* The MSI status is cleared by the MSI IRQ handler before dispatching. */
 +}
 +
 +static void sunxi_compose_msi_msg(struct irq_data *data, struct msi_msg *msg)
@@ -1933,13 +1920,9 @@ Signed-off-by: Marvin Wewer <mwewer37@proton.me>
 +		dev_name(pcie->dev), (int)data->hwirq, msg->address_hi, msg->address_lo);
 +}
 +
-+/*
-+ * whether the following interface needs to be added on the driver:
-+ * .irq_ack, .irq_mask, .irq_unmask and the xxx_bottom_irq_chip.
-+ */
 +static struct irq_chip sunxi_msi_bottom_chip = {
 +	.name			= "SUNXI MSI",
-+	.irq_set_affinity 	= sunxi_msi_set_affinity,
++	.irq_ack		= sunxi_msi_irq_ack,
 +	.irq_compose_msi_msg	= sunxi_compose_msi_msg,
 +};
 +
@@ -1988,27 +1971,34 @@ Signed-off-by: Marvin Wewer <mwewer37@proton.me>
 +	.free	= sunxi_msi_domain_free,
 +};
 +
-+static struct msi_domain_info sunxi_msi_info = {
-+	.flags	= (MSI_FLAG_USE_DEF_DOM_OPS | MSI_FLAG_USE_DEF_CHIP_OPS | MSI_FLAG_MULTI_PCI_MSI),
-+	.chip	= &sunxi_msi_top_chip,
++#define SUNXI_MSI_FLAGS_REQUIRED (MSI_FLAG_USE_DEF_DOM_OPS		| \
++				  MSI_FLAG_USE_DEF_CHIP_OPS		| \
++				  MSI_FLAG_NO_AFFINITY)
++
++#define SUNXI_MSI_FLAGS_SUPPORTED (MSI_GENERIC_FLAGS_MASK		| \
++				   MSI_FLAG_MULTI_PCI_MSI)
++
++static const struct msi_parent_ops sunxi_msi_parent_ops = {
++	.required_flags		= SUNXI_MSI_FLAGS_REQUIRED,
++	.supported_flags	= SUNXI_MSI_FLAGS_SUPPORTED,
++	.bus_select_token	= DOMAIN_BUS_PCI_MSI,
++	.chip_flags		= MSI_CHIP_FLAG_SET_ACK,
++	.prefix			= "SUNXI-",
++	.init_dev_msi_info	= msi_lib_init_dev_msi_info,
 +};
 +
 +static int sunxi_allocate_msi_domains(struct sunxi_pcie_port *pp)
 +{
-+	struct fwnode_handle *fwnode = dev_fwnode(pp->dev);
++	struct irq_domain_info info = {
++		.fwnode		= dev_fwnode(pp->dev),
++		.ops		= &sunxi_msi_domain_ops,
++		.host_data	= pp,
++		.size		= INT_PCI_MSI_NR,
++	};
 +
-+	pp->irq_domain = irq_domain_create_linear(fwnode, INT_PCI_MSI_NR,
-+							  &sunxi_msi_domain_ops, pp);
++	pp->irq_domain = msi_create_parent_irq_domain(&info, &sunxi_msi_parent_ops);
 +	if (!pp->irq_domain) {
-+		dev_err(pp->dev, "failed to create IRQ domain\n");
-+		return -ENOMEM;
-+	}
-+	irq_domain_update_bus_token(pp->irq_domain, DOMAIN_BUS_NEXUS);
-+
-+	pp->msi_domain = pci_msi_create_irq_domain(fwnode, &sunxi_msi_info, pp->irq_domain);
-+	if (!pp->msi_domain) {
 +		dev_err(pp->dev, "failed to create MSI domain\n");
-+		irq_domain_remove(pp->irq_domain);
 +		return -ENOMEM;
 +	}
 +
@@ -2017,7 +2007,6 @@ Signed-off-by: Marvin Wewer <mwewer37@proton.me>
 +
 +static void sunxi_free_msi_domains(struct sunxi_pcie_port *pp)
 +{
-+	irq_domain_remove(pp->msi_domain);
 +	irq_domain_remove(pp->irq_domain);
 +}
 +
@@ -2122,8 +2111,9 @@ Signed-off-by: Marvin Wewer <mwewer37@proton.me>
 +		return -ENODEV;
 +	}
 +
-+	pp->intx_domain = irq_domain_add_linear(intc_node, PCI_NUM_INTX,
-+						 &intx_domain_ops, pci);
++	pp->intx_domain = irq_domain_create_linear(of_fwnode_handle(intc_node),
++						   PCI_NUM_INTX,
++						   &intx_domain_ops, pci);
 +	of_node_put(intc_node);
 +	if (!pp->intx_domain) {
 +		dev_warn(pp->dev, "failed to add intx irq domain\n");
@@ -2675,7 +2665,7 @@ Signed-off-by: Marvin Wewer <mwewer37@proton.me>
 +
 --- /dev/null
 +++ b/drivers/pci/pcie-sunxi/pcie-sunxi.h
-@@ -0,0 +1,393 @@
+@@ -0,0 +1,392 @@
 +/* SPDX-License-Identifier: GPL-2.0-or-later */
 +/* Copyright(c) 2020 - 2023 Allwinner Technology Co.,Ltd. All rights reserved. */
 +/*
@@ -2967,7 +2957,6 @@ Signed-off-by: Marvin Wewer <mwewer37@proton.me>
 +	int				msi_irq;
 +	struct irq_domain		*intx_domain;
 +	struct irq_domain		*irq_domain;
-+	struct irq_domain		*msi_domain;
 +	u16			msi_msg;
 +	dma_addr_t		msi_data;
 +	struct pci_host_bridge		*bridge;
