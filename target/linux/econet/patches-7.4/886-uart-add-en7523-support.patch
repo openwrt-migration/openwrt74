@@ -97,7 +97,7 @@
 +EXPORT_SYMBOL_GPL(en7523_set_uart_baud_rate);
 --- a/drivers/tty/serial/8250/8250_of.c
 +++ b/drivers/tty/serial/8250/8250_of.c
-@@ -390,6 +390,7 @@ static const struct of_device_id of_plat
+@@ -403,6 +403,7 @@
  	{ .compatible = "ti,da830-uart", .data = (void *)PORT_DA830, },
  	{ .compatible = "nuvoton,wpcm450-uart", .data = (void *)PORT_NPCM, },
  	{ .compatible = "nuvoton,npcm750-uart", .data = (void *)PORT_NPCM, },
@@ -107,9 +107,9 @@
  MODULE_DEVICE_TABLE(of, of_platform_serial_table);
 --- a/drivers/tty/serial/8250/8250_port.c
 +++ b/drivers/tty/serial/8250/8250_port.c
-@@ -311,6 +311,14 @@ static const struct serial8250_config ua
- 		.rxtrig_bytes	= {1, 8, 16, 30},
- 		.flags		= UART_CAP_FIFO | UART_CAP_AFE,
+@@ -335,6 +335,14 @@
+ 		.rxtrig_bytes	= {1, 4},
+ 		.flags		= UART_CAP_FIFO,
  	},
 +	[PORT_AIROHA] = {
 +		.name		= "Airoha 16550",
@@ -122,7 +122,7 @@
  };
  
  /* Uart divisor latch read */
-@@ -2799,6 +2807,11 @@ serial8250_do_set_termios(struct uart_po
+@@ -2861,6 +2869,11 @@
  		serial8250_set_ier(port, termios);
  		serial8250_set_efr(port, termios);
  		serial8250_set_divisor(port, baud, quot, frac);
@@ -136,9 +136,9 @@
  		if (uart_console(port) &&
 --- a/drivers/tty/serial/8250/Kconfig
 +++ b/drivers/tty/serial/8250/Kconfig
-@@ -356,6 +356,16 @@ config SERIAL_8250_ACORN
- 	  system, say Y to this option.  The driver can handle 1, 2, or 3 port
- 	  cards.  If unsure, say N.
+@@ -358,6 +358,16 @@
+ 	  If you have an Airoha based board and want to use the serial port,
+ 	  say Y to this option. If unsure, say N.
  
 +config SERIAL_8250_AIROHA
 +	tristate "Airoha UART support"
@@ -155,14 +155,14 @@
  	depends on ARCH_BCM2835 || COMPILE_TEST
 --- a/drivers/tty/serial/8250/Makefile
 +++ b/drivers/tty/serial/8250/Makefile
-@@ -20,6 +20,7 @@ obj-$(CONFIG_SERIAL_8250_CONSOLE)	+= 825
+@@ -21,6 +21,7 @@
  
  obj-$(CONFIG_SERIAL_8250_ACCENT)	+= 8250_accent.o
  obj-$(CONFIG_SERIAL_8250_ACORN)		+= 8250_acorn.o
 +obj-$(CONFIG_SERIAL_8250_AIROHA) 	+= 8250_en7523.o
+ obj-$(CONFIG_SERIAL_8250_AIROHA)	+= 8250_airoha.o
  obj-$(CONFIG_SERIAL_8250_ASPEED_VUART)	+= 8250_aspeed_vuart.o
  obj-$(CONFIG_SERIAL_8250_BCM2835AUX)	+= 8250_bcm2835aux.o
- obj-$(CONFIG_SERIAL_8250_BCM7271)	+= 8250_bcm7271.o
 --- a/include/uapi/linux/serial_reg.h
 +++ b/include/uapi/linux/serial_reg.h
 @@ -383,5 +383,17 @@
@@ -195,7 +195,7 @@
   * ARM specific type numbers.  These are not currently guaranteed
 --- a/include/linux/serial_8250.h
 +++ b/include/linux/serial_8250.h
-@@ -195,6 +195,7 @@ void serial8250_do_set_mctrl(struct uart
+@@ -208,6 +208,7 @@
  void serial8250_do_set_divisor(struct uart_port *port, unsigned int baud,
  			       unsigned int quot);
  int fsl8250_handle_irq(struct uart_port *port);

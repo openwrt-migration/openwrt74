@@ -10,12 +10,12 @@ performance compared to the manual mode spi-en7523 driver.
 Signed-off-by: Ahmed Naseef <naseefkm@gmail.com>
 --- a/drivers/spi/Kconfig
 +++ b/drivers/spi/Kconfig
-@@ -62,7 +62,7 @@ comment "SPI Master Controller Drivers"
+@@ -62,7 +62,7 @@
  
  config SPI_AIROHA_SNFI
  	tristate "Airoha SPI NAND Flash Interface"
 -	depends on ARCH_AIROHA || COMPILE_TEST
 +	depends on ARCH_AIROHA || ECONET || COMPILE_TEST
- 	depends on SPI_MASTER
  	select REGMAP_MMIO
  	help
+ 	  This enables support for SPI-NAND mode on the Airoha NAND
