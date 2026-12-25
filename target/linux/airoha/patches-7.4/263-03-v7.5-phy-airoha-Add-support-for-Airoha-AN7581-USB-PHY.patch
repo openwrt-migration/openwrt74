@@ -42,7 +42,7 @@ Signed-off-by: Vinod Koul <vkoul@kernel.org>
 #  L:	linux-media@vger.kernel.org
 --- a/drivers/phy/airoha/Kconfig
 +++ b/drivers/phy/airoha/Kconfig
-@@ -11,3 +11,14 @@ config PHY_AIROHA_AN7581_PCIE
+@@ -11,3 +11,14 @@
  	  Say Y here to add support for Airoha AN7581 PCIe PHY driver.
  	  This driver create the basic PHY instance and provides initialize
  	  callback for PCIe GEN3 port.
