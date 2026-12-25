@@ -20,7 +20,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
 
 --- a/drivers/crypto/amcc/crypto4xx_core.c
 +++ b/drivers/crypto/amcc/crypto4xx_core.c
-@@ -596,18 +596,13 @@ static void crypto4xx_aead_done(struct c
+@@ -595,18 +595,13 @@
  	crypto4xx_ret_sg_desc(dev, pd_uinfo);
  
  	if (pd->pd_ctl.bf.status & 0xff) {
@@ -46,7 +46,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  		err = -EINVAL;
  	}
  
-@@ -1349,7 +1344,6 @@ static int crypto4xx_probe(struct platfo
+@@ -1357,7 +1352,6 @@
  	core_dev->device = dev;
  	spin_lock_init(&core_dev->lock);
  	INIT_LIST_HEAD(&core_dev->dev->alg_list);
@@ -64,7 +64,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  #include <linux/scatterlist.h>
  #include <crypto/internal/aead.h>
  #include <crypto/internal/skcipher.h>
-@@ -100,7 +99,6 @@ struct crypto4xx_device {
+@@ -100,7 +99,6 @@
  	struct pd_uinfo *pdr_uinfo;
  	struct list_head alg_list;	/* List of algorithm supported
  					by this device */

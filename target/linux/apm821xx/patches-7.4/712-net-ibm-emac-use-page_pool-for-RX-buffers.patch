@@ -37,7 +37,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
 
 --- a/drivers/net/ethernet/ibm/emac/Kconfig
 +++ b/drivers/net/ethernet/ibm/emac/Kconfig
-@@ -3,6 +3,7 @@ config IBM_EMAC
+@@ -3,6 +3,7 @@
  	tristate "IBM EMAC Ethernet support"
  	depends on PPC_DCR
  	select CRC32
@@ -55,7 +55,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  
  #include <asm/processor.h>
  #include <asm/io.h>
-@@ -1020,10 +1021,30 @@ static int emac_set_mac_address(struct n
+@@ -1020,10 +1021,30 @@
  	return 0;
  }
  
@@ -88,7 +88,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	int i, ret = 0;
  	int mr1_jumbo_bit_change = 0;
  
-@@ -1051,29 +1072,31 @@ static int emac_resize_rx_ring(struct em
+@@ -1051,29 +1072,31 @@
  		    (i == (NUM_RX_BUFF - 1) ? MAL_RX_CTRL_WRAP : 0);
  	}
  
@@ -135,7 +135,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
   skip:
  	/* Check if we need to change "Jumbo" bit in MR1 */
  	if (emac_has_feature(dev, EMAC_APM821XX_REQ_JUMBO_FRAME_SIZE)) {
-@@ -1092,6 +1115,8 @@ static int emac_resize_rx_ring(struct em
+@@ -1092,6 +1115,8 @@
  		emac_full_tx_reset(dev);
  	}
  
@@ -144,7 +144,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	mal_set_rcbs(dev->mal, dev->mal_rx_chan, emac_rx_size(new_mtu));
   oom:
  	/* Restart RX */
-@@ -1117,15 +1142,14 @@ static int emac_change_mtu(struct net_de
+@@ -1117,15 +1142,14 @@
  		/* Check if we really need to reinitialize RX ring. The
  		 * jumbo frame settings are only updated by a resize.
  		 */
@@ -162,7 +162,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	}
  
  	return ret;
-@@ -1152,10 +1176,10 @@ static void emac_clean_rx_ring(struct em
+@@ -1152,10 +1176,10 @@
  	int i;
  
  	for (i = 0; i < NUM_RX_BUFF; ++i)
@@ -176,7 +176,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  			dev->rx_desc[i].data_ptr = 0;
  		}
  
-@@ -1163,6 +1187,12 @@ static void emac_clean_rx_ring(struct em
+@@ -1163,6 +1187,12 @@
  		dev_kfree_skb(dev->rx_sg_skb);
  		dev->rx_sg_skb = NULL;
  	}
@@ -189,7 +189,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  }
  
  static void emac_clear_mal_desc(struct mal_descriptor *desc, int count)
-@@ -1176,44 +1206,20 @@ static void emac_clear_mal_desc(struct m
+@@ -1176,44 +1206,20 @@
  	}
  }
  
@@ -246,7 +246,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  }
  
  static void emac_print_link_status(struct emac_instance *dev)
-@@ -1232,17 +1238,27 @@ static void emac_print_link_status(struc
+@@ -1232,17 +1238,27 @@
  static int emac_open(struct net_device *ndev)
  {
  	struct emac_instance *dev = netdev_priv(ndev);
@@ -276,7 +276,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  
  	dev->tx_cnt = dev->tx_slot = dev->ack_slot = dev->rx_slot = 0;
  	clear_bit(MAL_COMMAC_RX_STOPPED, &dev->commac.flags);
-@@ -1661,17 +1677,23 @@ static void emac_poll_tx(void *param)
+@@ -1661,17 +1677,23 @@
  	netif_tx_unlock_bh(dev->ndev);
  }
  
@@ -305,7 +305,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  
  	dev->rx_desc[slot].data_len = 0;
  	wmb();
-@@ -1717,23 +1739,69 @@ static inline void emac_rx_csum(struct e
+@@ -1717,23 +1739,69 @@
  #endif
  }
  
@@ -386,7 +386,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	}
  	emac_recycle_rx_skb(dev, slot, 0);
  	return -1;
-@@ -1756,7 +1824,6 @@ static int emac_poll_rx(void *param, int
+@@ -1756,7 +1824,6 @@
  		if (ctrl & MAL_RX_CTRL_EMPTY)
  			break;
  
@@ -394,7 +394,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  		mb();
  		len = dev->rx_desc[slot].data_len;
  
-@@ -1785,15 +1852,19 @@ static int emac_poll_rx(void *param, int
+@@ -1785,15 +1852,19 @@
  			if (unlikely(!copy_skb))
  				goto oom;
  
@@ -418,7 +418,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	push_packet:
  		skb->protocol = eth_type_trans(skb, dev->ndev);
  		emac_rx_csum(dev, skb, ctrl);
-@@ -1810,13 +1881,11 @@ static int emac_poll_rx(void *param, int
+@@ -1810,13 +1881,11 @@
  	sg:
  		if (ctrl & MAL_RX_CTRL_FIRST) {
  			BUG_ON(dev->rx_sg_skb);
@@ -434,7 +434,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  			}
  		} else if (!emac_rx_sg_append(dev, slot) &&
  			   (ctrl & MAL_RX_CTRL_LAST)) {
-@@ -3089,8 +3158,7 @@ static int emac_probe(struct platform_de
+@@ -3096,8 +3165,7 @@
  		       np, dev->mal_dev->dev.of_node);
  		goto err_rel_deps;
  	}
@@ -444,7 +444,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  
  	/* Get pointers to BD rings */
  	dev->tx_desc =
-@@ -3105,7 +3173,7 @@ static int emac_probe(struct platform_de
+@@ -3112,7 +3180,7 @@
  	emac_clear_mal_desc(dev->tx_desc, NUM_TX_BUFF);
  	emac_clear_mal_desc(dev->rx_desc, NUM_RX_BUFF);
  	memset(dev->tx_skb, 0, NUM_TX_BUFF * sizeof(struct sk_buff *));
@@ -499,7 +499,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  }
  
  /* Driver statistcs is split into two parts to make it more cache friendly:
-@@ -238,11 +245,13 @@ struct emac_instance {
+@@ -238,11 +245,13 @@
  	struct mal_descriptor		*rx_desc;
  	int				rx_slot;
  	struct sk_buff			*rx_sg_skb;	/* 1 */
@@ -518,7 +518,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	 */
 --- a/drivers/net/ethernet/ibm/emac/mal.c
 +++ b/drivers/net/ethernet/ibm/emac/mal.c
-@@ -86,6 +86,36 @@ void mal_unregister_commac(struct mal_in
+@@ -86,6 +86,36 @@
  	netdev_unlock(mal->napi.dev);
  }
  
@@ -557,7 +557,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	BUG_ON(channel < 0 || channel >= mal->num_rx_chans ||
 --- a/drivers/net/ethernet/ibm/emac/mal.h
 +++ b/drivers/net/ethernet/ibm/emac/mal.h
-@@ -276,6 +276,9 @@ void mal_disable_rx_channel(struct mal_i
+@@ -276,6 +276,9 @@
  void mal_poll_disable(struct mal_instance *mal, struct mal_commac *commac);
  void mal_poll_enable(struct mal_instance *mal, struct mal_commac *commac);
  

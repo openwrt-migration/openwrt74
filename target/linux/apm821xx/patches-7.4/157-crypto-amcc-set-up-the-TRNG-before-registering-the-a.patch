@@ -30,7 +30,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
 
 --- a/drivers/crypto/amcc/crypto4xx_core.c
 +++ b/drivers/crypto/amcc/crypto4xx_core.c
-@@ -1382,19 +1382,23 @@ static int crypto4xx_probe(struct platfo
+@@ -1379,19 +1379,23 @@
  	/* need to setup pdr, rdr, gdr and sdr before this */
  	crypto4xx_hw_init(core_dev->dev);
  
