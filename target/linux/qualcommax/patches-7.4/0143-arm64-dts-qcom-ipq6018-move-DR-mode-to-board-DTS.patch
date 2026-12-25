@@ -30,7 +30,7 @@ Link: https://patch.msgid.link/20261001-ipq-flatten-usb-v4-4-486a4d5ede30@outloo
  		pins = "gpio42", "gpio43";
 --- a/arch/arm64/boot/dts/qcom/ipq6018.dtsi
 +++ b/arch/arm64/boot/dts/qcom/ipq6018.dtsi
-@@ -460,7 +460,6 @@
+@@ -565,7 +565,6 @@
  				snps,hird-threshold = /bits/ 8 <0x0>;
  				snps,dis_u2_susphy_quirk;
  				snps,dis_u3_susphy_quirk;
@@ -38,7 +38,7 @@ Link: https://patch.msgid.link/20261001-ipq-flatten-usb-v4-4-486a4d5ede30@outloo
  			};
  		};
  
-@@ -716,7 +715,6 @@
+@@ -821,7 +820,6 @@
  				snps,hird-threshold = /bits/ 8 <0x0>;
  				snps,dis_u2_susphy_quirk;
  				snps,dis_u3_susphy_quirk;

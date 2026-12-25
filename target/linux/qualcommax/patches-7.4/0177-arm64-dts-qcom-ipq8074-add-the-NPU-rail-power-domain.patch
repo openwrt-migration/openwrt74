@@ -58,7 +58,7 @@ Signed-off-by: Robert Marko <robimarko@gmail.com>
  	psci {
  		compatible = "arm,psci-1.0";
  		method = "smc";
-@@ -520,6 +544,15 @@
+@@ -521,6 +545,15 @@
  				bits = <5 3>;
  			};
  
@@ -74,7 +74,7 @@ Signed-off-by: Robert Marko <robimarko@gmail.com>
  		};
  
  		prng: rng@e3000 {
-@@ -1485,12 +1518,25 @@
+@@ -1482,12 +1515,25 @@
  			thermal-sensors = <&tsens 5>;
  
  			trips {

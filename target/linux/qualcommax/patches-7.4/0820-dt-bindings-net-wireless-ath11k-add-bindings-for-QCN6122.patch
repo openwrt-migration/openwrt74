@@ -23,14 +23,14 @@ Signed-off-by: George Moussalem <george.moussalem@outlook.com>
 --- a/Documentation/devicetree/bindings/net/wireless/qcom,ath11k.yaml
 +++ b/Documentation/devicetree/bindings/net/wireless/qcom,ath11k.yaml
 @@ -21,6 +21,7 @@ properties:
-       - qcom,ipq6018-wifi
-       - qcom,wcn6750-wifi
-       - qcom,ipq5018-wifi
+           - enum:
+               - qcom,wcn6755-wifi
+           - const: qcom,wcn6750-wifi
 +      - qcom,qcn6122-wifi
  
-   reg:
-     maxItems: 1
-@@ -268,6 +269,29 @@ allOf:
+       - enum:
+           - qcom,ipq8074-wifi
+@@ -271,6 +272,29 @@ allOf:
              - description: interrupt event for ring DP20
              - description: interrupt event for ring DP21
              - description: interrupt event for ring DP22

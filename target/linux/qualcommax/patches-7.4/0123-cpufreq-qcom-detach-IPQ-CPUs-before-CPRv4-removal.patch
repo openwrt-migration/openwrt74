@@ -40,7 +40,7 @@ Signed-off-by: Robert Marko <robimarko@gmail.com>
  #include <linux/platform_device.h>
  #include <linux/pm.h>
  #include <linux/pm_domain.h>
-@@ -54,6 +56,7 @@ struct qcom_cpufreq_match_data {
+@@ -54,6 +56,7 @@
  			   struct qcom_cpufreq_drv *drv);
  	const char **pd_names;
  	unsigned int num_pd_names;
@@ -48,7 +48,7 @@ Signed-off-by: Robert Marko <robimarko@gmail.com>
  };
  
  struct qcom_cpufreq_drv_cpu {
-@@ -429,6 +432,7 @@ static const struct qcom_cpufreq_match_d
+@@ -468,6 +471,7 @@
  
  static const struct qcom_cpufreq_match_data match_data_ipq8074 = {
  	.get_version = qcom_cpufreq_ipq8074_name_version,
@@ -56,7 +56,7 @@ Signed-off-by: Robert Marko <robimarko@gmail.com>
  	.pd_names = (const char *[]) { "cpr" },
  	.num_pd_names = 1,
  };
-@@ -445,6 +449,51 @@ static void qcom_cpufreq_suspend_pd_devs
+@@ -484,6 +488,51 @@
  		device_set_awake_path(pd_list->pd_devs[i]);
  }
  
@@ -108,7 +108,7 @@ Signed-off-by: Robert Marko <robimarko@gmail.com>
  static int qcom_cpufreq_probe(struct platform_device *pdev)
  {
  	struct qcom_cpufreq_drv *drv;
-@@ -531,6 +580,15 @@ static int qcom_cpufreq_probe(struct pla
+@@ -569,6 +618,15 @@
  					    PD_FLAG_REQUIRED_OPP,
  			};
  

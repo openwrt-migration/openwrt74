@@ -49,7 +49,7 @@ Link: https://patch.msgid.link/20261001-ipq-flatten-usb-v4-7-486a4d5ede30@outloo
  };
 --- a/arch/arm64/boot/dts/qcom/ipq8074.dtsi
 +++ b/arch/arm64/boot/dts/qcom/ipq8074.dtsi
-@@ -648,102 +648,94 @@
+@@ -887,102 +887,94 @@
  			status = "disabled";
  		};
  

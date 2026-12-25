@@ -20,7 +20,7 @@ Signed-off-by: Robert Marko <robimarko@gmail.com>
 
 --- a/drivers/cpufreq/qcom-cpufreq-nvmem.c
 +++ b/drivers/cpufreq/qcom-cpufreq-nvmem.c
-@@ -56,6 +56,7 @@ struct qcom_cpufreq_match_data {
+@@ -56,6 +56,7 @@
  			   struct qcom_cpufreq_drv *drv);
  	const char **pd_names;
  	unsigned int num_pd_names;
@@ -28,7 +28,7 @@ Signed-off-by: Robert Marko <robimarko@gmail.com>
  	bool link_cpr;
  };
  
-@@ -424,6 +425,10 @@ static const struct qcom_cpufreq_match_d
+@@ -463,6 +464,10 @@
  
  static const struct qcom_cpufreq_match_data match_data_ipq6018 = {
  	.get_version = qcom_cpufreq_ipq6018_name_version,
@@ -39,7 +39,7 @@ Signed-off-by: Robert Marko <robimarko@gmail.com>
  };
  
  static const struct qcom_cpufreq_match_data match_data_ipq8064 = {
-@@ -572,7 +577,9 @@ static int qcom_cpufreq_probe(struct pla
+@@ -610,7 +615,9 @@
  			}
  		}
  

@@ -16,7 +16,7 @@ Signed-off-by: Robert Marko <robimarko@gmail.com>
 
 --- a/Documentation/devicetree/bindings/clock/qcom,gcc-ipq8074.yaml
 +++ b/Documentation/devicetree/bindings/clock/qcom,gcc-ipq8074.yaml
-@@ -32,6 +32,12 @@ properties:
+@@ -32,6 +32,12 @@
        - description: Gen2 QMP PCIe PHY PIPE clock
        - description: 300 MHz bias clock from CMN PLL
        - description: 461.5 MHz NSS NoC bias clock from CMN PLL
@@ -29,7 +29,7 @@ Signed-off-by: Robert Marko <robimarko@gmail.com>
  
    clock-names:
      minItems: 4
-@@ -42,6 +48,12 @@ properties:
+@@ -42,6 +48,12 @@
        - const: pcie1_pipe
        - const: bias_pll_cc
        - const: bias_pll_nss_noc

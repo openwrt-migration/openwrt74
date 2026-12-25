@@ -37,7 +37,7 @@ Link: https://patch.msgid.link/20261001-ipq-flatten-usb-v4-5-486a4d5ede30@outloo
  };
 --- a/arch/arm64/boot/dts/qcom/ipq6018.dtsi
 +++ b/arch/arm64/boot/dts/qcom/ipq6018.dtsi
-@@ -423,12 +423,10 @@
+@@ -528,12 +528,10 @@
  			status = "disabled";
  		};
  
@@ -54,7 +54,7 @@ Link: https://patch.msgid.link/20261001-ipq-flatten-usb-v4-5-486a4d5ede30@outloo
  			clocks = <&gcc GCC_USB1_MASTER_CLK>,
  				 <&gcc GCC_USB1_SLEEP_CLK>,
  				 <&gcc GCC_USB1_MOCK_UTMI_CLK>;
-@@ -441,26 +439,25 @@
+@@ -546,26 +544,25 @@
  			assigned-clock-rates = <133330000>,
  					       <24000000>;
  
@@ -95,7 +95,7 @@ Link: https://patch.msgid.link/20261001-ipq-flatten-usb-v4-5-486a4d5ede30@outloo
  		};
  
  		sdhc: mmc@7804000 {
-@@ -668,21 +665,18 @@
+@@ -773,21 +770,18 @@
  			status = "disabled";
  		};
  
@@ -126,7 +126,7 @@ Link: https://patch.msgid.link/20261001-ipq-flatten-usb-v4-5-486a4d5ede30@outloo
  
  			assigned-clocks = <&gcc GCC_SYS_NOC_USB0_AXI_CLK>,
  					  <&gcc GCC_USB0_MASTER_CLK>,
-@@ -691,31 +685,28 @@
+@@ -796,31 +790,28 @@
  					       <133330000>,
  					       <24000000>;
  

@@ -34,7 +34,7 @@ Link: https://patch.msgid.link/20261001-ipq-flatten-usb-v4-6-486a4d5ede30@outloo
  };
 --- a/arch/arm64/boot/dts/qcom/ipq8074.dtsi
 +++ b/arch/arm64/boot/dts/qcom/ipq8074.dtsi
-@@ -694,7 +694,6 @@
+@@ -933,7 +933,6 @@
  				snps,hird-threshold = /bits/ 8 <0x0>;
  				snps,dis_u2_susphy_quirk;
  				snps,dis_u3_susphy_quirk;
@@ -42,7 +42,7 @@ Link: https://patch.msgid.link/20261001-ipq-flatten-usb-v4-6-486a4d5ede30@outloo
  			};
  		};
  
-@@ -744,7 +743,6 @@
+@@ -983,7 +982,6 @@
  				snps,hird-threshold = /bits/ 8 <0x0>;
  				snps,dis_u2_susphy_quirk;
  				snps,dis_u3_susphy_quirk;
