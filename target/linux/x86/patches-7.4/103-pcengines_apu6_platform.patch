@@ -52,7 +52,7 @@ Sighed-off-by: Philip Prindeville <philipp@redfish-solutions.com>
 
 --- a/drivers/leds/leds-apu.c
 +++ b/drivers/leds/leds-apu.c
-@@ -182,7 +182,7 @@ static int __init apu_led_init(void)
+@@ -181,7 +181,7 @@
  	int err;
  
  	if (!dmi_check_system(apu_led_dmi_table)) {
@@ -63,7 +63,7 @@ Sighed-off-by: Philip Prindeville <philipp@redfish-solutions.com>
  
 --- a/drivers/platform/x86/Kconfig
 +++ b/drivers/platform/x86/Kconfig
-@@ -573,7 +573,7 @@ config XO1_RFKILL
+@@ -601,7 +601,7 @@
  	  laptop.
  
  config PCENGINES_APU2
@@ -72,7 +72,7 @@ Sighed-off-by: Philip Prindeville <philipp@redfish-solutions.com>
  	depends on INPUT && INPUT_KEYBOARD && GPIOLIB
  	depends on LEDS_CLASS
  	select GPIO_AMD_FCH
-@@ -581,7 +581,7 @@ config PCENGINES_APU2
+@@ -609,7 +609,7 @@
  	select LEDS_GPIO
  	help
  	  This driver provides support for the front button and LEDs on
@@ -177,7 +177,7 @@ Sighed-off-by: Philip Prindeville <philipp@redfish-solutions.com>
  };
  
  static const char * const apu2_gpio_names[] = {
-@@ -61,9 +95,9 @@ static const char * const apu2_gpio_name
+@@ -61,9 +95,9 @@
  	[APU2_GPIO_LINE_LED2]		= "front-led2",
  	[APU2_GPIO_LINE_LED3]		= "front-led3",
  	[APU2_GPIO_LINE_MODESW]		= "front-button",
@@ -189,7 +189,7 @@ Sighed-off-by: Philip Prindeville <philipp@redfish-solutions.com>
  };
  
  static const struct amd_fch_gpio_pdata board_apu2 = {
-@@ -76,6 +110,40 @@ static const struct software_node apu2_g
+@@ -76,6 +110,40 @@
  	.name = AMD_FCH_GPIO_DRIVER_NAME,
  };
  
@@ -230,7 +230,7 @@ Sighed-off-by: Philip Prindeville <philipp@redfish-solutions.com>
  /* GPIO LEDs device */
  static const struct software_node apu2_leds_node = {
  	.name = "apu2-leds",
-@@ -246,6 +314,24 @@ static const struct dmi_system_id apu_gp
+@@ -246,6 +314,24 @@
  		},
  		.driver_data = (void *)&board_apu2,
  	},
@@ -255,7 +255,7 @@ Sighed-off-by: Philip Prindeville <philipp@redfish-solutions.com>
  	{}
  };
  
-@@ -283,7 +369,7 @@ static int __init apu_board_init(void)
+@@ -283,7 +369,7 @@
  
  	id = dmi_first_match(apu_gpio_dmi_table);
  	if (!id) {
@@ -264,7 +264,7 @@ Sighed-off-by: Philip Prindeville <philipp@redfish-solutions.com>
  		return -ENODEV;
  	}
  
-@@ -332,7 +418,7 @@ module_init(apu_board_init);
+@@ -333,7 +419,7 @@
  module_exit(apu_board_exit);
  
  MODULE_AUTHOR("Enrico Weigelt, metux IT consult <info@metux.net>");
