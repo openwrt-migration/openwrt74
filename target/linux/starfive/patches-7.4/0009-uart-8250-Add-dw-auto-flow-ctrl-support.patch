@@ -17,7 +17,7 @@ Signed-off-by: Minda Chen <minda.chen@starfivetech.com>
 
 --- a/drivers/tty/serial/8250/8250_core.c
 +++ b/drivers/tty/serial/8250/8250_core.c
-@@ -810,6 +810,8 @@ int serial8250_register_8250_port(const
+@@ -848,6 +848,8 @@
  		uart->dl_read = up->dl_read;
  	if (up->dl_write)
  		uart->dl_write = up->dl_write;
@@ -28,7 +28,7 @@ Signed-off-by: Minda Chen <minda.chen@starfivetech.com>
  	if (uart->port.type != PORT_8250_CIR) {
 --- a/drivers/tty/serial/8250/8250_dw.c
 +++ b/drivers/tty/serial/8250/8250_dw.c
-@@ -775,6 +775,9 @@ static int dw8250_probe(struct platform_
+@@ -714,6 +714,9 @@
  		data->msr_mask_off |= UART_MSR_TERI;
  	}
  
@@ -40,9 +40,9 @@ Signed-off-by: Minda Chen <minda.chen@starfivetech.com>
  	if (data->clk == NULL)
 --- a/drivers/tty/serial/8250/8250_port.c
 +++ b/drivers/tty/serial/8250/8250_port.c
-@@ -311,6 +311,14 @@ static const struct serial8250_config ua
- 		.rxtrig_bytes	= {1, 8, 16, 30},
- 		.flags		= UART_CAP_FIFO | UART_CAP_AFE,
+@@ -335,6 +335,14 @@
+ 		.rxtrig_bytes	= {1, 4},
+ 		.flags		= UART_CAP_FIFO,
  	},
 +	[PORT_16550A_AFE] = {
 +		.name		= "16550A_AFE",
@@ -55,7 +55,7 @@ Signed-off-by: Minda Chen <minda.chen@starfivetech.com>
  };
  
  /* Uart divisor latch read */
-@@ -1058,6 +1066,11 @@ static void autoconfig_16550a(struct uar
+@@ -1087,6 +1095,11 @@
  		up->port.type = PORT_U6_16550A;
  		up->capabilities |= UART_CAP_AFE;
  	}
@@ -67,7 +67,7 @@ Signed-off-by: Minda Chen <minda.chen@starfivetech.com>
  }
  
  /*
-@@ -2582,7 +2595,6 @@ static unsigned int serial8250_get_baud_
+@@ -2644,7 +2657,6 @@
  		min = port->uartclk / 16 / UART_DIV_MAX;
  		max = (port->uartclk + tolerance) / 16;
  	}
@@ -77,7 +77,7 @@ Signed-off-by: Minda Chen <minda.chen@starfivetech.com>
  	 * Allow 1% tolerance at the upper limit so uart clks marginally
 --- a/include/linux/serial_8250.h
 +++ b/include/linux/serial_8250.h
-@@ -141,6 +141,7 @@ struct uart_8250_port {
+@@ -141,6 +141,7 @@
  	unsigned char		probe;
  	struct mctrl_gpios	*gpios;
  #define UART_PROBE_RSA	(1 << 0)
@@ -87,7 +87,7 @@ Signed-off-by: Minda Chen <minda.chen@starfivetech.com>
  	 * Some bits in registers are cleared on a read, so they must
 --- a/include/uapi/linux/serial_core.h
 +++ b/include/uapi/linux/serial_core.h
-@@ -231,6 +231,8 @@
+@@ -234,6 +234,8 @@
  /* Sunplus UART */
  #define PORT_SUNPLUS	123
  
