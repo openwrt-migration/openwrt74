@@ -35,7 +35,7 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
 
 --- a/drivers/net/ethernet/microchip/sparx5/sparx5_main.h
 +++ b/drivers/net/ethernet/microchip/sparx5/sparx5_main.h
-@@ -747,6 +747,7 @@ int sparx5_tas_enable(struct sparx5_port
+@@ -746,6 +746,7 @@
  		      struct tc_taprio_qopt_offload *qopt);
  int sparx5_tas_disable(struct sparx5_port *port);
  void sparx5_tas_speed(struct sparx5_port *port, int speed);
@@ -45,7 +45,7 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
  int sparx5_mirror_add(struct sparx5_mall_entry *entry);
 --- a/drivers/net/ethernet/microchip/sparx5/sparx5_main_regs.h
 +++ b/drivers/net/ethernet/microchip/sparx5/sparx5_main_regs.h
-@@ -5424,6 +5424,18 @@ extern const struct sparx5_regs *regs;
+@@ -5424,6 +5424,18 @@
  #define HSCH_TAS_STATEMACHINE_CFG_REVISIT_DLY_GET(x)\
  	FIELD_GET(HSCH_TAS_STATEMACHINE_CFG_REVISIT_DLY, x)
  
@@ -66,7 +66,7 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
  	__REG(TARGET_HSCH, 0, 1, regs->gaddr[GA_HSCH_TAS_PROFILE_CFG], g,       \
 --- a/drivers/net/ethernet/microchip/sparx5/sparx5_tas.c
 +++ b/drivers/net/ethernet/microchip/sparx5/sparx5_tas.c
-@@ -29,6 +29,9 @@ enum sparx5_tas_link_speed {
+@@ -29,6 +29,9 @@
  /* Maximum supported cycle time in nanoseconds */
  #define TAS_MAX_CYCLE_TIME_NS ((1 * NSEC_PER_SEC) - 1) /* 999.999.999 nsec */
  
@@ -76,7 +76,7 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
  /* STARTUP_TIME in units of 256 ns, must be non-zero for a list to start */
  #define TAS_STARTUP_TIME_DEFAULT 8
  
-@@ -48,8 +51,8 @@ enum sparx5_tas_link_speed {
+@@ -48,8 +51,8 @@
   * We use 1 TAS profile per port, shared by both of its lists:
   * index = portno;
   *
@@ -87,7 +87,7 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
   *
   * The gate mask of each entry is written as is to the port's 8 queues,
   * where bit n gates queue (QoS class) n. The mqprio parameters of the
-@@ -718,6 +721,40 @@ int sparx5_tas_disable(struct sparx5_por
+@@ -718,6 +721,40 @@
  	return err;
  }
  
@@ -128,7 +128,7 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
  int sparx5_tas_init(struct sparx5 *sparx5)
  {
  	const struct sparx5_consts *consts = sparx5->data->consts;
-@@ -764,6 +801,8 @@ int sparx5_tas_init(struct sparx5 *sparx
+@@ -764,6 +801,8 @@
  		}
  	}
  

@@ -14,7 +14,7 @@ Reviewed-by: Claudiu Beznea <claudiu.beznea@tuxon.dev>
 
 --- a/arch/arm64/boot/dts/microchip/lan9696-ev23x71a.dts
 +++ b/arch/arm64/boot/dts/microchip/lan9696-ev23x71a.dts
-@@ -476,6 +476,18 @@
+@@ -489,6 +489,18 @@
  	};
  };
  

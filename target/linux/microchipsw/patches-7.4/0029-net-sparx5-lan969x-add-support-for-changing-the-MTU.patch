@@ -44,7 +44,7 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
 
 --- a/drivers/net/ethernet/microchip/sparx5/sparx5_ethtool.c
 +++ b/drivers/net/ethernet/microchip/sparx5/sparx5_ethtool.c
-@@ -804,7 +804,7 @@ static const struct ethtool_rmon_hist_ra
+@@ -804,7 +804,7 @@
  	{  256,   511 },
  	{  512,  1023 },
  	{ 1024,  1518 },
@@ -55,7 +55,7 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
  
 --- a/drivers/net/ethernet/microchip/sparx5/sparx5_main.h
 +++ b/drivers/net/ethernet/microchip/sparx5/sparx5_main.h
-@@ -110,6 +110,7 @@ enum sparx5_feature {
+@@ -110,6 +110,7 @@
  #define SPX5_BUFFER_MEMORY     4194280 /* 22795 words * 184 bytes */
  #define SPX5_TAS_ENTRIES_PER_PORT 2 /* TAS lists per port */
  #define SPX5_HW_MTU(mtu)       ((mtu) + ETH_HLEN + ETH_FCS_LEN)
@@ -65,7 +65,7 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
  #define INJ_QUEUE     0
 --- a/drivers/net/ethernet/microchip/sparx5/sparx5_netdev.c
 +++ b/drivers/net/ethernet/microchip/sparx5/sparx5_netdev.c
-@@ -245,6 +245,44 @@ static int sparx5_port_hwtstamp_set(stru
+@@ -250,6 +250,44 @@
  	return sparx5_ptp_hwtstamp_set(sparx5_port, cfg, extack);
  }
  
@@ -110,15 +110,15 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
  static const struct net_device_ops sparx5_port_netdev_ops = {
  	.ndo_open               = sparx5_port_open,
  	.ndo_stop               = sparx5_port_stop,
-@@ -252,6 +290,7 @@ static const struct net_device_ops sparx
- 	.ndo_set_rx_mode        = sparx5_set_rx_mode,
+@@ -257,6 +295,7 @@
+ 	.ndo_set_rx_mode_async  = sparx5_set_rx_mode,
  	.ndo_get_phys_port_name = sparx5_port_get_phys_port_name,
  	.ndo_set_mac_address    = sparx5_set_mac_address,
 +	.ndo_change_mtu         = sparx5_port_change_mtu,
  	.ndo_validate_addr      = eth_validate_addr,
  	.ndo_get_stats64        = sparx5_get_stats64,
  	.ndo_get_port_parent_id = sparx5_get_port_parent_id,
-@@ -301,7 +340,14 @@ int sparx5_register_netdevs(struct sparx
+@@ -306,7 +345,14 @@
  
  	for (portno = 0; portno < sparx5->data->consts->n_ports; portno++)
  		if (sparx5->ports[portno]) {
