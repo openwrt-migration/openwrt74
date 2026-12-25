@@ -90,14 +90,9 @@ parent PLL).
 
 Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
 ---
- .../bindings/display/panel/panel-simple.yaml  |   2 +
- .../media/v4l/subdev-formats.rst              | 111 ++++++++
- drivers/gpu/drm/panel/panel-simple.c          | 236 ++++++++++++++++--
- 3 files changed, 327 insertions(+), 22 deletions(-)
-
 --- a/Documentation/devicetree/bindings/display/panel/panel-simple.yaml
 +++ b/Documentation/devicetree/bindings/display/panel/panel-simple.yaml
-@@ -158,6 +158,8 @@ properties:
+@@ -164,6 +164,8 @@
        - hit,tx23d38vm0caa
          # Innolux AT043TN24 4.3" WQVGA TFT LCD panel
        - innolux,at043tn24
@@ -106,143 +101,9 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
          # Innolux AT070TN92 7.0" WQVGA TFT LCD panel
        - innolux,at070tn92
          # Innolux G070ACE-L01 7" WVGA (800x480) TFT LCD panel
---- a/Documentation/userspace-api/media/v4l/subdev-formats.rst
-+++ b/Documentation/userspace-api/media/v4l/subdev-formats.rst
-@@ -625,6 +625,43 @@ The following tables list existing packe
-       - b\ :sub:`2`
-       - b\ :sub:`1`
-       - b\ :sub:`0`
-+    * .. _MEDIA_BUS_FMT_RGB565_1X24_CPADHI:
-+
-+      - MEDIA_BUS_FMT_RGB565_1X24_CPADHI
-+      - 0x1022
-+      -
-+      -
-+      -
-+      -
-+      -
-+      -
-+      -
-+      -
-+      -
-+      - 0
-+      - 0
-+      - 0
-+      - r\ :sub:`4`
-+      - r\ :sub:`3`
-+      - r\ :sub:`2`
-+      - r\ :sub:`1`
-+      - r\ :sub:`0`
-+      - 0
-+      - 0
-+      - g\ :sub:`5`
-+      - g\ :sub:`4`
-+      - g\ :sub:`3`
-+      - g\ :sub:`2`
-+      - g\ :sub:`1`
-+      - g\ :sub:`0`
-+      - 0
-+      - 0
-+      - 0
-+      - b\ :sub:`4`
-+      - b\ :sub:`3`
-+      - b\ :sub:`2`
-+      - b\ :sub:`1`
-+      - b\ :sub:`0`
-     * .. _MEDIA-BUS-FMT-BGR565-2X8-BE:
- 
-       - MEDIA_BUS_FMT_BGR565_2X8_BE
-@@ -913,6 +950,43 @@ The following tables list existing packe
-       - g\ :sub:`5`
-       - g\ :sub:`4`
-       - g\ :sub:`3`
-+    * .. _MEDIA-BUS-FMT-BGR666-1X18:
-+
-+      - MEDIA_BUS_FMT-BGR666_1X18
-+      - 0x1023
-+      -
-+      -
-+      -
-+      -
-+      -
-+      -
-+      -
-+      -
-+      -
-+      -
-+      -
-+      -
-+      -
-+      -
-+      -
-+      - b\ :sub:`5`
-+      - b\ :sub:`4`
-+      - b\ :sub:`3`
-+      - b\ :sub:`2`
-+      - b\ :sub:`1`
-+      - b\ :sub:`0`
-+      - g\ :sub:`5`
-+      - g\ :sub:`4`
-+      - g\ :sub:`3`
-+      - g\ :sub:`2`
-+      - g\ :sub:`1`
-+      - g\ :sub:`0`
-+      - r\ :sub:`5`
-+      - r\ :sub:`4`
-+      - r\ :sub:`3`
-+      - r\ :sub:`2`
-+      - r\ :sub:`1`
-+      - r\ :sub:`0`
-     * .. _MEDIA-BUS-FMT-RGB666-1X18:
- 
-       - MEDIA_BUS_FMT_RGB666_1X18
-@@ -1096,6 +1170,43 @@ The following tables list existing packe
-       - g\ :sub:`2`
-       - g\ :sub:`1`
-       - g\ :sub:`0`
-+    * .. _MEDIA-BUS-FMT-BGR666-1X24_CPADHI:
-+
-+      - MEDIA_BUS_FMT_BGR666_1X24_CPADHI
-+      - 0x1024
-+      -
-+      -
-+      -
-+      -
-+      -
-+      -
-+      -
-+      -
-+      -
-+      - 0
-+      - 0
-+      - b\ :sub:`5`
-+      - b\ :sub:`4`
-+      - b\ :sub:`3`
-+      - b\ :sub:`2`
-+      - b\ :sub:`1`
-+      - b\ :sub:`0`
-+      - 0
-+      - 0
-+      - g\ :sub:`5`
-+      - g\ :sub:`4`
-+      - g\ :sub:`3`
-+      - g\ :sub:`2`
-+      - g\ :sub:`1`
-+      - g\ :sub:`0`
-+      - 0
-+      - 0
-+      - r\ :sub:`5`
-+      - r\ :sub:`4`
-+      - r\ :sub:`3`
-+      - r\ :sub:`2`
-+      - r\ :sub:`1`
-+      - r\ :sub:`0`
-     * .. _MEDIA-BUS-FMT-RGB666-1X24_CPADHI:
- 
-       - MEDIA_BUS_FMT_RGB666_1X24_CPADHI
 --- a/drivers/gpu/drm/panel/panel-simple.c
 +++ b/drivers/gpu/drm/panel/panel-simple.c
-@@ -160,8 +160,6 @@ struct panel_simple {
+@@ -160,8 +160,6 @@
  	const struct drm_edid *drm_edid;
  
  	struct drm_display_mode override_mode;
@@ -251,7 +112,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  };
  
  static inline struct panel_simple *to_panel_simple(struct drm_panel *panel)
-@@ -396,12 +394,6 @@ static int panel_simple_get_modes(struct
+@@ -396,12 +394,6 @@
  	/* add hard-coded panel modes */
  	num += panel_simple_get_non_edid_modes(p, connector);
  
@@ -264,7 +125,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	return num;
  }
  
-@@ -422,20 +414,12 @@ static int panel_simple_get_timings(stru
+@@ -422,20 +414,12 @@
  	return p->desc->num_timings;
  }
  
@@ -285,7 +146,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	.get_timings = panel_simple_get_timings,
  };
  
-@@ -469,6 +453,7 @@ static struct panel_desc *panel_dpi_prob
+@@ -469,6 +453,7 @@
  
  	of_property_read_u32(np, "width-mm", &desc->size.width);
  	of_property_read_u32(np, "height-mm", &desc->size.height);
@@ -293,7 +154,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  
  	/* Extract bus_flags from display_timing */
  	bus_flags = 0;
-@@ -478,6 +463,8 @@ static struct panel_desc *panel_dpi_prob
+@@ -478,6 +463,8 @@
  
  	/* We do not know the connector for the DT node, so guess it */
  	desc->connector_type = DRM_MODE_CONNECTOR_DPI;
@@ -302,11 +163,11 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  
  	return desc;
  }
-@@ -693,12 +680,6 @@ static struct panel_simple *panel_simple
+@@ -693,12 +680,6 @@
  		return dev_err_cast_probe(dev, panel->enable_gpio,
  					  "failed to request GPIO\n");
  
--	err = of_drm_get_panel_orientation(dev->of_node, &panel->orientation);
+-	err = drm_of_get_panel_orientation(dev->of_node, &panel->orientation);
 -	if (err) {
 -		dev_err(dev, "%pOF: failed to get orientation %d\n", dev->of_node, err);
 -		return ERR_PTR(err);
@@ -315,8 +176,8 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	ddc = of_parse_phandle(dev->of_node, "ddc-i2c-bus", 0);
  	if (ddc) {
  		panel->ddc = of_find_i2c_adapter_by_node(ddc);
-@@ -2406,6 +2387,32 @@ static const struct panel_desc friendlya
- 	},
+@@ -2501,6 +2482,32 @@
+ 	.connector_type = DRM_MODE_CONNECTOR_DPI,
  };
  
 +static const struct drm_display_mode geekworm_mzp280_mode = {
@@ -348,7 +209,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  static const struct drm_display_mode giantplus_gpg482739qs5_mode = {
  	.clock = 9000,
  	.hdisplay = 480,
-@@ -2586,6 +2593,38 @@ static const struct panel_desc innolux_a
+@@ -2706,6 +2713,38 @@
  	.bus_flags = DRM_BUS_FLAG_DE_HIGH | DRM_BUS_FLAG_PIXDATA_DRIVE_POSEDGE,
  };
  
@@ -387,7 +248,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  static const struct drm_display_mode innolux_at070tn92_mode = {
  	.clock = 33333,
  	.hdisplay = 800,
-@@ -4126,6 +4165,31 @@ static const struct panel_desc rocktech_
+@@ -4413,6 +4452,31 @@
  	.connector_type = DRM_MODE_CONNECTOR_DPI,
  };
  
@@ -419,9 +280,9 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  static const struct display_timing rocktech_rk070er9427_timing = {
  	.pixelclock = { 26400000, 33300000, 46800000 },
  	.hactive = { 800, 800, 800 },
-@@ -5180,6 +5244,9 @@ static const struct of_device_id platfor
- 		.compatible = "friendlyarm,hd702e",
- 		.data = &friendlyarm_hd702e,
+@@ -5922,6 +5986,9 @@
+ 		.compatible = "frida,frd350h54004",
+ 		.data = &frida_frd350h54004,
  	}, {
 +		.compatible = "geekworm,mzp280",
 +		.data = &geekworm_mzp280,
@@ -429,7 +290,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  		.compatible = "giantplus,gpg482739qs5",
  		.data = &giantplus_gpg482739qs5
  	}, {
-@@ -5201,6 +5268,9 @@ static const struct of_device_id platfor
+@@ -5946,6 +6013,9 @@
  		.compatible = "innolux,at043tn24",
  		.data = &innolux_at043tn24,
  	}, {
@@ -439,7 +300,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  		.compatible = "innolux,at070tn92",
  		.data = &innolux_at070tn92,
  	}, {
-@@ -5378,6 +5448,9 @@ static const struct of_device_id platfor
+@@ -6141,6 +6211,9 @@
  		.compatible = "rocktech,rk043fn48h",
  		.data = &rocktech_rk043fn48h,
  	}, {
@@ -449,7 +310,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  		.compatible = "rocktech,rk070er9427",
  		.data = &rocktech_rk070er9427,
  	}, {
-@@ -5740,6 +5813,9 @@ static const struct panel_desc_dsi osd10
+@@ -6568,6 +6641,9 @@
  	.lanes = 4,
  };
  
@@ -459,9 +320,9 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  static const struct of_device_id dsi_of_match[] = {
  	{
  		.compatible = "auo,b080uan01",
-@@ -5763,11 +5839,112 @@ static const struct of_device_id dsi_of_
- 		.compatible = "osddisplays,osd101t2045-53ts",
- 		.data = &osd101t2045_53ts
+@@ -6591,11 +6667,112 @@
+ 		.compatible = "team-source-display,tst070wsbe-196c",
+ 		.data = &tsd_tst070wsbe_196c
  	}, {
 +		/* Must be the last entry */
 +		.compatible = "panel-dsi",
@@ -572,7 +433,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  static int panel_simple_dsi_probe(struct mipi_dsi_device *dsi)
  {
  	const struct panel_desc_dsi *desc;
-@@ -5779,6 +5956,21 @@ static int panel_simple_dsi_probe(struct
+@@ -6607,6 +6784,21 @@
  		return PTR_ERR(panel);
  
  	desc = container_of(panel->desc, struct panel_desc_dsi, desc);

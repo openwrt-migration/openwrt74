@@ -36,7 +36,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  struct dw9807_cfg {
  	unsigned int idle_pos;
  	unsigned int default_pos;
-@@ -56,6 +60,8 @@ struct dw9807_device {
+@@ -56,6 +60,8 @@
  	struct v4l2_subdev sd;
  	u16 current_val;
  	u16 idle_pos;
@@ -45,7 +45,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  };
  
  static inline struct dw9807_device *sd_to_dw9807_vcm(
-@@ -157,6 +163,66 @@ static int dw9807_ramp(struct i2c_client
+@@ -157,6 +163,66 @@
  	return ret;
  }
  
@@ -112,7 +112,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  static int dw9807_set_ctrl(struct v4l2_ctrl *ctrl)
  {
  	struct dw9807_device *dev_vcm = container_of(ctrl->handler,
-@@ -256,6 +322,24 @@ static int dw9807_probe(struct i2c_clien
+@@ -255,6 +321,24 @@
  	if (dw9807_dev == NULL)
  		return -ENOMEM;
  
@@ -137,7 +137,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	cfg = (const struct dw9807_cfg *)i2c_get_match_data(client);
  	if (cfg) {
  		dw9807_dev->idle_pos = cfg->idle_pos;
-@@ -318,20 +402,11 @@ static int __maybe_unused dw9807_vcm_sus
+@@ -317,20 +401,11 @@
  	struct i2c_client *client = to_i2c_client(dev);
  	struct v4l2_subdev *sd = i2c_get_clientdata(client);
  	struct dw9807_device *dw9807_dev = sd_to_dw9807_vcm(sd);
@@ -161,7 +161,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  }
  
  /*
-@@ -345,19 +420,11 @@ static int  __maybe_unused dw9807_vcm_re
+@@ -344,19 +419,11 @@
  	struct i2c_client *client = to_i2c_client(dev);
  	struct v4l2_subdev *sd = i2c_get_clientdata(client);
  	struct dw9807_device *dw9807_dev = sd_to_dw9807_vcm(sd);

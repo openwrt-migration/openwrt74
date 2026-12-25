@@ -12,14 +12,14 @@ Signed-off-by: Nick Hollinghurst <nick.hollinghurst@raspberrypi.com>
  drivers/gpu/drm/bridge/panel.c | 2 ++
  1 file changed, 2 insertions(+)
 
---- a/drivers/gpu/drm/bridge/panel.c
-+++ b/drivers/gpu/drm/bridge/panel.c
-@@ -81,6 +81,8 @@ static int panel_bridge_attach(struct dr
- 		return ret;
- 	}
+--- a/drivers/gpu/drm/drm_panel.c
++++ b/drivers/gpu/drm/drm_panel.c
+@@ -104,6 +104,8 @@
+ #endif
+ 
  
 +	connector->interlace_allowed = true;
 +
  	drm_panel_bridge_set_orientation(connector, bridge);
  
- 	drm_connector_attach_encoder(&panel_bridge->connector,
+ 	drm_connector_attach_encoder(connector, encoder);

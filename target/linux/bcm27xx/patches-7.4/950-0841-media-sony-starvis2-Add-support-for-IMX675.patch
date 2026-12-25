@@ -25,7 +25,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
   * Copyright (C) 2026 Ideas On Board Oy.
   *
   * Based on Sony IMX678 driver prepared by Will Whang & Soho Enterprise Ltd.
-@@ -793,6 +795,193 @@ const struct starvis2_variant imx662_var
+@@ -793,6 +795,193 @@
  	.hmax_min_pixel_array = 990,
  };
  
@@ -219,7 +219,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  struct starvis2_model_info {
  	enum starvis2_type type;
  	const u32 *codes;
-@@ -843,7 +1032,32 @@ static const struct starvis2_model_info
+@@ -843,7 +1032,32 @@
  	.auto_detect_mono = &imx662_aamr_info,
  };
  
@@ -252,7 +252,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	&imx662_autodetect_info,
  	&imx678_autodetect_info,
  };
-@@ -1674,10 +1888,13 @@ static const struct dev_pm_ops starvis2_
+@@ -1674,10 +1888,13 @@
  static const struct of_device_id starvis2_of_match[] = {
  	{ .compatible = "sony,imx678-aamr", .data = &imx678_aamr_info },
  	{ .compatible = "sony,imx678-aaqr", .data = &imx678_aaqr_info },

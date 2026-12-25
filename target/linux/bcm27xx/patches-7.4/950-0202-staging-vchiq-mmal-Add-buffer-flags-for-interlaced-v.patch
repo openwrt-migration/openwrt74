@@ -8,12 +8,9 @@ on interlaced video
 
 Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
 ---
- .../vc04_services/vchiq-mmal/mmal-msg.h       | 19 +++++++++++++++++++
- 1 file changed, 19 insertions(+)
-
---- a/drivers/staging/vc04_services/vchiq-mmal/mmal-msg.h
-+++ b/drivers/staging/vc04_services/vchiq-mmal/mmal-msg.h
-@@ -253,6 +253,25 @@ struct mmal_msg_port_action_reply {
+--- a/drivers/platform/raspberrypi/vchiq-mmal/mmal-msg.h
++++ b/drivers/platform/raspberrypi/vchiq-mmal/mmal-msg.h
+@@ -253,6 +253,25 @@
  /* Signals that a buffer failed to be transmitted */
  #define MMAL_BUFFER_HEADER_FLAG_TRANSMISSION_FAILED    BIT(10)
  

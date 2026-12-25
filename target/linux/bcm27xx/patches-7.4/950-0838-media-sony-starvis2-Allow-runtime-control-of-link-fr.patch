@@ -16,7 +16,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
 
 --- a/drivers/media/i2c/sony-starvis2.c
 +++ b/drivers/media/i2c/sony-starvis2.c
-@@ -723,6 +723,7 @@ struct starvis2 {
+@@ -723,6 +723,7 @@
  	struct v4l2_ctrl *exposure;
  	struct v4l2_ctrl *vblank;
  	struct v4l2_ctrl *hblank;
@@ -24,7 +24,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  
  	/* Track VMAX for exposure updates */
  	u32 vmax;
-@@ -753,6 +754,7 @@ static int starvis2_set_ctrl(struct v4l2
+@@ -753,6 +754,7 @@
  	struct starvis2 *starvis2 = container_of_const(ctrl->handler, struct
  						       starvis2, ctrl_handler);
  	struct i2c_client *client = v4l2_get_subdevdata(&starvis2->sd);
@@ -32,7 +32,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	const struct v4l2_mbus_framefmt *format;
  	struct v4l2_subdev_state *state;
  	int ret = 0;
-@@ -776,6 +778,25 @@ static int starvis2_set_ctrl(struct v4l2
+@@ -776,6 +778,25 @@
  			return ret;
  	}
  
@@ -58,7 +58,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	/*
  	 * Only apply control values when device is powered on (RPM ACTIVE)
  	 * and streaming (usage count != 0)
-@@ -822,6 +843,12 @@ static int starvis2_set_ctrl(struct v4l2
+@@ -822,6 +843,12 @@
  		cci_write(starvis2->cci, STARVIS2_REG_WINMODEV, ctrl->val,
  			  &ret);
  		break;
@@ -71,7 +71,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	default:
  		dev_warn(&client->dev,
  			 "ctrl(id:0x%x,val:0x%x) is not handled\n",
-@@ -935,9 +962,6 @@ static int starvis2_write_common(struct
+@@ -935,9 +962,6 @@
  
  	cci_write(starvis2->cci, STARVIS2_REG_INCK_SEL, starvis2->inck_sel_val,
  		  &ret);
@@ -81,7 +81,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	cci_write(starvis2->cci, STARVIS2_REG_LANEMODE, starvis2->lane_mode,
  		  &ret);
  
-@@ -1004,6 +1028,7 @@ static int starvis2_enable_streams(struc
+@@ -1004,6 +1028,7 @@
  		goto err_rpm_put;
  	}
  
@@ -89,7 +89,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	return 0;
  
  err_rpm_put:
-@@ -1028,6 +1053,8 @@ static int starvis2_disable_streams(stru
+@@ -1028,6 +1053,8 @@
  	if (ret)
  		dev_err(&client->dev, "%s failed to stop stream\n", __func__);
  
@@ -98,7 +98,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	pm_runtime_put(&client->dev);
  
  	return ret;
-@@ -1192,7 +1219,6 @@ static int starvis2_init_controls(struct
+@@ -1192,7 +1219,6 @@
  	struct i2c_client *client = v4l2_get_subdevdata(&starvis2->sd);
  	const struct starvis2_variant *variant = starvis2->variant;
  	struct v4l2_fwnode_device_properties props;
@@ -106,7 +106,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	s32 hblank, max_hblank, vblank, max_vblank;
  	u32 hmax;
  	int ret;
-@@ -1208,25 +1234,23 @@ static int starvis2_init_controls(struct
+@@ -1208,25 +1234,23 @@
  
  	starvis2->vmax = starvis2->variant->vmax_default;
  
@@ -143,7 +143,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  
  	vblank = starvis2->vmax - starvis2->variant->active_area.height;
  	max_vblank = STARVIS2_VMAX_MAX - starvis2->variant->active_area.height;
-@@ -1234,6 +1258,10 @@ static int starvis2_init_controls(struct
+@@ -1234,6 +1258,10 @@
  					     V4L2_CID_VBLANK, vblank, max_vblank,
  					     2, vblank);
  

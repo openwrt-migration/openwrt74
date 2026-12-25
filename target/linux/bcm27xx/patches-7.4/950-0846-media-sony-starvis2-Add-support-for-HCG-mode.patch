@@ -51,7 +51,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  /* Crop */
  #define STARVIS2_REG_WINMODE		CCI_REG8(0x3018)
  #define STARVIS2_REG_PIX_HST		CCI_REG16_LE(0x303c)
-@@ -1647,6 +1656,8 @@ struct starvis2 {
+@@ -1647,6 +1656,8 @@
  	struct v4l2_ctrl *vblank;
  	struct v4l2_ctrl *hblank;
  	struct v4l2_ctrl *link_freq;
@@ -60,7 +60,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  
  	/* Track VMAX for exposure updates */
  	u32 vmax;
-@@ -1925,6 +1936,17 @@ static int starvis2_enable_streams(struc
+@@ -1925,6 +1936,17 @@
  	if (ret < 0)
  		return ret;
  
@@ -78,7 +78,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	crop = v4l2_subdev_state_get_crop(state, pad);
  	ret = starvis2_program_window(starvis2, crop);
  	if (ret) {
-@@ -1939,6 +1961,9 @@ static int starvis2_enable_streams(struc
+@@ -1939,6 +1961,9 @@
  		goto err_rpm_put;
  	}
  
@@ -88,7 +88,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	cci_write(starvis2->cci, STARVIS2_REG_MODE_SELECT,
  		  STARVIS2_MODE_STREAMING, &ret);
  	usleep_range(STARVIS2_STREAM_DELAY_US, STARVIS2_STREAM_DELAY_US +
-@@ -2221,10 +2246,16 @@ static int starvis2_init_controls(struct
+@@ -2221,10 +2246,16 @@
  					       STARVIS2_EXPOSURE_STEP,
  					       STARVIS2_EXPOSURE_DEFAULT);
  
@@ -109,7 +109,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  
  	v4l2_ctrl_new_std(ctrl_hdlr, &starvis2_ctrl_ops, V4L2_CID_HFLIP,
  			  0, 1, 1, 0);
-@@ -2363,6 +2394,8 @@ static int starvis2_probe(struct i2c_cli
+@@ -2363,6 +2394,8 @@
  	pm_runtime_set_active(dev);
  	pm_runtime_enable(dev);
  

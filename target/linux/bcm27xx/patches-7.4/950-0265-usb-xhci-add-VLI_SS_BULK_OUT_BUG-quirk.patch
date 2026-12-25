@@ -34,7 +34,7 @@ Signed-off-by: Jonathan Bell <jonathan@raspberrypi.com>
 
 --- a/drivers/usb/host/xhci-mem.c
 +++ b/drivers/usb/host/xhci-mem.c
-@@ -1407,6 +1407,7 @@ int xhci_endpoint_init(struct xhci_hcd *
+@@ -1415,6 +1415,7 @@
  	unsigned int ep_index;
  	struct xhci_ep_ctx *ep_ctx;
  	struct xhci_ring *ep_ring;
@@ -42,7 +42,7 @@ Signed-off-by: Jonathan Bell <jonathan@raspberrypi.com>
  	unsigned int max_packet;
  	enum xhci_ring_type ring_type;
  	u32 max_esit_payload;
-@@ -1416,6 +1417,8 @@ int xhci_endpoint_init(struct xhci_hcd *
+@@ -1424,6 +1425,8 @@
  	unsigned int mult;
  	unsigned int avg_trb_len;
  	unsigned int err_count = 0;
@@ -51,7 +51,7 @@ Signed-off-by: Jonathan Bell <jonathan@raspberrypi.com>
  
  	ep_index = xhci_get_endpoint_index(&ep->desc);
  	ep_ctx = xhci_get_ep_ctx(xhci, virt_dev->in_ctx, ep_index);
-@@ -1458,9 +1461,35 @@ int xhci_endpoint_init(struct xhci_hcd *
+@@ -1465,9 +1468,35 @@
  
  	mult = xhci_get_endpoint_mult(xhci, udev, ep);
  	max_packet = xhci_usb_endpoint_maxp(udev, ep);
@@ -90,20 +90,20 @@ Signed-off-by: Jonathan Bell <jonathan@raspberrypi.com>
  	/* Allow 3 retries for everything but isoc, set CErr = 3 */
 --- a/drivers/usb/host/xhci-pci.c
 +++ b/drivers/usb/host/xhci-pci.c
-@@ -450,6 +450,7 @@ static void xhci_pci_quirks(struct devic
+@@ -452,6 +452,7 @@
+ 	if (pdev->vendor == PCI_VENDOR_ID_VIA && pdev->device == PCI_DEVICE_ID_VIA_VL805) {
+ 		xhci->quirks |= XHCI_LPM_SUPPORT;
  		xhci->quirks |= XHCI_TRB_OVERFETCH;
- 		xhci->quirks |= XHCI_EP_CTX_BROKEN_DCS;
- 		xhci->quirks |= XHCI_AVOID_DQ_ON_LINK;
 +		xhci->quirks |= XHCI_VLI_SS_BULK_OUT_BUG;
  		xhci->dma_mask_bits = 36;
  	}
  
 --- a/drivers/usb/host/xhci.h
 +++ b/drivers/usb/host/xhci.h
-@@ -1635,6 +1635,7 @@ struct xhci_hcd {
- 
- /* Downstream VLI fixes */
- #define XHCI_AVOID_DQ_ON_LINK	BIT_ULL(56)
+@@ -1652,6 +1652,7 @@
+ #define XHCI_CDNS_SCTX_QUIRK	BIT_ULL(48)
+ #define XHCI_ETRON_HOST	BIT_ULL(49)
+ #define XHCI_LIMIT_ENDPOINT_INTERVAL_9 BIT_ULL(50)
 +#define XHCI_VLI_SS_BULK_OUT_BUG	BIT_ULL(57)
  
  	unsigned int		num_active_eps;

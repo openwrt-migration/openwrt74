@@ -22,9 +22,9 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  drivers/staging/vc04_services/interface/vchiq_arm/vchiq_core.c | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)
 
---- a/drivers/staging/vc04_services/interface/vchiq_arm/vchiq_core.c
-+++ b/drivers/staging/vc04_services/interface/vchiq_arm/vchiq_core.c
-@@ -1590,7 +1590,7 @@ create_pagelist(struct vchiq_instance *i
+--- a/drivers/platform/raspberrypi/vchiq-interface/vchiq_core.c
++++ b/drivers/platform/raspberrypi/vchiq-interface/vchiq_core.c
+@@ -1590,7 +1590,7 @@
  		for (actual_pages = 0; actual_pages < num_pages;
  		     actual_pages++) {
  			struct page *pg =

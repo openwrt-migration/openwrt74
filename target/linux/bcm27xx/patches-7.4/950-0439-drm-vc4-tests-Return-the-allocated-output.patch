@@ -19,37 +19,37 @@ Signed-off-by: Maxime Ripard <maxime@cerno.tech>
 
 --- a/drivers/gpu/drm/vc4/tests/vc4_mock.h
 +++ b/drivers/gpu/drm/vc4/tests/vc4_mock.h
-@@ -51,9 +51,10 @@ struct vc4_dummy_output *vc4_dummy_outpu
+@@ -51,9 +51,10 @@
  struct vc4_dev *vc4_mock_device(struct kunit *test);
  struct vc4_dev *vc5_mock_device(struct kunit *test);
  
 -int vc4_mock_atomic_add_output(struct kunit *test,
--			       struct drm_atomic_state *state,
+-			       struct drm_atomic_commit *state,
 -			       enum vc4_encoder_type type);
 +struct vc4_dummy_output *
 +vc4_mock_atomic_add_output(struct kunit *test,
-+			   struct drm_atomic_state *state,
++			   struct drm_atomic_commit *state,
 +			   enum vc4_encoder_type type);
  int vc4_mock_atomic_del_output(struct kunit *test,
- 			       struct drm_atomic_state *state,
+ 			       struct drm_atomic_commit *state,
  			       enum vc4_encoder_type type);
 --- a/drivers/gpu/drm/vc4/tests/vc4_mock_output.c
 +++ b/drivers/gpu/drm/vc4/tests/vc4_mock_output.c
-@@ -74,9 +74,10 @@ static const struct drm_display_mode def
+@@ -74,9 +74,10 @@
   * EDEADLK, the entire atomic sequence must be restarted. All other
   * errors are fatal.
   */
 -int vc4_mock_atomic_add_output(struct kunit *test,
--			       struct drm_atomic_state *state,
+-			       struct drm_atomic_commit *state,
 -			       enum vc4_encoder_type type)
 +struct vc4_dummy_output *
 +vc4_mock_atomic_add_output(struct kunit *test,
-+			   struct drm_atomic_state *state,
++			   struct drm_atomic_commit *state,
 +			   enum vc4_encoder_type type)
  {
  	struct drm_device *drm = state->dev;
  	struct drm_connector_state *conn_state;
-@@ -115,7 +116,7 @@ int vc4_mock_atomic_add_output(struct ku
+@@ -115,7 +116,7 @@
  
  	crtc_state->active = true;
  
@@ -60,7 +60,7 @@ Signed-off-by: Maxime Ripard <maxime@cerno.tech>
  /**
 --- a/drivers/gpu/drm/vc4/tests/vc4_test_pv_muxing.c
 +++ b/drivers/gpu/drm/vc4/tests/vc4_test_pv_muxing.c
-@@ -692,16 +692,17 @@ retry:
+@@ -692,16 +692,17 @@
  	state = drm_kunit_helper_atomic_state_alloc(test, drm, &ctx);
  	KUNIT_ASSERT_NOT_ERR_OR_NULL(test, state);
  	for (i = 0; i < params->nencoders; i++) {
@@ -71,7 +71,7 @@ Signed-off-by: Maxime Ripard <maxime@cerno.tech>
 -		if (ret == -EDEADLK) {
 +		output = vc4_mock_atomic_add_output(test, state, enc_type);
 +		if (IS_ERR(output) && PTR_ERR(output) == -EDEADLK) {
- 			drm_atomic_state_clear(state);
+ 			drm_atomic_commit_clear(state);
  			ret = drm_modeset_backoff(&ctx);
  			if (!ret)
  				goto retry;
@@ -81,7 +81,7 @@ Signed-off-by: Maxime Ripard <maxime@cerno.tech>
  	}
  
  	ret = drm_atomic_check_only(state);
-@@ -748,16 +749,17 @@ retry:
+@@ -748,16 +749,17 @@
  	KUNIT_ASSERT_NOT_ERR_OR_NULL(test, state);
  
  	for (i = 0; i < params->nencoders; i++) {
@@ -92,7 +92,7 @@ Signed-off-by: Maxime Ripard <maxime@cerno.tech>
 -		if (ret == -EDEADLK) {
 +		output = vc4_mock_atomic_add_output(test, state, enc_type);
 +		if (IS_ERR(output) && PTR_ERR(output) == -EDEADLK) {
- 			drm_atomic_state_clear(state);
+ 			drm_atomic_commit_clear(state);
  			ret = drm_modeset_backoff(&ctx);
  			if (!ret)
  				goto retry;
@@ -102,15 +102,15 @@ Signed-off-by: Maxime Ripard <maxime@cerno.tech>
  	}
  
  	ret = drm_atomic_check_only(state);
-@@ -827,6 +829,7 @@ static void drm_test_vc5_pv_muxing_bugs_
+@@ -827,6 +829,7 @@
  {
  	struct drm_modeset_acquire_ctx ctx;
- 	struct drm_atomic_state *state;
+ 	struct drm_atomic_commit *state;
 +	struct vc4_dummy_output *output;
  	struct vc4_crtc_state *new_vc4_crtc_state;
  	struct vc4_hvs_state *new_hvs_state;
  	unsigned int hdmi0_channel;
-@@ -845,14 +848,14 @@ retry_first:
+@@ -845,14 +848,14 @@
  	state = drm_kunit_helper_atomic_state_alloc(test, drm, &ctx);
  	KUNIT_ASSERT_NOT_ERR_OR_NULL(test, state);
  
@@ -118,7 +118,7 @@ Signed-off-by: Maxime Ripard <maxime@cerno.tech>
 -	if (ret == -EDEADLK) {
 +	output = vc4_mock_atomic_add_output(test, state, VC4_ENCODER_TYPE_HDMI0);
 +	if (IS_ERR(output) && PTR_ERR(output) == -EDEADLK) {
- 		drm_atomic_state_clear(state);
+ 		drm_atomic_commit_clear(state);
  		ret = drm_modeset_backoff(&ctx);
  		if (!ret)
  			goto retry_first;
@@ -128,7 +128,7 @@ Signed-off-by: Maxime Ripard <maxime@cerno.tech>
  
  	ret = drm_atomic_check_only(state);
  	if (ret == -EDEADLK) {
-@@ -881,14 +884,14 @@ retry_second:
+@@ -881,14 +884,14 @@
  	state = drm_kunit_helper_atomic_state_alloc(test, drm, &ctx);
  	KUNIT_ASSERT_NOT_ERR_OR_NULL(test, state);
  
@@ -136,7 +136,7 @@ Signed-off-by: Maxime Ripard <maxime@cerno.tech>
 -	if (ret == -EDEADLK) {
 +	output = vc4_mock_atomic_add_output(test, state, VC4_ENCODER_TYPE_HDMI1);
 +	if (IS_ERR(output) && PTR_ERR(output) == -EDEADLK) {
- 		drm_atomic_state_clear(state);
+ 		drm_atomic_commit_clear(state);
  		ret = drm_modeset_backoff(&ctx);
  		if (!ret)
  			goto retry_second;
@@ -146,15 +146,15 @@ Signed-off-by: Maxime Ripard <maxime@cerno.tech>
  
  	ret = drm_atomic_check_only(state);
  	if (ret == -EDEADLK) {
-@@ -927,6 +930,7 @@ static void drm_test_vc5_pv_muxing_bugs_
+@@ -927,6 +930,7 @@
  {
  	struct drm_modeset_acquire_ctx ctx;
- 	struct drm_atomic_state *state;
+ 	struct drm_atomic_commit *state;
 +	struct vc4_dummy_output *output;
  	struct vc4_crtc_state *new_vc4_crtc_state;
  	struct vc4_hvs_state *new_hvs_state;
  	unsigned int old_hdmi0_channel;
-@@ -945,23 +949,23 @@ retry_first:
+@@ -945,23 +949,23 @@
  	state = drm_kunit_helper_atomic_state_alloc(test, drm, &ctx);
  	KUNIT_ASSERT_NOT_ERR_OR_NULL(test, state);
  
@@ -162,7 +162,7 @@ Signed-off-by: Maxime Ripard <maxime@cerno.tech>
 -	if (ret == -EDEADLK) {
 +	output = vc4_mock_atomic_add_output(test, state, VC4_ENCODER_TYPE_HDMI0);
 +	if (IS_ERR(output) && PTR_ERR(output) == -EDEADLK) {
- 		drm_atomic_state_clear(state);
+ 		drm_atomic_commit_clear(state);
  		ret = drm_modeset_backoff(&ctx);
  		if (!ret)
  			goto retry_first;
@@ -174,7 +174,7 @@ Signed-off-by: Maxime Ripard <maxime@cerno.tech>
 -	if (ret == -EDEADLK) {
 +	output = vc4_mock_atomic_add_output(test, state, VC4_ENCODER_TYPE_HDMI1);
 +	if (IS_ERR(output) && PTR_ERR(output) == -EDEADLK) {
- 		drm_atomic_state_clear(state);
+ 		drm_atomic_commit_clear(state);
  		ret = drm_modeset_backoff(&ctx);
  		if (!ret)
  			goto retry_first;
@@ -184,15 +184,15 @@ Signed-off-by: Maxime Ripard <maxime@cerno.tech>
  
  	ret = drm_atomic_check_only(state);
  	if (ret == -EDEADLK) {
-@@ -1056,6 +1060,7 @@ drm_test_vc5_pv_muxing_bugs_subsequent_c
+@@ -1056,6 +1060,7 @@
  {
  	struct drm_modeset_acquire_ctx ctx;
- 	struct drm_atomic_state *state;
+ 	struct drm_atomic_commit *state;
 +	struct vc4_dummy_output *output;
  	struct vc4_crtc_state *new_vc4_crtc_state;
  	struct drm_device *drm;
  	struct vc4_dev *vc4;
-@@ -1071,14 +1076,14 @@ retry_first:
+@@ -1071,14 +1076,14 @@
  	state = drm_kunit_helper_atomic_state_alloc(test, drm, &ctx);
  	KUNIT_ASSERT_NOT_ERR_OR_NULL(test, state);
  
@@ -200,7 +200,7 @@ Signed-off-by: Maxime Ripard <maxime@cerno.tech>
 -	if (ret == -EDEADLK) {
 +	output = vc4_mock_atomic_add_output(test, state, VC4_ENCODER_TYPE_HDMI0);
 +	if (IS_ERR(output) && PTR_ERR(output) == -EDEADLK) {
- 		drm_atomic_state_clear(state);
+ 		drm_atomic_commit_clear(state);
  		ret = drm_modeset_backoff(&ctx);
  		if (!ret)
  			goto retry_first;
@@ -210,7 +210,7 @@ Signed-off-by: Maxime Ripard <maxime@cerno.tech>
  
  	ret = drm_atomic_check_only(state);
  	if (ret == -EDEADLK) {
-@@ -1095,14 +1100,14 @@ retry_second:
+@@ -1095,14 +1100,14 @@
  	state = drm_kunit_helper_atomic_state_alloc(test, drm, &ctx);
  	KUNIT_ASSERT_NOT_ERR_OR_NULL(test, state);
  
@@ -218,7 +218,7 @@ Signed-off-by: Maxime Ripard <maxime@cerno.tech>
 -	if (ret == -EDEADLK) {
 +	output = vc4_mock_atomic_add_output(test, state, VC4_ENCODER_TYPE_HDMI1);
 +	if (IS_ERR(output) && PTR_ERR(output) == -EDEADLK) {
- 		drm_atomic_state_clear(state);
+ 		drm_atomic_commit_clear(state);
  		ret = drm_modeset_backoff(&ctx);
  		if (!ret)
  			goto retry_second;

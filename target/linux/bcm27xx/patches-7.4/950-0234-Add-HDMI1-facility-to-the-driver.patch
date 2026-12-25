@@ -72,14 +72,9 @@ global switch.
 Fixes: ee90e47d8824 ("staging: bcm2835-audio: Add disable-headphones flag")
 Signed-off-by: Juerg Haefliger <juergh@proton.me>
 ---
- .../vc04_services/bcm2835-audio/bcm2835-pcm.c |   3 +-
- .../vc04_services/bcm2835-audio/bcm2835.c     | 111 ++++++++++++++++--
- .../vc04_services/bcm2835-audio/bcm2835.h     |   6 +-
- 3 files changed, 106 insertions(+), 14 deletions(-)
-
 --- a/drivers/staging/vc04_services/bcm2835-audio/bcm2835-pcm.c
 +++ b/drivers/staging/vc04_services/bcm2835-audio/bcm2835-pcm.c
-@@ -321,10 +321,11 @@ static const struct snd_pcm_ops snd_bcm2
+@@ -321,10 +321,11 @@
  
  /* create a pcm device */
  int snd_bcm2835_new_pcm(struct bcm2835_chip *chip, const char *name,
@@ -94,13 +89,14 @@ Signed-off-by: Juerg Haefliger <juergh@proton.me>
  	err = snd_pcm_new(chip->card, name, idx, numchannels, 0, &pcm);
 --- a/drivers/staging/vc04_services/bcm2835-audio/bcm2835.c
 +++ b/drivers/staging/vc04_services/bcm2835-audio/bcm2835.c
-@@ -5,11 +5,13 @@
+@@ -5,12 +5,14 @@
  #include <linux/init.h>
  #include <linux/slab.h>
  #include <linux/module.h>
 +#include <linux/of.h>
  
- #include "../interface/vchiq_arm/vchiq_bus.h"
+ #include <linux/raspberrypi/vchiq_bus.h>
+ 
  #include "bcm2835.h"
 +#include <soc/bcm2835/raspberrypi-firmware.h>
  
@@ -109,7 +105,7 @@ Signed-off-by: Juerg Haefliger <juergh@proton.me>
  static bool enable_headphones = true;
  static int num_channels = MAX_SUBSTREAMS;
  
-@@ -65,14 +67,13 @@ static int bcm2835_audio_dual_newpcm(str
+@@ -66,14 +68,13 @@
  				     u32 numchannels)
  {
  	int err;
@@ -126,7 +122,7 @@ Signed-off-by: Juerg Haefliger <juergh@proton.me>
  	if (err)
  		return err;
  
-@@ -84,20 +85,33 @@ static int bcm2835_audio_simple_newpcm(s
+@@ -85,20 +86,33 @@
  				       enum snd_bcm2835_route route,
  				       u32 numchannels)
  {
@@ -165,7 +161,7 @@ Signed-off-by: Juerg Haefliger <juergh@proton.me>
  };
  
  static struct bcm2835_audio_driver bcm2835_audio_headphones = {
-@@ -120,8 +134,12 @@ struct bcm2835_audio_drivers {
+@@ -121,8 +135,12 @@
  
  static struct bcm2835_audio_drivers children_devices[] = {
  	{
@@ -180,7 +176,7 @@ Signed-off-by: Juerg Haefliger <juergh@proton.me>
  	},
  	{
  		.audio_driver = &bcm2835_audio_headphones,
-@@ -268,10 +286,70 @@ static int snd_add_child_devices(struct
+@@ -269,10 +287,70 @@
  	return 0;
  }
  
@@ -251,7 +247,7 @@ Signed-off-by: Juerg Haefliger <juergh@proton.me>
  
  	err = dma_set_mask_and_coherent(dev, DMA_BIT_MASK(32));
  	if (err) {
-@@ -285,6 +363,17 @@ static int snd_bcm2835_alsa_probe(struct
+@@ -286,6 +364,17 @@
  			 num_channels);
  	}
  
@@ -271,7 +267,7 @@ Signed-off-by: Juerg Haefliger <juergh@proton.me>
  		return err;
 --- a/drivers/staging/vc04_services/bcm2835-audio/bcm2835.h
 +++ b/drivers/staging/vc04_services/bcm2835-audio/bcm2835.h
-@@ -34,7 +34,8 @@ enum {
+@@ -33,7 +33,8 @@
  enum snd_bcm2835_route {
  	AUDIO_DEST_AUTO = 0,
  	AUDIO_DEST_HEADPHONES = 1,
@@ -281,7 +277,7 @@ Signed-off-by: Juerg Haefliger <juergh@proton.me>
  	AUDIO_DEST_MAX,
  };
  
-@@ -59,6 +60,7 @@ struct bcm2835_chip {
+@@ -58,6 +59,7 @@
  	int volume;
  	int dest;
  	int mute;
@@ -289,7 +285,7 @@ Signed-off-by: Juerg Haefliger <juergh@proton.me>
  
  	unsigned int opened;
  	unsigned int spdif_status;
-@@ -85,7 +87,7 @@ struct bcm2835_alsa_stream {
+@@ -84,7 +86,7 @@
  };
  
  int snd_bcm2835_new_pcm(struct bcm2835_chip *chip, const char *name,

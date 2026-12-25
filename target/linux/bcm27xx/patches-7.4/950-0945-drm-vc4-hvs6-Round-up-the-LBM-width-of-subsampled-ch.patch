@@ -15,7 +15,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
 
 --- a/drivers/gpu/drm/vc4/vc4_plane.c
 +++ b/drivers/gpu/drm/vc4/vc4_plane.c
-@@ -895,7 +895,7 @@ static unsigned int vc4_lbm_channel_size
+@@ -890,7 +890,7 @@
  		width = state->crtc_w;
  	else
  		width = min(src_w, state->crtc_w);

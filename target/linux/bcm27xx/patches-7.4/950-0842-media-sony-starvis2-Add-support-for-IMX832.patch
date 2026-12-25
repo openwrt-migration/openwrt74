@@ -24,7 +24,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
   *
   * Copyright (C) 2026 Ideas On Board Oy.
   *
-@@ -982,6 +984,99 @@ const struct starvis2_variant imx675_var
+@@ -982,6 +984,99 @@
  	.hmax_min_pixel_array = 528,
  };
  
@@ -124,7 +124,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  struct starvis2_model_info {
  	enum starvis2_type type;
  	const u32 *codes;
-@@ -1052,6 +1147,26 @@ static const struct starvis2_model_info
+@@ -1052,6 +1147,26 @@
  	.auto_detect_mono = &imx675_aamr_info,
  };
  
@@ -151,7 +151,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  static const struct starvis2_model_info *starvis2_all_model_autodetect[] = {
  	/*
  	 * NB IMX675 responds to 0x4d1c with 0x0296, same as IMX662 does
-@@ -1059,6 +1174,7 @@ static const struct starvis2_model_info
+@@ -1059,6 +1174,7 @@
  	 */
  	&imx675_autodetect_info,
  	&imx662_autodetect_info,
@@ -159,7 +159,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	&imx678_autodetect_info,
  };
  
-@@ -1892,10 +2008,13 @@ static const struct of_device_id starvis
+@@ -1892,10 +2008,13 @@
  	{ .compatible = "sony,imx675-aaqr", .data = &imx675_aaqr_info },
  	{ .compatible = "sony,imx662-aamr", .data = &imx662_aamr_info },
  	{ .compatible = "sony,imx662-aaqr", .data = &imx662_aaqr_info },

@@ -157,7 +157,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  	interrupt-controller@7d517000 {
  		status = "disabled";
  	};
-@@ -380,40 +257,10 @@
+@@ -353,40 +230,10 @@
  		reg = <0x10 0x00880000  0x0 0x4000>;
  		interrupts = <GIC_SPI 72 IRQ_TYPE_LEVEL_HIGH>;
  		clocks = <&firmware_clocks 7>;
@@ -199,7 +199,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  };
  
  &gicv2 {
-@@ -434,52 +281,107 @@
+@@ -407,52 +254,107 @@
  	brcm,gpio-direct;
  };
  
@@ -335,7 +335,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  	ranges =
  		/* 2GiB, 32-bit, non-prefetchable at PCIe 00_80000000 */
  		<0x02000000 0x00 0x80000000 0x1b 0x80000000 0x00 0x80000000>,
-@@ -488,6 +390,11 @@
+@@ -461,6 +363,11 @@
  };
  
  &pcie2 {
@@ -357,22 +357,22 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  
  / {
  	compatible = "brcm,bcm2712";
-@@ -38,6 +39,13 @@
- 			clock-frequency = <200000000>;
+@@ -48,6 +49,13 @@
  			clock-output-names = "emmc2-clock";
  		};
-+
+ 
 +		clk_sw_baud: clk-sw-baud {
 +			compatible = "fixed-clock";
 +			#clock-cells = <0>;
 +			clock-frequency = <96000000>;
 +			clock-output-names = "sw-baud";
 +		};
- 	};
- 
- 	cpus: cpus {
-@@ -243,6 +251,48 @@
- 			status = "disabled";
++
+ 		clk_usb: clk-usb {
+ 			compatible = "fixed-clock";
+ 			#clock-cells = <0>;
+@@ -265,6 +273,48 @@
+ 			status = "okay";
  		};
  
 +		pm: watchdog@7d200000 {
@@ -420,7 +420,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  		interrupt-controller@7d517000 {
  			compatible = "brcm,bcm7271-l2-intc";
  			reg = <0x7d517000 0x10>;
-@@ -263,6 +313,21 @@
+@@ -285,6 +335,21 @@
  			 */
  		};
  
@@ -442,9 +442,9 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  		gicv2: interrupt-controller@7fff9000 {
  			compatible = "arm,gic-400";
  			reg = <0x7fff9000 0x1000>,
-@@ -581,6 +646,19 @@
- 			msi-ranges = <&gicv2 GIC_SPI 247 IRQ_TYPE_EDGE_RISING 8>;
- 			brcm,msi-offset = <8>;
+@@ -648,12 +713,24 @@
+ 			phy-names = "usb2-phy";
+ 			status = "disabled";
  		};
 +
 +		v3d: gpu@1002000000 {
@@ -462,10 +462,9 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  	};
  
  	vc4: gpu {
-@@ -621,6 +699,5 @@
- 		interrupts = <2>, <9>, <16>;
- 		interrupt-names = "ch0-eof", "ch1-eof", "ch2-eof";
+ 		compatible = "brcm,bcm2712-vc6";
  		status = "disabled";
 -		iommus = <&iommu4>;
  	};
- };
+ 
+ 	timer {

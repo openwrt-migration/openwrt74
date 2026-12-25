@@ -17,9 +17,9 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  drivers/staging/vc04_services/vchiq-mmal/mmal-vchiq.c | 2 ++
  1 file changed, 2 insertions(+)
 
---- a/drivers/staging/vc04_services/vchiq-mmal/mmal-vchiq.c
-+++ b/drivers/staging/vc04_services/vchiq-mmal/mmal-vchiq.c
-@@ -1503,6 +1503,8 @@ static int port_enable(struct vchiq_mmal
+--- a/drivers/platform/raspberrypi/vchiq-mmal/mmal-vchiq.c
++++ b/drivers/platform/raspberrypi/vchiq-mmal/mmal-vchiq.c
+@@ -1504,6 +1504,8 @@
  
  	port->enabled = true;
  

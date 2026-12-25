@@ -31,7 +31,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
 
 --- a/drivers/net/ethernet/cadence/macb.h
 +++ b/drivers/net/ethernet/cadence/macb.h
-@@ -1245,6 +1245,7 @@ struct macb_ptp_info {
+@@ -1243,6 +1243,7 @@
  struct macb_pm_data {
  	u32 scrt2;
  	u32 usrio;
@@ -41,9 +41,17 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
  struct macb_usrio_config {
 --- a/drivers/net/ethernet/cadence/macb_main.c
 +++ b/drivers/net/ethernet/cadence/macb_main.c
-@@ -6242,7 +6242,11 @@ static int __maybe_unused macb_suspend(s
- 			spin_unlock_irqrestore(&bp->lock, flags);
+@@ -6705,6 +6705,7 @@
+ 	unsigned long flags;
+ 	u32 tmp, ifa_local;
+ 	unsigned int q;
++	int err;
+ 
+ 	if (!device_may_wakeup(&bp->netdev->dev))
+ 		phy_exit(bp->phy);
+@@ -6777,7 +6778,11 @@
  		}
+ 		spin_unlock_irqrestore(&bp->lock, flags);
  
 -		enable_irq_wake(bp->queues[0].irq);
 +		err = enable_irq_wake(bp->queues[0].irq);
@@ -54,9 +62,9 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
  	}
  
  	netif_device_detach(netdev);
-@@ -6320,7 +6324,10 @@ static int __maybe_unused macb_resume(st
- 			return err;
- 		}
+@@ -6843,7 +6848,10 @@
+ 		macb_queue_isr_clear(bp, bp->queues, -1);
+ 		spin_unlock_irqrestore(&bp->lock, flags);
  
 -		disable_irq_wake(bp->queues[0].irq);
 +		if (bp->pm_data.irq_wake_enabled) {

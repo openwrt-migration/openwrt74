@@ -29,7 +29,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  
  #include <media/v4l2-device.h>
  #include <media/v4l2-ioctl.h>
-@@ -217,7 +217,7 @@ static int hevc_d_probe(struct platform_
+@@ -217,7 +217,7 @@
  
  	ret = hevc_d_hw_probe(dev);
  	if (ret) {
@@ -38,7 +38,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  		return ret;
  	}
  
-@@ -225,7 +225,7 @@ static int hevc_d_probe(struct platform_
+@@ -225,7 +225,7 @@
  
  	ret = v4l2_device_register(&pdev->dev, &dev->v4l2_dev);
  	if (ret) {
@@ -47,7 +47,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  		return ret;
  	}
  
-@@ -327,7 +327,7 @@ static struct platform_driver hevc_d_dri
+@@ -327,7 +327,7 @@
  	.remove		= hevc_d_remove,
  	.driver		= {
  		.name = HEVC_D_NAME,
@@ -58,7 +58,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  module_platform_driver(hevc_d_driver);
 --- a/drivers/media/platform/raspberrypi/hevc_dec/hevc_d.h
 +++ b/drivers/media/platform/raspberrypi/hevc_dec/hevc_d.h
-@@ -134,12 +134,17 @@ struct hevc_d_ctx {
+@@ -134,12 +134,17 @@
  	struct hevc_d_hwbuf pu_bufs[HEVC_D_P2BUF_COUNT];
  	struct hevc_d_hwbuf coeff_bufs[HEVC_D_P2BUF_COUNT];
  
@@ -91,7 +91,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  #include <linux/types.h>
  
  #include <media/videobuf2-dma-contig.h>
-@@ -136,6 +137,8 @@ static size_t next_size(const size_t x)
+@@ -136,6 +137,8 @@
  struct hevc_d_q_aux {
  	unsigned int refcount;
  	unsigned int q_index;
@@ -100,7 +100,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  	struct hevc_d_q_aux *next;
  	struct hevc_d_hwbuf col;
  };
-@@ -191,12 +194,13 @@ struct hevc_d_dec_env {
+@@ -191,12 +194,13 @@
  	unsigned int luma_stride;
  	dma_addr_t frame_chroma_addr;
  	unsigned int chroma_stride;
@@ -119,7 +119,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  	u32 pu_stride;
  	u32 coeff_stride;
  
-@@ -337,10 +341,6 @@ static struct hevc_d_q_aux *aux_q_alloc(
+@@ -337,10 +341,6 @@
  			DMA_ATTR_FORCE_CONTIGUOUS | DMA_ATTR_NO_KERNEL_MAPPING))
  		goto fail;
  
@@ -130,7 +130,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  	aq->refcount = 1;
  	aq->q_index = q_index;
  	ctx->aux_ents[q_index] = aq;
-@@ -355,9 +355,7 @@ static struct hevc_d_q_aux *aux_q_new(st
+@@ -355,9 +355,7 @@
  				      const unsigned int q_index)
  {
  	struct hevc_d_q_aux *aq;
@@ -140,7 +140,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  	/*
  	 * If we already have this allocated to a slot then use that
  	 * and assume that it will all work itself out in the pipeline
-@@ -375,7 +373,6 @@ static struct hevc_d_q_aux *aux_q_new(st
+@@ -375,7 +373,6 @@
  			ctx->aux_ents[q_index] = aq;
  		}
  	}
@@ -148,7 +148,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  
  	if (!aq)
  		aq = aux_q_alloc(ctx, q_index);
-@@ -384,30 +381,14 @@ static struct hevc_d_q_aux *aux_q_new(st
+@@ -384,30 +381,14 @@
  }
  
  static struct hevc_d_q_aux *aux_q_ref_idx(struct hevc_d_ctx *const ctx,
@@ -180,7 +180,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  	return aq;
  }
  
-@@ -415,26 +396,23 @@ static void aux_q_release(struct hevc_d_
+@@ -415,26 +396,23 @@
  			  struct hevc_d_q_aux **const paq)
  {
  	struct hevc_d_q_aux *const aq = *paq;
@@ -208,7 +208,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  	ctx->aux_free = NULL;
  }
  
-@@ -761,9 +739,12 @@ static void pre_slice_decode(struct hevc
+@@ -761,9 +739,12 @@
  		msg_slice(de, cmd_slice);
  
  		if (s->slice_temporal_mvp) {
@@ -223,7 +223,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  		}
  
  		/* Write reference picture descriptions */
-@@ -1453,9 +1434,6 @@ static void dec_env_delete(struct hevc_d
+@@ -1453,9 +1434,6 @@
  	struct hevc_d_ctx * const ctx = de->ctx;
  	unsigned long lock_flags;
  
@@ -233,7 +233,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  	spin_lock_irqsave(&ctx->dec_lock, lock_flags);
  
  	de->state = HEVC_D_DECODE_END;
-@@ -1487,7 +1465,7 @@ static int dec_env_init(struct hevc_d_ct
+@@ -1487,7 +1465,7 @@
  	ctx->dec_pool = kzalloc(sizeof(*ctx->dec_pool) * HEVC_D_DEC_ENV_COUNT,
  				GFP_KERNEL);
  	if (!ctx->dec_pool)
@@ -242,7 +242,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  
  	spin_lock_init(&ctx->dec_lock);
  
-@@ -1510,7 +1488,7 @@ static int dec_env_init(struct hevc_d_ct
+@@ -1510,7 +1488,7 @@
  
  fail:
  	dec_env_uninit(ctx);
@@ -251,7 +251,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  }
  
  /*
-@@ -1575,9 +1553,9 @@ static int hevc_d_h265_setup(struct hevc
+@@ -1575,9 +1553,9 @@
  	unsigned int prev_rs;
  	unsigned int i;
  	int rv;
@@ -262,7 +262,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  
  	de = dec_env_new(ctx);
  	if (!de) {
-@@ -1588,7 +1566,7 @@ static int hevc_d_h265_setup(struct hevc
+@@ -1588,7 +1566,7 @@
  
  	s->sh = NULL;  /* Avoid use until in the slice loop */
  
@@ -271,7 +271,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  		   V4L2_HEVC_SLICE_PARAMS_FLAG_SLICE_TEMPORAL_MVP_ENABLED);
  
  	/* Frame start */
-@@ -1634,7 +1612,8 @@ static int hevc_d_h265_setup(struct hevc
+@@ -1634,7 +1612,8 @@
  	de->chroma_stride = de->luma_stride / 2;
  	de->frame_chroma_addr =
  		vb2_dma_contig_plane_dma_addr(&run->dst->vb2_buf, 1);
@@ -281,7 +281,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  
  	if (s->sps.bit_depth_luma_minus8 == 0) {
  		if (ctx->dst_fmt.pixelformat != V4L2_PIX_FMT_NV12MT_COL128) {
-@@ -1665,21 +1644,6 @@ static int hevc_d_h265_setup(struct hevc
+@@ -1665,21 +1644,6 @@
  	}
  
  	/*
@@ -303,7 +303,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  	 * Need Aux ents for all (ref) DPB ents if temporal MV could
  	 * be enabled for any pic
  	 */
-@@ -1738,7 +1702,7 @@ static int hevc_d_h265_setup(struct hevc
+@@ -1738,7 +1702,7 @@
  		}
  		/* BFNUM (data_len) includes the byte with rbsp_stop_one_bit which is not
  		 * part of slice_segment_data but is all but certain to be in the input
@@ -312,7 +312,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  		 * actual size of the buffer (which may well be what is used to set
  		 * bit_size if the caller isn't being very pedantic).
  		 */
-@@ -1805,6 +1769,13 @@ static int hevc_d_h265_setup(struct hevc
+@@ -1805,6 +1769,13 @@
  		goto fail;
  	}
  
@@ -326,7 +326,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  	for (i = 0; i < dec->num_active_dpb_entries; ++i) {
  		struct vb2_buffer *buf = vb2_find_buffer(vq, dec->dpb[i].timestamp);
  
-@@ -1817,25 +1788,30 @@ static int hevc_d_h265_setup(struct hevc
+@@ -1817,25 +1788,30 @@
  				v4l2_warn(&dev->v4l2_dev,
  					  "Missing inuse DPB ent %d, timestamp=%lld\n",
  					  i, (long long)dec->dpb[i].timestamp);
@@ -365,7 +365,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  
  	/* Move DPB from temp */
  	for (i = 0; i != V4L2_HEVC_DPB_ENTRIES_NUM_MAX; ++i) {
-@@ -1855,34 +1831,7 @@ static int hevc_d_h265_setup(struct hevc
+@@ -1855,34 +1831,7 @@
  			goto fail;
  		}
  
@@ -401,7 +401,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  	}
  
  	de->state = HEVC_D_DECODE_PHASE1;
-@@ -1948,31 +1897,82 @@ static void phase2_cb(struct hevc_d_dev
+@@ -1948,31 +1897,82 @@
  	phase2_done(dev, v, VB2_BUF_STATE_DONE);
  }
  
@@ -491,7 +491,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  		apb_write_vc_len(dev, RPI_REFCSTRIDE0 + roff,
  				 de->chroma_stride);
  	}
-@@ -1982,23 +1982,21 @@ static void phase2_claimed(struct hevc_d
+@@ -1982,23 +1982,21 @@
  	apb_write(dev, RPI_CURRPOC, de->rpi_currpoc);
  
  	/* collocated reads/writes */
@@ -525,7 +525,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  }
  
  static void phase1_claimed(struct hevc_d_dev *const dev, void *v);
-@@ -2108,11 +2106,11 @@ static void phase1_claimed(struct hevc_d
+@@ -2108,11 +2106,11 @@
  	if (ctx->fatal_err)
  		goto fail;
  
@@ -539,7 +539,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  	de->coeff_stride =
  		ALIGN_DOWN(coeff_hwbuf->size / de->pic_height_in_ctbs_y, 64);
  
-@@ -2120,9 +2118,9 @@ static void phase1_claimed(struct hevc_d
+@@ -2120,9 +2118,9 @@
  	 * in cb_phase1 after error detection
  	 */
  
@@ -570,7 +570,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  
  #include <media/videobuf2-core.h>
  #include <media/v4l2-mem2mem.h>
-@@ -405,7 +397,7 @@ int hevc_d_hw_probe(struct hevc_d_dev *d
+@@ -405,7 +397,7 @@
  		return ret;
  
  	irq_dec = platform_get_irq(dev->pdev, 0);
@@ -590,7 +590,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  struct hevc_d_hw_irq_ent {
  	struct hevc_d_hw_irq_ent *next;
  	hevc_d_irq_callback cb;
-@@ -84,6 +86,8 @@ struct hevc_d_hw_irq_ent {
+@@ -84,6 +86,8 @@
  /* Offset to get from REFYBASEn to REFYBASEn+1 */
  #define RPI_REFREGS_SIZE 16
  
@@ -599,7 +599,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  /*
   * Write a general register value
   * Order is unimportant
-@@ -123,14 +127,14 @@ static inline void apb_write_vc_addr(con
+@@ -123,14 +127,14 @@
  				     const unsigned int offset,
  				     const dma_addr_t a)
  {
@@ -626,7 +626,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  #include <media/v4l2-device.h>
  #include <media/v4l2-ioctl.h>
  #include <media/v4l2-event.h>
-@@ -27,14 +26,6 @@ static inline struct hevc_d_ctx *hevc_d_
+@@ -27,14 +26,6 @@
  	return container_of(file->private_data, struct hevc_d_ctx, fh);
  }
  
@@ -641,7 +641,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  size_t hevc_d_round_up_size(const size_t x)
  {
  	/* Admit no size < 256 */
-@@ -43,7 +34,7 @@ size_t hevc_d_round_up_size(const size_t
+@@ -43,7 +34,7 @@
  	return x >= (3 << n) ? 4 << n : (3 << n);
  }
  
@@ -650,7 +650,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  {
  	const size_t wxh = w * h;
  	size_t bits_alloc;
-@@ -59,42 +50,39 @@ size_t hevc_d_bit_buf_size(unsigned int
+@@ -59,42 +50,39 @@
  		wxh * 3 / 8;
  	/* Allow for bit depth */
  	bits_alloc += (bits_alloc * bits_minus8) / 8;
@@ -715,7 +715,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  }
  
  /* Take any pix_format and make it valid */
-@@ -447,30 +435,21 @@ static int hevc_d_queue_setup(struct vb2
+@@ -447,30 +435,21 @@
  			      struct device *alloc_devs[])
  {
  	struct hevc_d_ctx *ctx = vb2_get_drv_priv(vq);
@@ -756,7 +756,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  	}
  
  	return 0;
-@@ -508,12 +487,11 @@ static int hevc_d_buf_prepare(struct vb2
+@@ -508,12 +487,11 @@
  {
  	struct vb2_queue *vq = vb->vb2_queue;
  	struct hevc_d_ctx *ctx = vb2_get_drv_priv(vq);
@@ -774,7 +774,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  	    vb2_plane_size(vb, 1) < pix_fmt->plane_fmt[1].sizeimage)
 --- a/drivers/media/platform/raspberrypi/hevc_dec/hevc_d_video.h
 +++ b/drivers/media/platform/raspberrypi/hevc_dec/hevc_d_video.h
-@@ -30,7 +30,6 @@ extern const struct v4l2_ioctl_ops hevc_
+@@ -30,7 +30,6 @@
  int hevc_d_queue_init(void *priv, struct vb2_queue *src_vq,
  		      struct vb2_queue *dst_vq);
  

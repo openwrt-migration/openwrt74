@@ -14,11 +14,11 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
 
 --- a/arch/arm64/boot/dts/broadcom/bcm2712-rpi-5-b.dts
 +++ b/arch/arm64/boot/dts/broadcom/bcm2712-rpi-5-b.dts
-@@ -176,6 +176,7 @@ rp1_target: &pcie2 {
+@@ -172,6 +172,7 @@
+ 	phy-handle = <&phy1>;
+ 	phy-reset-gpios = <&rp1_gpio 32 GPIO_ACTIVE_LOW>;
+ 	phy-reset-duration = <5>;
++		led-modes = <0 8>;
+ 
  	phy1: ethernet-phy@1 {
  		reg = <0x1>;
- 		brcm,powerdown-enable;
-+		led-modes = <0 8>;
- 	};
- };
- 

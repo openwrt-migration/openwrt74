@@ -18,7 +18,7 @@ mechanism to be implemented for OS upgrades.
 
 --- a/drivers/firmware/raspberrypi.c
 +++ b/drivers/firmware/raspberrypi.c
-@@ -189,6 +189,7 @@ static int rpi_firmware_notify_reboot(st
+@@ -190,6 +190,7 @@
  {
  	struct rpi_firmware *fw;
  	struct platform_device *pdev = g_pdev;
@@ -26,7 +26,7 @@ mechanism to be implemented for OS upgrades.
  
  	if (!pdev)
  		return 0;
-@@ -197,8 +198,28 @@ static int rpi_firmware_notify_reboot(st
+@@ -198,8 +199,28 @@
  	if (!fw)
  		return 0;
  

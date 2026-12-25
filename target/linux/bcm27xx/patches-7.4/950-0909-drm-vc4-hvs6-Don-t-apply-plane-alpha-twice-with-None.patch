@@ -18,7 +18,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
 
 --- a/drivers/gpu/drm/vc4/vc4_plane.c
 +++ b/drivers/gpu/drm/vc4/vc4_plane.c
-@@ -2184,7 +2184,8 @@ static int vc6_plane_mode_set(struct drm
+@@ -2178,7 +2178,8 @@
  	 * In any case we use the alpha property value as the fixed alpha.
  	 */
  	mix_plane_alpha = state->alpha != DRM_BLEND_ALPHA_OPAQUE &&

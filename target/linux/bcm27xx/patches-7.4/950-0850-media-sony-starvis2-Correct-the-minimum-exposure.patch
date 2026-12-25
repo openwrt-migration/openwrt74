@@ -21,7 +21,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
 
 --- a/drivers/media/i2c/sony-starvis2.c
 +++ b/drivers/media/i2c/sony-starvis2.c
-@@ -77,7 +77,7 @@ MODULE_PARM_DESC(hcg_mode, "Enable HCG m
+@@ -77,7 +77,7 @@
  #define STARVIS2_SHR_MIN                  8
  
  /* Exposure control */

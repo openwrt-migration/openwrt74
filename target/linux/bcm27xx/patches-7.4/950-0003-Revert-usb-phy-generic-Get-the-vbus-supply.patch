@@ -10,7 +10,7 @@ This reverts commit 03e607cbb2931374db1825f371e9c7f28526d3f4.
 
 --- a/drivers/usb/phy/phy-generic.c
 +++ b/drivers/usb/phy/phy-generic.c
-@@ -256,13 +256,6 @@ int usb_phy_gen_create_phy(struct device
+@@ -237,13 +237,6 @@
  		return dev_err_probe(dev, PTR_ERR(nop->vcc),
  				     "could not get vcc regulator\n");
  

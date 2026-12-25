@@ -36,7 +36,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  #include <linux/module.h>
  
  #include <media/v4l2-device.h>
-@@ -221,6 +222,7 @@ static int hevc_d_probe(struct platform_
+@@ -221,6 +222,7 @@
  	dev->vfd = hevc_d_video_device;
  	dev->dev = &pdev->dev;
  	dev->pdev = pdev;
@@ -44,7 +44,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  
  	ret = hevc_d_hw_probe(dev);
  	if (ret) {
-@@ -291,8 +293,6 @@ static int hevc_d_probe(struct platform_
+@@ -291,8 +293,6 @@
  		goto err_m2m_mc;
  	}
  
@@ -53,7 +53,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  	return 0;
  
  err_m2m_mc:
-@@ -327,6 +327,59 @@ static void hevc_d_remove(struct platfor
+@@ -327,6 +327,59 @@
  	hevc_d_hw_remove(dev);
  }
  
@@ -113,7 +113,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  static const struct of_device_id hevc_d_dt_match[] = {
  	{ .compatible = "brcm,bcm2711-hevc-dec", },
  	{ .compatible = "brcm,bcm2712-hevc-dec", },
-@@ -340,6 +393,7 @@ static struct platform_driver hevc_d_dri
+@@ -340,6 +393,7 @@
  	.driver		= {
  		.name = HEVC_D_NAME,
  		.of_match_table	= hevc_d_dt_match,
@@ -123,7 +123,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  module_platform_driver(hevc_d_driver);
 --- a/drivers/media/platform/raspberrypi/hevc_dec/hevc_d_h265.c
 +++ b/drivers/media/platform/raspberrypi/hevc_dec/hevc_d_h265.c
-@@ -2286,7 +2286,7 @@ static void phase1_sync_claimed(struct h
+@@ -2286,7 +2286,7 @@
   * phase1 has counted enables so must reenable once claimed
   * phase2 has unlimited enables
   */
@@ -132,7 +132,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  {
  	struct irq_sync sync;
  
-@@ -2322,7 +2322,7 @@ void hevc_d_h265_stop(struct hevc_d_ctx
+@@ -2322,7 +2322,7 @@
  {
  	struct hevc_d_dev *const dev = ctx->dev;
  
@@ -143,7 +143,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  
 --- a/drivers/media/platform/raspberrypi/hevc_dec/hevc_d_h265.h
 +++ b/drivers/media/platform/raspberrypi/hevc_dec/hevc_d_h265.h
-@@ -17,6 +17,7 @@ extern const struct v4l2_ctrl_ops hevc_d
+@@ -17,6 +17,7 @@
  int hevc_d_h265_start(struct hevc_d_ctx *ctx);
  void hevc_d_h265_stop(struct hevc_d_ctx *ctx);
  void hevc_d_h265_trigger(struct hevc_d_ctx *ctx);
@@ -161,7 +161,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  
  #include <media/videobuf2-core.h>
  #include <media/v4l2-mem2mem.h>
-@@ -300,18 +301,22 @@ void hevc_d_hw_irq_active2_irq(struct he
+@@ -300,18 +301,22 @@
  }
  
  /*
@@ -190,7 +190,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  	int rv;
  
  	rv = clk_set_min_rate(dev->clock, dev->max_clock_rate);
-@@ -325,22 +330,47 @@ int hevc_d_hw_start_clock(struct hevc_d_
+@@ -325,22 +330,47 @@
  		dev_err(dev->dev, "Failed to enable clock\n");
  		return rv;
  	}
@@ -247,7 +247,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  	node = rpi_firmware_find_node();
  	if (!node)
  		return -EINVAL;
-@@ -354,17 +384,19 @@ static int hw_setup(struct hevc_d_dev *d
+@@ -354,17 +384,19 @@
  							    RPI_FIRMWARE_HEVC_CLK_ID);
  	rpi_firmware_put(firmware);
  
@@ -277,7 +277,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  	return 0;
  }
  
-@@ -388,29 +420,56 @@ int hevc_d_hw_probe(struct hevc_d_dev *d
+@@ -388,29 +420,56 @@
  	if (IS_ERR(dev->clock))
  		return PTR_ERR(dev->clock);
  
@@ -340,14 +340,14 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  	/*
  	 * IRQ auto freed on unload so no need to do it here
  	 * ioremap auto freed on unload
-@@ -418,4 +477,3 @@ void hevc_d_hw_remove(struct hevc_d_dev
+@@ -418,4 +477,3 @@
  	ictl_uninit(&dev->ic_active1);
  	ictl_uninit(&dev->ic_active2);
  }
 -
 --- a/drivers/media/platform/raspberrypi/hevc_dec/hevc_d_hw.h
 +++ b/drivers/media/platform/raspberrypi/hevc_dec/hevc_d_hw.h
-@@ -312,8 +312,10 @@ void hevc_d_hw_irq_active2_irq(struct he
+@@ -312,8 +312,10 @@
  			       struct hevc_d_hw_irq_ent *ient,
  			       hevc_d_irq_callback irq_cb, void *ctx);
  
@@ -362,7 +362,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  void hevc_d_hw_remove(struct hevc_d_dev *dev);
 --- a/drivers/media/platform/raspberrypi/hevc_dec/hevc_d_video.c
 +++ b/drivers/media/platform/raspberrypi/hevc_dec/hevc_d_video.c
-@@ -538,19 +538,19 @@ static int hevc_d_start_streaming(struct
+@@ -538,19 +538,19 @@
  	v4l2_m2m_update_start_streaming_state(ctx->fh.m2m_ctx, vq);
  
  	if (V4L2_TYPE_IS_OUTPUT(vq->type)) {
@@ -386,7 +386,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  fail_cleanup:
  	v4l2_err(&dev->v4l2_dev, "%s: qtype=%d: FAIL\n", __func__, vq->type);
  	hevc_d_queue_cleanup(vq, VB2_BUF_STATE_QUEUED);
-@@ -564,7 +564,7 @@ static void hevc_d_stop_streaming(struct
+@@ -564,7 +564,7 @@
  
  	if (V4L2_TYPE_IS_OUTPUT(vq->type)) {
  		hevc_d_h265_stop(ctx);

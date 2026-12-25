@@ -10,13 +10,10 @@ counter for "request timeout" increments instead of "command timeout".
 
 Signed-off-by: Jonathan Bell <jonathan@raspberrypi.com>
 ---
- drivers/mmc/host/sdhci-brcmstb.c | 10 ++++++++++
- 1 file changed, 10 insertions(+)
-
 --- a/drivers/mmc/host/sdhci-brcmstb.c
 +++ b/drivers/mmc/host/sdhci-brcmstb.c
-@@ -394,6 +394,15 @@ static int bcm2712_init_sd_express(struc
- 	return ret;
+@@ -490,6 +490,15 @@
+ 	sdhci_set_uhs_signaling(host, timing);
  }
  
 +static unsigned int bcm2712_get_min_clock(struct sdhci_host *host)
@@ -31,11 +28,11 @@ Signed-off-by: Jonathan Bell <jonathan@raspberrypi.com>
  static void sdhci_brcmstb_dumpregs(struct mmc_host *mmc)
  {
  	sdhci_dumpregs(mmc_priv(mmc));
-@@ -450,6 +459,7 @@ static struct sdhci_ops sdhci_brcmstb_op
+@@ -546,6 +555,7 @@
  	.reset = brcmstb_reset,
  	.set_uhs_signaling = sdhci_set_uhs_signaling,
  	.init_sd_express = bcm2712_init_sd_express,
 +	.get_min_clock = bcm2712_get_min_clock,
  };
  
- static struct sdhci_ops sdhci_brcmstb_ops_7216 = {
+ static struct sdhci_ops sdhci_brcmstb_ops_72116 = {

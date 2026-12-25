@@ -11,8 +11,8 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  drivers/staging/vc04_services/vchiq-mmal/mmal-encodings.h | 7 +++++++
  1 file changed, 7 insertions(+)
 
---- a/drivers/staging/vc04_services/vchiq-mmal/mmal-encodings.h
-+++ b/drivers/staging/vc04_services/vchiq-mmal/mmal-encodings.h
+--- a/drivers/platform/raspberrypi/vchiq-mmal/mmal-encodings.h
++++ b/drivers/platform/raspberrypi/vchiq-mmal/mmal-encodings.h
 @@ -102,6 +102,13 @@
  #define MMAL_ENCODING_BAYER_SGRBG16    MMAL_FOURCC('G', 'R', '1', '6')
  #define MMAL_ENCODING_BAYER_SRGGB16    MMAL_FOURCC('R', 'G', '1', '6')

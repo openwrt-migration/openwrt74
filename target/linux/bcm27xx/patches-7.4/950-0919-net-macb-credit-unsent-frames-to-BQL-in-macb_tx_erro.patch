@@ -29,27 +29,27 @@ Signed-off-by: Nicolai Buchwitz <nb@tipi-net.de>
 
 --- a/drivers/net/ethernet/cadence/macb_main.c
 +++ b/drivers/net/ethernet/cadence/macb_main.c
-@@ -1357,10 +1357,8 @@ static void macb_tx_error_task(struct wo
+@@ -1431,10 +1431,8 @@
  					    skb->data);
- 				bp->dev->stats.tx_packets++;
+ 				bp->netdev->stats.tx_packets++;
  				queue->stats.tx_packets++;
 -				packets++;
- 				bp->dev->stats.tx_bytes += skb->len;
- 				queue->stats.tx_bytes += skb->len;
+ 				bp->netdev->stats.tx_bytes += skb->len - tx_skb->fcs_len;
+ 				queue->stats.tx_bytes += skb->len - tx_skb->fcs_len;
 -				bytes += skb->len;
  			}
  		} else {
  			/* "Buffers exhausted mid-frame" errors may only happen
-@@ -1374,6 +1372,12 @@ static void macb_tx_error_task(struct wo
- 			desc->ctrl = ctrl | MACB_BIT(TX_USED);
+@@ -1448,6 +1446,12 @@
  		}
  
+ 		macb_tx_unmap(&bp->info, tx_skb, 0);
 +		/* BQL has to see every frame leaving the ring, sent or not */
 +		if (skb) {
 +			packets++;
 +			bytes += skb->len;
 +		}
 +
- 		macb_tx_unmap(bp, tx_skb, 0);
  	}
  
+ 	netdev_tx_completed_queue(netdev_get_tx_queue(bp->netdev, q),

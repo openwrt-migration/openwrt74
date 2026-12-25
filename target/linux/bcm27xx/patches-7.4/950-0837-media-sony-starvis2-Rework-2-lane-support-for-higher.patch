@@ -20,7 +20,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
 
 --- a/drivers/media/i2c/sony-starvis2.c
 +++ b/drivers/media/i2c/sony-starvis2.c
-@@ -177,15 +177,15 @@ static const u64 link_freqs[] = {
+@@ -177,15 +177,15 @@
  	[STARVIS2_LINK_FREQ_1188MHZ] = 1188000000,
  };
  
@@ -45,7 +45,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  };
  
  struct starvis2_inck_cfg {
-@@ -631,7 +631,8 @@ struct starvis2_variant {
+@@ -631,7 +631,8 @@
  	const struct cci_reg_sequence *common_regs;
  	unsigned int num_common_regs;
  	unsigned int vmax_default;
@@ -55,7 +55,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  };
  
  const struct starvis2_variant imx678_variant_def = {
-@@ -655,7 +656,8 @@ const struct starvis2_variant imx678_var
+@@ -655,7 +656,8 @@
  	.common_regs = imx678_common_regs,
  	.num_common_regs = ARRAY_SIZE(imx678_common_regs),
  	.vmax_default = 2250,
@@ -65,7 +65,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  };
  
  struct starvis2_model_info {
-@@ -1187,11 +1189,8 @@ static const struct v4l2_subdev_internal
+@@ -1187,11 +1189,8 @@
  static int starvis2_init_controls(struct starvis2 *starvis2)
  {
  	struct v4l2_ctrl_handler *ctrl_hdlr;
@@ -78,7 +78,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	struct v4l2_fwnode_device_properties props;
  	struct v4l2_ctrl *link_freq;
  	s32 hblank, max_hblank, vblank, max_vblank;
-@@ -1208,7 +1207,10 @@ static int starvis2_init_controls(struct
+@@ -1208,7 +1207,10 @@
  		return ret;
  
  	starvis2->vmax = starvis2->variant->vmax_default;

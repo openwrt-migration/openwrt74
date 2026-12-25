@@ -11,13 +11,9 @@ more work, and unnecessary just to get i2cdetect working.
 
 Signed-off-by: Phil Elwell <phil@raspberrypi.com>
 ---
- drivers/i2c/busses/i2c-designware-core.h   |  2 ++
- drivers/i2c/busses/i2c-designware-master.c | 17 +++++++++++++++--
- 2 files changed, 17 insertions(+), 2 deletions(-)
-
 --- a/drivers/i2c/busses/i2c-designware-core.h
 +++ b/drivers/i2c/busses/i2c-designware-core.h
-@@ -43,7 +43,9 @@
+@@ -57,7 +57,9 @@
  
  #define DW_IC_ERR_TX_ABRT			0x1
  
@@ -29,7 +25,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  #define DW_IC_COMP_PARAM_1_SPEED_MODE_MASK	GENMASK(3, 2)
 --- a/drivers/i2c/busses/i2c-designware-master.c
 +++ b/drivers/i2c/busses/i2c-designware-master.c
-@@ -274,6 +274,10 @@ static void i2c_dw_xfer_init(struct dw_i
+@@ -210,6 +210,10 @@
  		ic_tar = DW_IC_TAR_10BITADDR_MASTER;
  	}
  
@@ -40,7 +36,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  	regmap_update_bits(dev->map, DW_IC_CON, DW_IC_CON_10BITADDR_MASTER,
  			   ic_con);
  
-@@ -484,6 +488,14 @@ i2c_dw_xfer_msg(struct dw_i2c_dev *dev)
+@@ -410,6 +414,14 @@
  		regmap_read(dev->map, DW_IC_RXFLR, &flr);
  		rx_limit = dev->rx_fifo_depth - flr;
  
@@ -55,7 +51,19 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  		while (buf_len > 0 && tx_limit > 0 && rx_limit > 0) {
  			u32 cmd = 0;
  
-@@ -929,14 +941,15 @@ static const struct i2c_algorithm i2c_dw
+@@ -955,7 +967,8 @@
+ {
+ 	struct i2c_timings *t = &dev->timings;
+ 
+-	dev->functionality |= I2C_FUNC_10BIT_ADDR | DW_IC_DEFAULT_FUNCTIONALITY;
++	dev->functionality |= I2C_FUNC_10BIT_ADDR | I2C_FUNC_SMBUS_QUICK |
++			     DW_IC_DEFAULT_FUNCTIONALITY;
+ 
+ 	/* amd_i2c_dw_xfer_quirk() does not implement protocol mangling */
+ 	if ((dev->flags & MODEL_MASK) != MODEL_AMD_NAVI_GPU)
+--- a/drivers/i2c/busses/i2c-designware-common.c
++++ b/drivers/i2c/busses/i2c-designware-common.c
+@@ -883,7 +883,7 @@
  };
  
  static const struct i2c_adapter_quirks i2c_dw_quirks = {
@@ -63,13 +71,4 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
 +	.flags = 0,
  };
  
- void i2c_dw_configure_master(struct dw_i2c_dev *dev)
- {
- 	struct i2c_timings *t = &dev->timings;
- 
--	dev->functionality = I2C_FUNC_10BIT_ADDR | DW_IC_DEFAULT_FUNCTIONALITY;
-+	dev->functionality = I2C_FUNC_10BIT_ADDR | I2C_FUNC_SMBUS_QUICK |
-+			     DW_IC_DEFAULT_FUNCTIONALITY;
- 
- 	dev->master_cfg = DW_IC_CON_MASTER | DW_IC_CON_SLAVE_DISABLE |
- 			  DW_IC_CON_RESTART_EN;
+ int i2c_dw_probe(struct dw_i2c_dev *dev)

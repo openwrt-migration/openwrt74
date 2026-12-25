@@ -35,7 +35,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
 
 --- a/drivers/regulator/rpi-panel-attiny-regulator.c
 +++ b/drivers/regulator/rpi-panel-attiny-regulator.c
-@@ -141,22 +141,7 @@ static int attiny_lcd_power_disable(stru
+@@ -141,22 +141,7 @@
  static int attiny_lcd_power_is_enabled(struct regulator_dev *rdev)
  {
  	struct attiny_lcd *state = rdev_get_drvdata(rdev);
@@ -59,7 +59,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  }
  
  static const struct regulator_init_data attiny_regulator_default = {
-@@ -236,39 +221,6 @@ static int attiny_gpio_set(struct gpio_c
+@@ -236,45 +221,6 @@
  	return 0;
  }
  
@@ -76,7 +76,13 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
 -	msgs[0].len = ARRAY_SIZE(addr_buf);
 -	msgs[0].buf = addr_buf;
 -
+-	/*
+-	 * The first transfer after a power-up of the host usually fails on
+-	 * (at least) some TI boards, so retry the transfer on failure.
+-	 */
 -	ret = i2c_transfer(client->adapter, msgs, ARRAY_SIZE(msgs));
+-	if (ret != ARRAY_SIZE(msgs))
+-		ret = i2c_transfer(client->adapter, msgs, ARRAY_SIZE(msgs));
 -	if (ret != ARRAY_SIZE(msgs))
 -		return -EIO;
 -
@@ -99,15 +105,15 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  /*
   * I2C driver interface functions
   */
-@@ -280,7 +232,6 @@ static int attiny_i2c_probe(struct i2c_c
+@@ -286,7 +232,6 @@
  	struct regulator_dev *rdev;
  	struct attiny_lcd *state;
  	struct regmap *regmap;
 -	unsigned int data;
  	int ret;
  
- 	state = devm_kzalloc(&i2c->dev, sizeof(*state), GFP_KERNEL);
-@@ -301,21 +252,6 @@ static int attiny_i2c_probe(struct i2c_c
+ 	state = devm_kzalloc_obj(&i2c->dev, *state);
+@@ -307,21 +252,6 @@
  		return ret;
  	}
  
@@ -129,7 +135,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	regmap_write(regmap, REG_POWERON, 0);
  	msleep(30);
  	regmap_write(regmap, REG_PWM, 0);
-@@ -362,6 +298,14 @@ static int attiny_i2c_probe(struct i2c_c
+@@ -368,6 +298,14 @@
  	return ret;
  }
  
@@ -144,7 +150,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  static const struct of_device_id attiny_dt_ids[] = {
  	{ .compatible = "raspberrypi,7inch-touchscreen-panel-regulator" },
  	{},
-@@ -375,6 +319,7 @@ static struct i2c_driver attiny_regulato
+@@ -381,6 +319,7 @@
  		.of_match_table = attiny_dt_ids,
  	},
  	.probe = attiny_i2c_probe,

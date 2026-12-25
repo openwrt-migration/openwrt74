@@ -45,7 +45,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	struct mux_control *mux;
  	struct mutex lock;
  	int active;
-@@ -301,9 +318,33 @@ static int video_mux_init_state(struct v
+@@ -302,9 +319,33 @@
  	return 0;
  }
  
@@ -79,7 +79,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  };
  
  static const struct v4l2_subdev_ops video_mux_subdev_ops = {
-@@ -320,6 +361,9 @@ static int video_mux_notify_bound(struct
+@@ -321,6 +362,9 @@
  				  struct v4l2_async_connection *asd)
  {
  	struct video_mux *vmux = notifier_to_video_mux(notifier);
@@ -89,7 +89,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  
  	return v4l2_create_fwnode_links(sd, &vmux->subdev);
  }
-@@ -337,7 +381,7 @@ static int video_mux_async_register(stru
+@@ -338,7 +382,7 @@
  	v4l2_async_subdev_nf_init(&vmux->notifier, &vmux->subdev);
  
  	for (i = 0; i < num_input_pads; i++) {
@@ -98,7 +98,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  		struct fwnode_handle *ep, *remote_ep;
  
  		ep = fwnode_graph_get_endpoint_by_id(
-@@ -355,8 +399,7 @@ static int video_mux_async_register(stru
+@@ -356,8 +400,7 @@
  		fwnode_handle_put(remote_ep);
  
  		asd = v4l2_async_nf_add_fwnode_remote(&vmux->notifier, ep,
@@ -108,7 +108,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  		fwnode_handle_put(ep);
  
  		if (IS_ERR(asd)) {
-@@ -365,6 +408,8 @@ static int video_mux_async_register(stru
+@@ -366,6 +409,8 @@
  			if (ret != -EEXIST)
  				goto err_nf_cleanup;
  		}
@@ -117,7 +117,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	}
  
  	vmux->notifier.ops = &video_mux_notify_ops;
-@@ -390,6 +435,9 @@ static int video_mux_probe(struct platfo
+@@ -391,6 +436,9 @@
  {
  	struct device_node *np = pdev->dev.of_node;
  	struct device *dev = &pdev->dev;
@@ -127,7 +127,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	struct device_node *ep;
  	struct video_mux *vmux;
  	unsigned int num_pads = 0;
-@@ -437,10 +485,27 @@ static int video_mux_probe(struct platfo
+@@ -437,10 +485,27 @@
  	if (!vmux->pads)
  		return -ENOMEM;
  

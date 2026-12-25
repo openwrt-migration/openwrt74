@@ -17,7 +17,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
 
 --- a/drivers/media/platform/raspberrypi/hevc_dec/hevc_d_h265.c
 +++ b/drivers/media/platform/raspberrypi/hevc_dec/hevc_d_h265.c
-@@ -1556,6 +1556,8 @@ static int hevc_d_h265_setup(struct hevc
+@@ -1556,6 +1556,8 @@
  	unsigned int ctb_size_y;
  	bool sps_changed = false;
  	unsigned int lkg_slot;
@@ -26,7 +26,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  
  	de = dec_env_new(ctx);
  	if (!de) {
-@@ -1606,25 +1608,43 @@ static int hevc_d_h265_setup(struct hevc
+@@ -1606,25 +1608,43 @@
  	de->cmd_len = 0;
  	de->dpbno_col = ~0U;
  
@@ -81,7 +81,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  			v4l2_err(&dev->v4l2_dev,
  				 "Pixel format %#x != NV12MT_10_COL128 for 10-bit output",
  				 ctx->dst_fmt.pixelformat);
-@@ -1643,6 +1663,42 @@ static int hevc_d_h265_setup(struct hevc
+@@ -1643,6 +1663,42 @@
  		goto fail;
  	}
  
@@ -124,7 +124,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	/*
  	 * Need Aux ents for all (ref) DPB ents if temporal MV could
  	 * be enabled for any pic
-@@ -1688,15 +1744,24 @@ static int hevc_d_h265_setup(struct hevc
+@@ -1688,15 +1744,24 @@
  	for (i = 0; i != run->h265.slice_ents; ++i) {
  		const struct v4l2_ctrl_hevc_slice_params *const sh = sh0 + i;
  		const bool last_slice = i + 1 == run->h265.slice_ents;
@@ -151,7 +151,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  				  run->src->planes[0].bytesused);
  			goto fail;
  		}
-@@ -1706,7 +1771,7 @@ static int hevc_d_h265_setup(struct hevc
+@@ -1706,7 +1771,7 @@
  		 * actual size of the buffer (which may well be what is used to set
  		 * bit_size if the caller isn't being very pedantic).
  		 */
@@ -162,7 +162,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  		s->slice_qp = 26 + s->pps.init_qp_minus26 + sh->slice_qp_delta;
 --- a/drivers/media/platform/raspberrypi/hevc_dec/hevc_d_video.c
 +++ b/drivers/media/platform/raspberrypi/hevc_dec/hevc_d_video.c
-@@ -128,17 +128,49 @@ static void hevc_d_prepare_dst_format(st
+@@ -128,17 +128,49 @@
  		bytesperline = width * 4 / 3;
  		sizeimage = bytesperline * height;
  		break;
@@ -217,7 +217,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  }
  
  static int hevc_d_querycap(struct file *file, void *priv,
-@@ -223,19 +255,31 @@ static int hevc_d_hevc_validate_sps(cons
+@@ -223,19 +255,31 @@
  static u32 pixelformat_from_sps(const struct v4l2_ctrl_hevc_sps * const sps,
  				const int index)
  {

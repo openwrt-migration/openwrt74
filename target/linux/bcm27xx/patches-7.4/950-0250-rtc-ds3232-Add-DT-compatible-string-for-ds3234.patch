@@ -10,7 +10,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
 
 --- a/drivers/rtc/rtc-ds3232.c
 +++ b/drivers/rtc/rtc-ds3232.c
-@@ -681,9 +681,16 @@ static int ds3234_probe(struct spi_devic
+@@ -675,9 +675,16 @@
  	return ds3232_probe(&spi->dev, regmap, spi->irq, "ds3234");
  }
  

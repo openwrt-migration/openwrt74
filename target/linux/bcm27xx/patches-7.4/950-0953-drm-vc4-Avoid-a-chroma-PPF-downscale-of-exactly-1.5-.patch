@@ -19,7 +19,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
 
 --- a/drivers/gpu/drm/vc4/vc4_plane.c
 +++ b/drivers/gpu/drm/vc4/vc4_plane.c
-@@ -640,6 +640,11 @@ static int vc4_plane_setup_clipping_and_
+@@ -635,6 +635,11 @@
  		vc4_state->x_scaling[1] =
  			vc4_get_scaling_mode(vc4_state->src_w[1],
  					     vc4_state->crtc_w);

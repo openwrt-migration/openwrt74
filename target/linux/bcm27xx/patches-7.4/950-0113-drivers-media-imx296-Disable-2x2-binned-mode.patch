@@ -13,7 +13,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
 
 --- a/drivers/media/i2c/imx296.c
 +++ b/drivers/media/i2c/imx296.c
-@@ -663,7 +663,11 @@ static int imx296_enum_frame_size(struct
+@@ -663,7 +663,11 @@
  
  	format = v4l2_subdev_state_get_format(state, fse->pad);
  
@@ -26,7 +26,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
  		return -EINVAL;
  
  	fse->min_width = IMX296_PIXEL_ARRAY_WIDTH / (fse->index + 1);
-@@ -685,32 +689,8 @@ static int imx296_set_format(struct v4l2
+@@ -686,32 +690,8 @@
  	crop = v4l2_subdev_state_get_crop(state, fmt->pad);
  	format = v4l2_subdev_state_get_format(state, fmt->pad);
  

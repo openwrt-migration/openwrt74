@@ -17,7 +17,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
 
 --- a/drivers/media/platform/raspberrypi/hevc_dec/hevc_d_h265.c
 +++ b/drivers/media/platform/raspberrypi/hevc_dec/hevc_d_h265.c
-@@ -259,6 +259,10 @@ struct hevc_d_dec_state {
+@@ -259,6 +259,10 @@
  	unsigned int start_ctb_y;
  	unsigned int prev_ctb_x;        /* CTB X,Y of start_ts - 1 */
  	unsigned int prev_ctb_y;
@@ -28,7 +28,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  };
  
  /* Phase 1 command and bit FIFOs */
-@@ -695,7 +699,7 @@ static void program_slicecmds(struct hev
+@@ -695,7 +699,7 @@
   * get NoBackwardPredictionFlag.
   */
  static int has_backward(const struct v4l2_hevc_dpb_entry *const dpb,
@@ -37,7 +37,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  			const s32 cur_poc)
  {
  	unsigned int i;
-@@ -764,9 +768,9 @@ static void pre_slice_decode(struct hevc
+@@ -764,9 +768,9 @@
  	if (sh->slice_type == HEVC_SLICE_P || sh->slice_type == HEVC_SLICE_B) {
  		/* Flag to say all reference pictures are from the past */
  		const int no_backward_pred_flag =
@@ -49,7 +49,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  				     sh->slice_pic_order_cnt);
  		cmd_slice |= no_backward_pred_flag << 10;
  		msg_slice(de, cmd_slice);
-@@ -774,11 +778,11 @@ static void pre_slice_decode(struct hevc
+@@ -774,11 +778,11 @@
  		if (s->slice_temporal_mvp)
  			de->dpbno_col = collocated_from_l0_flag ?
  				(sh->collocated_ref_idx < s->nb_refs[L0] ?
@@ -65,7 +65,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  
  		/* Write reference picture descriptions */
  		weighted_pred_flag =
-@@ -787,7 +791,7 @@ static void pre_slice_decode(struct hevc
+@@ -787,7 +791,7 @@
  				!!(s->pps.flags & V4L2_HEVC_PPS_FLAG_WEIGHTED_BIPRED);
  
  		for (idx = 0; idx < s->nb_refs[L0]; ++idx) {
@@ -74,7 +74,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  
  			msg_slice(de,
  				  dpb_no |
-@@ -808,7 +812,7 @@ static void pre_slice_decode(struct hevc
+@@ -808,7 +812,7 @@
  		}
  
  		for (idx = 0; idx < s->nb_refs[L1]; ++idx) {
@@ -83,7 +83,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  
  			msg_slice(de,
  				  dpb_no |
-@@ -1516,6 +1520,37 @@ static u32 mk_config2(const struct hevc_
+@@ -1516,6 +1520,37 @@
  	return c;
  }
  
@@ -121,7 +121,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  static inline bool is_ref_unit_type(const unsigned int nal_unit_type)
  {
  	/* From Table 7-1
-@@ -1776,10 +1811,18 @@ static int hevc_d_h265_setup(struct hevc
+@@ -1776,10 +1811,18 @@
  					0 :
  					sh->num_ref_idx_l1_active_minus1 + 1;
  
@@ -142,7 +142,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  
  		if (s->sps.flags & V4L2_HEVC_SPS_FLAG_SCALING_LIST_ENABLED)
  			populate_scaling_factors(run, de, s);
-@@ -2476,20 +2519,6 @@ const struct v4l2_ctrl_ops hevc_d_hevc_p
+@@ -2476,20 +2519,6 @@
  	.try_ctrl = try_ctrl_pps,
  };
  
@@ -163,7 +163,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  static int try_ctrl_slice_params(struct v4l2_ctrl *ctrl)
  {
  	struct hevc_d_ctx *const ctx = ctrl->priv;
-@@ -2518,13 +2547,13 @@ static int try_ctrl_slice_params(struct
+@@ -2518,13 +2547,13 @@
  		}
  
  		if (sh->slice_type != HEVC_SLICE_I) {

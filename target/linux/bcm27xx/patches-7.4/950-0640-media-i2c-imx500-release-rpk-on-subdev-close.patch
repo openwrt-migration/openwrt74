@@ -26,7 +26,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
  #include <media/v4l2-fwnode.h>
  #include <media/v4l2-mediabus.h>
  
-@@ -2331,6 +2332,26 @@ static const struct v4l2_ctrl_ops imx500
+@@ -2331,6 +2332,26 @@
  	.s_ctrl = imx500_set_ctrl,
  };
  
@@ -53,7 +53,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
  static const struct v4l2_ctrl_config imx500_notify_gains_ctrl = {
  	.ops = &imx500_ctrl_ops,
  	.id = V4L2_CID_NOTIFY_GAINS,
-@@ -3632,6 +3653,7 @@ static int imx500_probe(struct i2c_clien
+@@ -3632,6 +3653,7 @@
  		goto error_power_off;
  
  	/* Initialize subdev */

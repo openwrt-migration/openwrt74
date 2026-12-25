@@ -21,7 +21,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.org>
  #include <linux/slab.h>
  #include <soc/bcm2835/raspberrypi-firmware.h>
  
-@@ -182,6 +183,26 @@ int rpi_firmware_property(struct rpi_fir
+@@ -183,6 +184,26 @@
  }
  EXPORT_SYMBOL_GPL(rpi_firmware_property);
  
@@ -48,7 +48,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.org>
  static void
  rpi_firmware_print_firmware_revision(struct rpi_firmware *fw)
  {
-@@ -413,15 +434,32 @@ static struct platform_driver rpi_firmwa
+@@ -437,15 +458,32 @@
  	.remove		= rpi_firmware_remove,
  };
  

@@ -136,18 +136,18 @@ Fixup rp1-dsi driver
 
 --- a/drivers/gpu/drm/Kconfig
 +++ b/drivers/gpu/drm/Kconfig
-@@ -348,6 +348,8 @@ source "drivers/gpu/drm/v3d/Kconfig"
- 
- source "drivers/gpu/drm/vc4/Kconfig"
- 
+@@ -344,6 +344,8 @@
+ source "drivers/gpu/drm/radeon/Kconfig"
+ source "drivers/gpu/drm/renesas/Kconfig"
+ source "drivers/gpu/drm/rockchip/Kconfig"
 +source "drivers/gpu/drm/rp1/Kconfig"
 +
- source "drivers/gpu/drm/loongson/Kconfig"
- 
- source "drivers/gpu/drm/etnaviv/Kconfig"
+ source "drivers/gpu/drm/sitronix/Kconfig"
+ source "drivers/gpu/drm/solomon/Kconfig"
+ source "drivers/gpu/drm/sprd/Kconfig"
 --- a/drivers/gpu/drm/Makefile
 +++ b/drivers/gpu/drm/Makefile
-@@ -253,3 +253,5 @@ quiet_cmd_hdrtest = HDRTEST $(patsubst %
+@@ -257,3 +257,5 @@
  
  $(obj)/%.hdrtest: $(src)/%.h FORCE
  	$(call if_changed_dep,hdrtest)

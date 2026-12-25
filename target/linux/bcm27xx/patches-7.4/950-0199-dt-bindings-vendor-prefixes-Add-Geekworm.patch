@@ -12,7 +12,7 @@ Signed-off-by: Chris Morgan <macromorgan@hotmail.com>
 
 --- a/Documentation/devicetree/bindings/vendor-prefixes.yaml
 +++ b/Documentation/devicetree/bindings/vendor-prefixes.yaml
-@@ -622,6 +622,8 @@ patternProperties:
+@@ -662,6 +662,8 @@
      description: General Electric Company
    "^geekbuying,.*":
      description: GeekBuying

@@ -10,11 +10,11 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  .../vc04_services/vchiq-mmal/mmal-vchiq.c     | 139 ++++++++++--------
  1 file changed, 77 insertions(+), 62 deletions(-)
 
---- a/drivers/staging/vc04_services/vchiq-mmal/mmal-vchiq.c
-+++ b/drivers/staging/vc04_services/vchiq-mmal/mmal-vchiq.c
-@@ -34,6 +34,16 @@
+--- a/drivers/platform/raspberrypi/vchiq-mmal/mmal-vchiq.c
++++ b/drivers/platform/raspberrypi/vchiq-mmal/mmal-vchiq.c
+@@ -35,6 +35,16 @@
  
- #include "../vc-sm-cma/vc_sm_knl.h"
+ #include "../../../staging/vc04_services/vc-sm-cma/vc_sm_knl.h"
  
 +#define pr_dbg_lvl(__level, __debug, __fmt, __arg...)		\
 +	do {							\
@@ -29,7 +29,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  /*
   * maximum number of components supported.
   * This matches the maximum permitted by default on the VPU
-@@ -381,7 +391,8 @@ buffer_from_host(struct vchiq_mmal_insta
+@@ -382,7 +392,8 @@
  	if (!port->enabled)
  		return -EINVAL;
  
@@ -39,7 +39,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  
  	/* get context */
  	if (!buf->msg_context) {
-@@ -549,11 +560,11 @@ static void event_to_host_cb(struct vchi
+@@ -550,11 +561,11 @@
  		msg_context->u.bulk.pts = MMAL_TIME_UNKNOWN;
  		msg_context->u.bulk.cmd = msg->u.event_to_host.cmd;
  
@@ -56,7 +56,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	}
  
  	schedule_work(&msg_context->u.bulk.work);
-@@ -566,8 +577,8 @@ static void buffer_to_host_cb(struct vch
+@@ -567,8 +578,8 @@
  	struct mmal_msg_context *msg_context;
  	u32 handle;
  
@@ -67,7 +67,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  
  	if (msg->u.buffer_from_host.drvbuf.magic == MMAL_MAGIC) {
  		handle = msg->u.buffer_from_host.drvbuf.client_context;
-@@ -838,39 +849,42 @@ static int send_synchronous_mmal_msg(str
+@@ -839,39 +850,42 @@
  
  static void dump_port_info(struct vchiq_mmal_port *port)
  {
@@ -133,7 +133,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  			 port->es.video.frame_rate.numerator,
  			 port->es.video.frame_rate.denominator,
  			 port->es.video.par.numerator, port->es.video.par.denominator);
-@@ -904,7 +918,7 @@ static int port_info_set(struct vchiq_mm
+@@ -905,7 +919,7 @@
  	struct mmal_msg *rmsg;
  	struct vchiq_header *rmsg_handle;
  
@@ -142,7 +142,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	if (!port)
  		return -1;
  	dump_port_info(port);
-@@ -947,8 +961,8 @@ static int port_info_set(struct vchiq_mm
+@@ -948,8 +962,8 @@
  	/* return operation status */
  	ret = -rmsg->u.port_info_get_reply.status;
  
@@ -153,7 +153,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  
  release_msg:
  	vchiq_release_message(instance->vchiq_instance, instance->service_handle, rmsg_handle);
-@@ -1038,13 +1052,13 @@ static int port_info_get(struct vchiq_mm
+@@ -1039,13 +1053,13 @@
  	       rmsg->u.port_info_get_reply.extradata,
  	       port->format.extradata_size);
  
@@ -170,7 +170,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  
  	vchiq_release_message(instance->vchiq_instance, instance->service_handle, rmsg_handle);
  
-@@ -1090,9 +1104,9 @@ static int create_component(struct vchiq
+@@ -1091,9 +1105,9 @@
  	component->outputs = rmsg->u.component_create_reply.output_num;
  	component->clocks = rmsg->u.component_create_reply.clock_num;
  
@@ -183,7 +183,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  
  release_msg:
  	vchiq_release_message(instance->vchiq_instance, instance->service_handle, rmsg_handle);
-@@ -1261,10 +1275,9 @@ static int port_action_port(struct vchiq
+@@ -1262,10 +1276,9 @@
  
  	ret = -rmsg->u.port_action_reply.status;
  
@@ -197,7 +197,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  
  release_msg:
  	vchiq_release_message(instance->vchiq_instance, instance->service_handle, rmsg_handle);
-@@ -1308,11 +1321,11 @@ static int port_action_handle(struct vch
+@@ -1309,11 +1322,11 @@
  
  	ret = -rmsg->u.port_action_reply.status;
  
@@ -214,7 +214,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  
  release_msg:
  	vchiq_release_message(instance->vchiq_instance, instance->service_handle, rmsg_handle);
-@@ -1351,9 +1364,9 @@ static int port_parameter_set(struct vch
+@@ -1352,9 +1365,9 @@
  
  	ret = -rmsg->u.port_parameter_set_reply.status;
  
@@ -227,7 +227,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  
  release_msg:
  	vchiq_release_message(instance->vchiq_instance, instance->service_handle, rmsg_handle);
-@@ -1411,8 +1424,9 @@ static int port_parameter_get(struct vch
+@@ -1412,8 +1425,9 @@
  	/* Always report the size of the returned parameter to the caller */
  	*value_size = rmsg->u.port_parameter_get_reply.size;
  
@@ -239,7 +239,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  
  release_msg:
  	vchiq_release_message(instance->vchiq_instance, instance->service_handle, rmsg_handle);
-@@ -1669,7 +1683,7 @@ int vchiq_mmal_port_connect_tunnel(struc
+@@ -1670,7 +1684,7 @@
  	if (!dst) {
  		/* do not make new connection */
  		ret = 0;
@@ -248,7 +248,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  		goto release_unlock;
  	}
  
-@@ -1687,14 +1701,14 @@ int vchiq_mmal_port_connect_tunnel(struc
+@@ -1688,14 +1702,14 @@
  	/* set new format */
  	ret = port_info_set(instance, dst);
  	if (ret) {
@@ -265,7 +265,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  		goto release_unlock;
  	}
  
-@@ -1703,9 +1717,9 @@ int vchiq_mmal_port_connect_tunnel(struc
+@@ -1704,9 +1718,9 @@
  				 MMAL_MSG_PORT_ACTION_TYPE_CONNECT,
  				 dst->component->handle, dst->handle);
  	if (ret < 0) {
@@ -278,7 +278,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  		goto release_unlock;
  	}
  	src->connected = dst;
-@@ -1730,7 +1744,8 @@ int vchiq_mmal_submit_buffer(struct vchi
+@@ -1731,7 +1745,8 @@
  	 * videobuf2 won't let us have the dmabuf there.
  	 */
  	if (port->zero_copy && buffer->dma_buf && !buffer->vcsm_handle) {
@@ -288,7 +288,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  		ret = vc_sm_cma_import_dmabuf(buffer->dma_buf,
  					      &buffer->vcsm_handle);
  		if (ret) {
-@@ -1746,8 +1761,8 @@ int vchiq_mmal_submit_buffer(struct vchi
+@@ -1747,8 +1762,8 @@
  			vc_sm_cma_free(buffer->vcsm_handle);
  			return ret;
  		}
@@ -299,7 +299,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	}
  
  	ret = buffer_from_host(instance, port, buffer);
-@@ -1786,8 +1801,8 @@ int mmal_vchi_buffer_cleanup(struct mmal
+@@ -1787,8 +1802,8 @@
  	if (buf->vcsm_handle) {
  		int ret;
  

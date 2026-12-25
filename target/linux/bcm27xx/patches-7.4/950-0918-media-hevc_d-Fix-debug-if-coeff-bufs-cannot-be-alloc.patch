@@ -13,7 +13,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
 
 --- a/drivers/media/platform/raspberrypi/hevc_dec/hevc_d_h265.c
 +++ b/drivers/media/platform/raspberrypi/hevc_dec/hevc_d_h265.c
-@@ -2366,7 +2366,7 @@ int hevc_d_h265_start(struct hevc_d_ctx
+@@ -2366,7 +2366,7 @@
  				DMA_ATTR_NO_KERNEL_MAPPING)) {
  			v4l2_err(&dev->v4l2_dev,
  				 "Failed to alloc %#zx Coeff%d buffer\n",

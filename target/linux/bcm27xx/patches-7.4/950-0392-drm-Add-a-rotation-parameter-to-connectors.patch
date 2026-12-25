@@ -18,27 +18,27 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
 
 --- a/drivers/gpu/drm/drm_atomic_uapi.c
 +++ b/drivers/gpu/drm/drm_atomic_uapi.c
-@@ -793,6 +793,8 @@ static int drm_atomic_connector_set_prop
+@@ -980,6 +980,8 @@
  		state->privacy_screen_sw_state = val;
  	} else if (property == connector->broadcast_rgb_property) {
  		state->hdmi.broadcast_rgb = val;
 +	} else if (property == connector->rotation_property) {
 +		state->rotation = val;
+ 	} else if (property == connector->color_format_property) {
+ 		state->color_format = val;
  	} else if (connector->funcs->atomic_set_property) {
- 		return connector->funcs->atomic_set_property(connector,
- 				state, property, val);
-@@ -884,6 +886,8 @@ drm_atomic_connector_get_property(struct
+@@ -1073,6 +1075,8 @@
  		*val = state->privacy_screen_sw_state;
  	} else if (property == connector->broadcast_rgb_property) {
  		*val = state->hdmi.broadcast_rgb;
 +	} else if (property == connector->rotation_property) {
 +		*val = state->rotation;
+ 	} else if (property == connector->color_format_property) {
+ 		*val = state->color_format;
  	} else if (connector->funcs->atomic_get_property) {
- 		return connector->funcs->atomic_get_property(connector,
- 				state, property, val);
 --- a/drivers/gpu/drm/drm_blend.c
 +++ b/drivers/gpu/drm/drm_blend.c
-@@ -241,6 +241,16 @@ int drm_plane_create_alpha_property(stru
+@@ -256,6 +256,16 @@
  }
  EXPORT_SYMBOL(drm_plane_create_alpha_property);
  
@@ -55,7 +55,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  /**
   * drm_plane_create_rotation_property - create a new rotation property
   * @plane: drm plane
-@@ -281,15 +291,6 @@ int drm_plane_create_rotation_property(s
+@@ -296,15 +306,6 @@
  				       unsigned int rotation,
  				       unsigned int supported_rotations)
  {
@@ -71,7 +71,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	struct drm_property *prop;
  
  	WARN_ON((supported_rotations & DRM_MODE_ROTATE_MASK) == 0);
-@@ -297,7 +298,8 @@ int drm_plane_create_rotation_property(s
+@@ -312,7 +313,8 @@
  	WARN_ON(rotation & ~supported_rotations);
  
  	prop = drm_property_create_bitmask(plane->dev, 0, "rotation",
@@ -81,7 +81,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  					   supported_rotations);
  	if (!prop)
  		return -ENOMEM;
-@@ -313,6 +315,34 @@ int drm_plane_create_rotation_property(s
+@@ -328,6 +330,34 @@
  }
  EXPORT_SYMBOL(drm_plane_create_rotation_property);
  
@@ -118,18 +118,18 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
   * @rotation: Rotation to be simplified
 --- a/include/drm/drm_blend.h
 +++ b/include/drm/drm_blend.h
-@@ -34,6 +34,7 @@
+@@ -35,6 +35,7 @@
+ struct drm_crtc;
  struct drm_device;
- struct drm_atomic_state;
  struct drm_plane;
 +struct drm_connector;
  
  static inline bool drm_rotation_90_or_270(unsigned int rotation)
  {
-@@ -58,4 +59,8 @@ int drm_atomic_normalize_zpos(struct drm
- 			      struct drm_atomic_state *state);
+@@ -60,4 +61,8 @@
  int drm_plane_create_blend_mode_property(struct drm_plane *plane,
  					 unsigned int supported_modes);
+ void drm_crtc_attach_background_color_property(struct drm_crtc *crtc);
 +
 +int drm_connector_create_rotation_property(struct drm_connector *conn,
 +					   unsigned int rotation,
@@ -137,7 +137,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  #endif
 --- a/include/drm/drm_connector.h
 +++ b/include/drm/drm_connector.h
-@@ -1149,6 +1149,11 @@ struct drm_connector_state {
+@@ -1369,6 +1369,11 @@
  	 * @drm_atomic_helper_connector_hdmi_check().
  	 */
  	struct drm_connector_hdmi_state hdmi;
@@ -149,7 +149,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  };
  
  struct drm_connector_hdmi_audio_funcs {
-@@ -2103,6 +2108,12 @@ struct drm_connector {
+@@ -2509,6 +2514,12 @@
  	 */
  	struct drm_property *broadcast_rgb_property;
  

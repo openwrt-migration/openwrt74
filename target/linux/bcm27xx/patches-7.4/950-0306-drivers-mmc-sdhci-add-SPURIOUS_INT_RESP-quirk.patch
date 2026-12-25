@@ -23,7 +23,7 @@ Signed-off-by: Jonathan Bell <jonathan@raspberrypi.com>
 
 --- a/drivers/mmc/host/sdhci.c
 +++ b/drivers/mmc/host/sdhci.c
-@@ -1736,6 +1736,12 @@ static bool sdhci_send_command(struct sd
+@@ -1736,6 +1736,12 @@
  	if (host->use_external_dma)
  		sdhci_external_dma_pre_transfer(host, cmd);
  
@@ -36,7 +36,7 @@ Signed-off-by: Jonathan Bell <jonathan@raspberrypi.com>
  	sdhci_writew(host, SDHCI_MAKE_CMD(cmd->opcode, flags), SDHCI_COMMAND);
  
  	return true;
-@@ -3342,6 +3348,11 @@ static void sdhci_cmd_irq(struct sdhci_h
+@@ -3342,6 +3348,11 @@
  		if (intmask & SDHCI_INT_TIMEOUT) {
  			host->cmd->error = -ETIMEDOUT;
  			sdhci_err_stats_inc(host, CMD_TIMEOUT);
@@ -50,13 +50,13 @@ Signed-off-by: Jonathan Bell <jonathan@raspberrypi.com>
  			if (!mmc_op_tuning(host->cmd->opcode))
 --- a/drivers/mmc/host/sdhci.h
 +++ b/drivers/mmc/host/sdhci.h
-@@ -542,6 +542,9 @@ struct sdhci_host {
- #define SDHCI_QUIRK2_NO_SDR50  (1<<20)
- #define SDHCI_QUIRK2_NO_SDR104	(1<<21)
+@@ -537,6 +537,9 @@
+ /* Issue CMD and DATA reset together */
+ #define SDHCI_QUIRK2_ISSUE_CMD_DAT_RESET_TOGETHER	(1<<19)
  
 +/* Command timeouts may generate a trailing INT_RESPONSE later */
 +#define SDHCI_QUIRK2_SPURIOUS_INT_RESP			(1<<31)
 +
- 	int irq;		/* Device IRQ */
- 	void __iomem *ioaddr;	/* Mapped address */
- 	phys_addr_t mapbase;	/* physical address base */
+ /* Quirks to ignore a speed if a that speed is unreliable */
+ #define SDHCI_QUIRK2_NO_SDR25	(1<<19)
+ #define SDHCI_QUIRK2_NO_SDR50  (1<<20)

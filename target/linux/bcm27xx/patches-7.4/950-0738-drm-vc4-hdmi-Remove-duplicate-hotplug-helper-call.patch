@@ -22,7 +22,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
 
 --- a/drivers/gpu/drm/vc4/vc4_hdmi.c
 +++ b/drivers/gpu/drm/vc4/vc4_hdmi.c
-@@ -366,12 +366,6 @@ static void vc4_hdmi_handle_hotplug(stru
+@@ -368,12 +368,6 @@
  	int ret;
  
  	/*

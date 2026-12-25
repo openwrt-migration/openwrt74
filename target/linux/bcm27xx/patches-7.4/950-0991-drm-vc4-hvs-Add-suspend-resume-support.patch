@@ -24,7 +24,7 @@ Signed-off-by: Peter Bailey <peter.bailey@raspberrypi.com>
  
  #include <drm/drm_atomic_helper.h>
  #include <drm/drm_drv.h>
-@@ -461,12 +462,22 @@ static const u32 nearest_neighbour_kerne
+@@ -462,12 +463,22 @@
  	VC4_LINEAR_PHASE_KERNEL(0, 0, 0, 0, 0, 0, 0, 0,
  				1, 1, 1, 1, 255, 255, 255, 255);
  
@@ -49,7 +49,7 @@ Signed-off-by: Peter Bailey <peter.bailey@raspberrypi.com>
  
  	/*
  	 * NOTE: We don't need a call to drm_dev_enter()/drm_dev_exit()
-@@ -480,10 +491,7 @@ static int vc4_hvs_upload_linear_kernel(
+@@ -481,10 +492,7 @@
  		return ret;
  	}
  
@@ -61,7 +61,7 @@ Signed-off-by: Peter Bailey <peter.bailey@raspberrypi.com>
  
  	return 0;
  }
-@@ -2135,6 +2143,8 @@ static int vc4_hvs_bind(struct device *d
+@@ -2136,6 +2144,8 @@
  	if (IS_ERR(hvs))
  		return PTR_ERR(hvs);
  
@@ -70,7 +70,7 @@ Signed-off-by: Peter Bailey <peter.bailey@raspberrypi.com>
  	hvs->regset.base = hvs->regs;
  
  	if (vc4->gen == VC4_GEN_6_C) {
-@@ -2308,6 +2318,7 @@ static void vc4_hvs_unbind(struct device
+@@ -2309,6 +2319,7 @@
  	clk_set_min_rate(hvs->core_clk, 0);
  	clk_disable_unprepare(hvs->core_clk);
  
@@ -78,7 +78,7 @@ Signed-off-by: Peter Bailey <peter.bailey@raspberrypi.com>
  	vc4->hvs = NULL;
  }
  
-@@ -2326,6 +2337,35 @@ static void vc4_hvs_dev_remove(struct pl
+@@ -2327,6 +2338,35 @@
  	component_del(&pdev->dev, &vc4_hvs_ops);
  }
  
@@ -114,7 +114,7 @@ Signed-off-by: Peter Bailey <peter.bailey@raspberrypi.com>
  static const struct of_device_id vc4_hvs_dt_match[] = {
  	{ .compatible = "brcm,bcm2711-hvs" },
  	{ .compatible = "brcm,bcm2712-hvs" },
-@@ -2339,5 +2379,6 @@ struct platform_driver vc4_hvs_driver =
+@@ -2340,5 +2380,6 @@
  	.driver = {
  		.name = "vc4_hvs",
  		.of_match_table = vc4_hvs_dt_match,

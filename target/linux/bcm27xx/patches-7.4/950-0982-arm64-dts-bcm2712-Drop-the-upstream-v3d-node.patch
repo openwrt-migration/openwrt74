@@ -19,11 +19,10 @@ node, as the other downstream branches do.
  
  / {
  	compatible = "brcm,bcm2712";
-@@ -582,19 +581,6 @@
- 			msi-ranges = <&gicv2 GIC_SPI 247 IRQ_TYPE_EDGE_RISING 8>;
- 			brcm,msi-offset = <8>;
+@@ -637,19 +636,6 @@
+ 		     clocks = <&firmware_clocks 7>;
  		};
--
+ 
 -		v3d: gpu@1002000000 {
 -			compatible = "brcm,2712-v3d";
 -			reg = <0x10 0x02000000 0x00 0x4000>,
@@ -36,6 +35,7 @@ node, as the other downstream branches do.
 -			interrupts = <GIC_SPI 250 IRQ_TYPE_LEVEL_HIGH>,
 -				     <GIC_SPI 249 IRQ_TYPE_LEVEL_HIGH>;
 -		};
- 	};
- 
- 	vc4: gpu {
+-
+ 		usb: usb@1000480000 {
+ 			compatible = "brcm,bcm2835-usb";
+ 			reg = <0x10 0x00480000  0x0 0x10000>;

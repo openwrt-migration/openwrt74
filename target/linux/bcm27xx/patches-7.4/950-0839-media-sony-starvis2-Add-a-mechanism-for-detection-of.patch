@@ -23,7 +23,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  #define IMX678_MODULE_ID_DELAY		80000
  
  /* Common configuration registers */
-@@ -623,6 +622,7 @@ static const u32 codes_monochrome[] = {
+@@ -623,6 +622,7 @@
  struct starvis2_variant {
  	const char *name;
  	u32 id_reg;
@@ -31,7 +31,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	u32 id_value;
  	struct v4l2_rect native_area;
  	struct v4l2_rect active_area;
-@@ -637,7 +637,8 @@ struct starvis2_variant {
+@@ -637,7 +637,8 @@
  
  const struct starvis2_variant imx678_variant_def = {
  	.name = "imx678",
@@ -41,7 +41,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	.id_value = 0x2a6,
  	.native_area = {
  		.top = 0,
-@@ -690,6 +691,10 @@ static const struct starvis2_model_info
+@@ -690,6 +691,10 @@
  	.auto_detect_mono = &imx678_aamr_info,
  };
  
@@ -52,7 +52,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  static const char * const starvis2_supply_name[] = {
  	"avdd",  /* Analog (3.3V) supply */
  	"dvdd",  /* Digital Core (1.1V) supply */
-@@ -1134,10 +1139,6 @@ static int starvis2_identify_model(struc
+@@ -1134,10 +1139,6 @@
  	u64 val = 0;
  
  	info = device_get_match_data(&client->dev);
@@ -63,7 +63,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  
  	/*
  	 * This sensor's ID registers become accessible 80ms after coming out
-@@ -1146,18 +1147,40 @@ static int starvis2_identify_model(struc
+@@ -1146,18 +1147,40 @@
  	cci_write(starvis2->cci, STARVIS2_REG_MODE_SELECT, 0, &ret);
  	fsleep(IMX678_MODULE_ID_DELAY);
  
@@ -114,7 +114,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	}
  
  	cci_read(starvis2->cci, STARVIS2_REG_MONOCHROME, &val, &ret);
-@@ -1182,8 +1205,9 @@ static int starvis2_identify_model(struc
+@@ -1182,8 +1205,9 @@
  		starvis2->info = detected == STARVIS2_MONOCHROME ?
  			    info->auto_detect_mono : info->auto_detect_colour;
  		dev_info(&client->dev,
@@ -126,7 +126,7 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  	}
  	starvis2->variant = starvis2->info->variant;
  
-@@ -1499,6 +1523,7 @@ static const struct of_device_id starvis
+@@ -1499,6 +1523,7 @@
  	{ .compatible = "sony,imx678-aaqr", .data = &imx678_aaqr_info },
  	/* for non-conforming DTs that rely on runtime check */
  	{ .compatible = "sony,imx678", .data = &imx678_autodetect_info },

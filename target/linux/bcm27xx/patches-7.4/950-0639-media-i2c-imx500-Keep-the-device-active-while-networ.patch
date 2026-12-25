@@ -17,7 +17,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
 
 --- a/drivers/media/i2c/imx500.c
 +++ b/drivers/media/i2c/imx500.c
-@@ -1924,9 +1924,17 @@ static int imx500_clear_weights(struct i
+@@ -1924,9 +1924,17 @@
  
  static void imx500_clear_fw_network(struct imx500 *imx500)
  {
@@ -36,7 +36,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
  
  	imx500->fw_network = NULL;
  	imx500->network_written = false;
-@@ -2138,6 +2146,13 @@ static int imx500_set_ctrl(struct v4l2_c
+@@ -2138,6 +2146,13 @@
  		}
  
  		imx500_clear_fw_network(imx500);
@@ -50,7 +50,7 @@ Signed-off-by: Naushir Patuck <naush@raspberrypi.com>
  		ret = kernel_read_file_from_fd(ctrl->val, 0,
  					       (void **)&imx500->fw_network, INT_MAX,
  					       &imx500->fw_network_size,
-@@ -2151,7 +2166,8 @@ static int imx500_set_ctrl(struct v4l2_c
+@@ -2151,7 +2166,8 @@
  		if (ret < 0) {
  			dev_err(&client->dev, "%s failed to read fw image: %d\n",
  				__func__, ret);

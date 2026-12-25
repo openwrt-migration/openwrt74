@@ -17,7 +17,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
 
 --- a/drivers/gpu/drm/vc4/vc4_plane.c
 +++ b/drivers/gpu/drm/vc4/vc4_plane.c
-@@ -664,6 +664,11 @@ static int vc4_plane_setup_clipping_and_
+@@ -659,6 +659,11 @@
  		    (vc4_state->crtc_h << 16) > vc4_state->src_h[i] &&
  		    (vc4_state->is_yuv || (vc4_state->src_y & 0xffff)))
  			vc4_state->y_scaling[i] = VC4_SCALING_PPF;

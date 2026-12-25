@@ -14,7 +14,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
 
 --- a/drivers/spi/spi-dw-core.c
 +++ b/drivers/spi/spi-dw-core.c
-@@ -227,12 +227,17 @@ static irqreturn_t dw_spi_transfer_handl
+@@ -295,13 +295,19 @@
  	 * final stage of the transfer. By doing so we'll get the next IRQ
  	 * right when the leftover incoming data is received.
  	 */
@@ -25,19 +25,21 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
 +		dw_reader(dws);
 +		if (!dws->rx_len) {
 +			dw_spi_mask_intr(dws, 0xff);
-+			spi_finalize_current_transfer(dws->host);
++			finalize = true;
++			spi_finalize_current_transfer(dws->ctlr);
 +		} else if (dws->rx_len <= dw_readl(dws, DW_SPI_RXFTLR)) {
 +			dw_writel(dws, DW_SPI_RXFTLR, dws->rx_len - 1);
 +		}
 +	} else if (!dws->tx_len) {
 +		dw_spi_mask_intr(dws, DW_SPI_INT_TXEI);
- 		spi_finalize_current_transfer(dws->host);
+ 		finalize = true;
+ 		spi_finalize_current_transfer(dws->ctlr);
 -	} else if (dws->rx_len <= dw_readl(dws, DW_SPI_RXFTLR)) {
 -		dw_writel(dws, DW_SPI_RXFTLR, dws->rx_len - 1);
  	}
  
  	/*
-@@ -241,12 +246,9 @@ static irqreturn_t dw_spi_transfer_handl
+@@ -310,12 +316,9 @@
  	 * have the TXE IRQ flood at the final stage of the transfer.
  	 */
  	if (irq_status & DW_SPI_INT_TXEI) {
@@ -46,13 +48,13 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
 +		if (!dws->tx_len)
  			dw_spi_mask_intr(dws, DW_SPI_INT_TXEI);
 -			if (!dws->rx_len)
--				spi_finalize_current_transfer(dws->host);
+-				spi_finalize_current_transfer(dws->ctlr);
 -		}
 +		dw_writer(dws);
  	}
  
- 	return IRQ_HANDLED;
-@@ -436,6 +438,11 @@ static int dw_spi_transfer_one(struct sp
+ 	if (spi_controller_is_target(dws->ctlr) || finalize ||
+@@ -587,6 +590,11 @@
  	dws->rx = transfer->rx_buf;
  	dws->rx_len = dws->tx_len;
  

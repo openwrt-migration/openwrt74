@@ -30,7 +30,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
 
 --- a/drivers/gpu/drm/vc4/vc4_plane.c
 +++ b/drivers/gpu/drm/vc4/vc4_plane.c
-@@ -688,36 +688,18 @@ static void vc4_write_tpz(struct vc4_pla
+@@ -683,36 +683,18 @@
  #define PHASE_BITS 6
  
  static void vc4_write_ppf(struct vc4_plane_state *vc4_state, u32 src, u32 dst,
@@ -71,7 +71,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
  		/*
  		 * This is a kludge to make sure the scaling factors are
  		 * consistent with YUV's luma scaling. We lose 1-bit precision
-@@ -727,6 +709,18 @@ static void vc4_write_ppf(struct vc4_pla
+@@ -722,6 +704,18 @@
  	}
  
  	/*
@@ -90,7 +90,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
  	 * There may be a also small error introduced by precision of scale.
  	 * Add half of that as a compromise
  	 */
-@@ -930,7 +924,10 @@ static void vc4_write_scaling_parameters
+@@ -925,7 +919,10 @@
  {
  	struct vc4_dev *vc4 = to_vc4_dev(state->plane->dev);
  	struct vc4_plane_state *vc4_state = to_vc4_plane_state(state);
@@ -101,7 +101,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
  
  	if (vc4_state->is_yuv444_unity)
  		no_interpolate = 1;
-@@ -941,16 +938,14 @@ static void vc4_write_scaling_parameters
+@@ -936,16 +933,14 @@
  	if (vc4_state->x_scaling[channel] == VC4_SCALING_PPF) {
  		vc4_write_ppf(vc4_state, vc4_state->src_w[channel],
  			      vc4_state->crtc_w, vc4_state->src_x, channel,
@@ -120,7 +120,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
  		vc4_dlist_write(vc4_state, 0xc0c0c0c0);
  	}
  
-@@ -2685,16 +2680,6 @@ static const struct drm_plane_helper_fun
+@@ -2679,16 +2674,6 @@
  	.atomic_async_update = vc4_plane_atomic_async_update,
  };
  
@@ -137,7 +137,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
  static const struct drm_plane_helper_funcs vc5_plane_helper_funcs = {
  	.atomic_check = vc4_plane_atomic_check,
  	.atomic_update = vc4_plane_atomic_update,
-@@ -2702,14 +2687,6 @@ static const struct drm_plane_helper_fun
+@@ -2696,14 +2681,6 @@
  	.atomic_async_update = vc4_plane_atomic_async_update,
  };
  
@@ -152,7 +152,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
  static bool vc4_format_mod_supported(struct drm_plane *plane,
  				     uint32_t format,
  				     uint64_t modifier)
-@@ -2828,13 +2805,9 @@ struct drm_plane *vc4_plane_init(struct
+@@ -2822,13 +2799,9 @@
  	plane = &vc4_plane->base;
  
  	if (vc4->gen >= VC4_GEN_5)
@@ -170,7 +170,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
  	drm_plane_create_blend_mode_property(plane,
 --- a/drivers/media/platform/raspberrypi/rp1_cfe/cfe.c
 +++ b/drivers/media/platform/raspberrypi/rp1_cfe/cfe.c
-@@ -1915,13 +1915,6 @@ static int cfe_register_node(struct cfe_
+@@ -1915,13 +1915,6 @@
  	struct cfe_node *node = &cfe->node[id];
  	int ret;
  
@@ -184,7 +184,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
  	node->cfe = cfe;
  	node->id = id;
  
-@@ -2045,7 +2038,6 @@ static void cfe_unregister_nodes(struct
+@@ -2045,7 +2038,6 @@
  		if (check_state(cfe, NODE_REGISTERED, i)) {
  			clear_state(cfe, NODE_REGISTERED, i);
  			video_unregister_device(&node->video_dev);
@@ -192,7 +192,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
  		}
  	}
  }
-@@ -2176,22 +2168,6 @@ static int cfe_async_bound(struct v4l2_a
+@@ -2176,22 +2168,6 @@
  	return 0;
  }
  
@@ -215,7 +215,7 @@ Signed-off-by: Dom Cobley <popcornmix@gmail.com>
  static int cfe_async_complete(struct v4l2_async_notifier *notifier)
  {
  	struct cfe_device *cfe = to_cfe_device(notifier->v4l2_dev);
-@@ -2201,7 +2177,6 @@ static int cfe_async_complete(struct v4l
+@@ -2201,7 +2177,6 @@
  
  static const struct v4l2_async_notifier_operations cfe_async_ops = {
  	.bound = cfe_async_bound,

@@ -13,7 +13,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
 
 --- a/drivers/media/platform/raspberrypi/hevc_dec/hevc_d_video.c
 +++ b/drivers/media/platform/raspberrypi/hevc_dec/hevc_d_video.c
-@@ -443,6 +443,7 @@ const struct v4l2_ioctl_ops hevc_d_ioctl
+@@ -443,6 +443,7 @@
  	.vidioc_dqbuf			= v4l2_m2m_ioctl_dqbuf,
  	.vidioc_prepare_buf		= v4l2_m2m_ioctl_prepare_buf,
  	.vidioc_create_bufs		= v4l2_m2m_ioctl_create_bufs,

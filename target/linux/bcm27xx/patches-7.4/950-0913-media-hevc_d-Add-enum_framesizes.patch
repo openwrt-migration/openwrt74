@@ -13,7 +13,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
 
 --- a/drivers/media/platform/raspberrypi/hevc_dec/hevc_d_video.c
 +++ b/drivers/media/platform/raspberrypi/hevc_dec/hevc_d_video.c
-@@ -194,6 +194,26 @@ static int hevc_d_querycap(struct file *
+@@ -194,6 +194,26 @@
  	return 0;
  }
  
@@ -40,7 +40,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  static int hevc_d_enum_fmt_vid_out(struct file *file, void *priv,
  				   struct v4l2_fmtdesc *f)
  {
-@@ -402,6 +422,7 @@ static int hevc_d_s_fmt_vid_out(struct f
+@@ -402,6 +422,7 @@
  
  const struct v4l2_ioctl_ops hevc_d_ioctl_ops = {
  	.vidioc_querycap		= hevc_d_querycap,

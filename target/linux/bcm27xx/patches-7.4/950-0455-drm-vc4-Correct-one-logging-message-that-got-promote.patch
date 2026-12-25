@@ -15,11 +15,10 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
 ---
  drivers/gpu/drm/vc4/vc4_hdmi.c | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)
-
 --- a/drivers/gpu/drm/vc4/vc4_hdmi.c
 +++ b/drivers/gpu/drm/vc4/vc4_hdmi.c
-@@ -3238,7 +3238,7 @@ static int vc4_hdmi_bind(struct device *
- 	vc4_hdmi->ddc = of_find_i2c_adapter_by_node(ddc_node);
+@@ -3290,7 +3290,7 @@
+ 	vc4_hdmi->ddc = of_get_i2c_adapter_by_node(ddc_node);
  	of_node_put(ddc_node);
  	if (!vc4_hdmi->ddc) {
 -		drm_err(drm, "Failed to get ddc i2c adapter by node\n");

@@ -19,7 +19,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
 
 --- a/drivers/media/platform/raspberrypi/hevc_dec/hevc_d_video.c
 +++ b/drivers/media/platform/raspberrypi/hevc_dec/hevc_d_video.c
-@@ -316,11 +316,15 @@ static int hevc_d_enum_fmt_vid_cap(struc
+@@ -316,11 +316,15 @@
  
  /*
   * get dst format - sets it to default if otherwise unset
@@ -37,7 +37,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  		ctx->dst_fmt = hevc_d_hevc_default_dst_fmt(ctx);
  	return &ctx->dst_fmt;
  }
-@@ -405,7 +409,7 @@ static int hevc_d_s_fmt_vid_out(struct f
+@@ -405,7 +409,7 @@
  	int ret;
  
  	vq = v4l2_m2m_get_vq(ctx->fh.m2m_ctx, f->type);
@@ -46,7 +46,7 @@ Signed-off-by: John Cox <jc@kynesim.co.uk>
  		return -EBUSY;
  
  	ret = hevc_d_try_fmt_vid_out(file, priv, f);
-@@ -413,7 +417,6 @@ static int hevc_d_s_fmt_vid_out(struct f
+@@ -413,7 +417,6 @@
  		return ret;
  
  	ctx->src_fmt = f->fmt.pix_mp;

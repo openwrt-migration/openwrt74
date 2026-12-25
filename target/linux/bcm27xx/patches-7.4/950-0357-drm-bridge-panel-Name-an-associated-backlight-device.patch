@@ -24,25 +24,17 @@ Signed-off-by: Dave Stevenson <dave.stevenson@raspberrypi.com>
  drivers/gpu/drm/bridge/panel.c | 6 ++++++
  1 file changed, 6 insertions(+)
 
---- a/drivers/gpu/drm/bridge/panel.c
-+++ b/drivers/gpu/drm/bridge/panel.c
-@@ -17,6 +17,7 @@
- #include <drm/drm_panel.h>
- #include <drm/drm_print.h>
- #include <drm/drm_probe_helper.h>
-+#include <linux/backlight.h>
- 
- struct panel_bridge {
- 	struct drm_bridge bridge;
-@@ -85,6 +86,11 @@ static int panel_bridge_attach(struct dr
- 	drm_connector_attach_encoder(&panel_bridge->connector,
- 					  encoder);
+--- a/drivers/gpu/drm/drm_panel.c
++++ b/drivers/gpu/drm/drm_panel.c
+@@ -99,6 +99,11 @@
+ 		return ret;
+ 	}
  
 +#if IS_REACHABLE(CONFIG_BACKLIGHT_CLASS_DEVICE)
-+	backlight_set_display_name(panel_bridge->panel->backlight,
-+				   panel_bridge->connector.name);
++	backlight_set_display_name(panel->backlight, connector->name);
 +#endif
 +
- 	if (bridge->dev->registered) {
- 		if (connector->funcs->reset)
- 			connector->funcs->reset(connector);
++
+ 	drm_panel_bridge_set_orientation(connector, bridge);
+ 
+ 	drm_connector_attach_encoder(connector, encoder);

@@ -27,7 +27,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  };
 --- a/arch/arm/boot/dts/broadcom/bcm2711-rpi-ds.dtsi
 +++ b/arch/arm/boot/dts/broadcom/bcm2711-rpi-ds.dtsi
-@@ -509,29 +509,29 @@ i2c_vc: &i2c0 {};
+@@ -509,29 +509,29 @@
  };
  
  &uart0 {
@@ -64,7 +64,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  };
 --- a/arch/arm64/boot/dts/broadcom/bcm2712-ds.dtsi
 +++ b/arch/arm64/boot/dts/broadcom/bcm2712-ds.dtsi
-@@ -411,7 +411,7 @@
+@@ -384,7 +384,7 @@
  };
  
  &uart10 {

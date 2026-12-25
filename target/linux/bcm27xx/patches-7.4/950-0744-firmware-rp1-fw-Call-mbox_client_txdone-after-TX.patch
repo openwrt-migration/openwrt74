@@ -14,7 +14,7 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
 
 --- a/drivers/firmware/rp1-fw.c
 +++ b/drivers/firmware/rp1-fw.c
-@@ -80,6 +80,13 @@ int rp1_firmware_message(struct rp1_firm
+@@ -80,6 +80,13 @@
  	reinit_completion(&fw->c);
  	ret = mbox_send_message(fw->chan, NULL);
  	if (ret >= 0) {

@@ -17,9 +17,9 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
 
 --- a/drivers/mailbox/Kconfig
 +++ b/drivers/mailbox/Kconfig
-@@ -390,4 +390,13 @@ config RISCV_SBI_MPXY_MBOX
- 	  or HS-mode hypervisor). Say Y here if you want to have this support.
- 	  If unsure say N.
+@@ -409,4 +409,13 @@
+ 	  Axiado SoCs.
+ 	  If unsure, say N.
  
 +config MBOX_RP1
 +	tristate "RP1 Mailbox"
@@ -33,10 +33,10 @@ Signed-off-by: Phil Elwell <phil@raspberrypi.com>
  endif
 --- a/drivers/mailbox/Makefile
 +++ b/drivers/mailbox/Makefile
-@@ -82,3 +82,5 @@ obj-$(CONFIG_CIX_MBOX)	+= cix-mailbox.o
- obj-$(CONFIG_BCM74110_MAILBOX)	+= bcm74110-mailbox.o
- 
+@@ -86,3 +86,5 @@
  obj-$(CONFIG_RISCV_SBI_MPXY_MBOX)	+= riscv-sbi-mpxy-mbox.o
+ 
+ obj-$(CONFIG_AXIADO_MAILBOX)	+= axiado-mailbox.o
 +
 +obj-$(CONFIG_MBOX_RP1)		+= rp1-mailbox.o
 --- /dev/null
