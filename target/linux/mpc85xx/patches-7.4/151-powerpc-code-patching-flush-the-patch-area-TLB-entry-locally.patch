@@ -62,7 +62,7 @@ Link: https://lore.kernel.org/all/b7916dadd8ef56d417d0cbf69fa9ef2a447a5a3e.17936
 
 --- a/arch/powerpc/lib/code-patching.c
 +++ b/arch/powerpc/lib/code-patching.c
-@@ -324,6 +324,23 @@ static int __do_patch_mem_mm(void *addr,
+@@ -276,6 +276,23 @@
  	return err;
  }
  
@@ -86,7 +86,7 @@ Link: https://lore.kernel.org/all/b7916dadd8ef56d417d0cbf69fa9ef2a447a5a3e.17936
  static int __do_patch_mem(void *addr, unsigned long val, bool is_dword)
  {
  	int err;
-@@ -344,7 +361,7 @@ static int __do_patch_mem(void *addr, un
+@@ -296,7 +313,7 @@
  	err = __patch_mem(addr, val, patch_addr, is_dword);
  
  	pte_clear(&init_mm, text_poke_addr, pte);
@@ -95,7 +95,7 @@ Link: https://lore.kernel.org/all/b7916dadd8ef56d417d0cbf69fa9ef2a447a5a3e.17936
  
  	return err;
  }
-@@ -536,7 +553,7 @@ static int __do_patch_instructions(u32 *
+@@ -488,7 +505,7 @@
  	err = __patch_instructions(patch_addr, code, len, repeat_instr);
  
  	pte_clear(&init_mm, text_poke_addr, pte);
