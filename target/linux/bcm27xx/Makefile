@@ -12,6 +12,7 @@ FEATURES:=boot-part ext4 fpu gpio legacy-sdcard rootfs-part rtc squashfs usb usb
 SUBTARGETS:=bcm2708 bcm2709 bcm2710 bcm2711 bcm2712
 
 KERNEL_PATCHVER:=6.18
+KERNEL_TESTING_PATCHVER:=7.4
 
 define Target/Description
 	Build firmware image for Broadcom BCM27xx SoC devices.
