@@ -42,7 +42,7 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
  
  static int sparx5_fdma_tx_dataptr_cb(struct fdma *fdma, int dcb, int db,
  				     u64 *dataptr)
-@@ -86,10 +88,6 @@ static void sparx5_fdma_rx_deactivate(st
+@@ -86,10 +88,6 @@
  {
  	struct fdma *fdma = &rx->fdma;
  
@@ -53,7 +53,7 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
  	/* Disable RX channel DB interrupt */
  	spx5_rmw(0, BIT(fdma->channel_id) & FDMA_INTR_DB_ENA_INTR_DB_ENA,
  		 sparx5, FDMA_INTR_DB_ENA);
-@@ -125,9 +123,9 @@ static void sparx5_fdma_tx_activate(stru
+@@ -125,9 +123,9 @@
  
  static void sparx5_fdma_tx_deactivate(struct sparx5 *sparx5, struct sparx5_tx *tx)
  {
@@ -66,7 +66,7 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
  }
  
  void sparx5_fdma_reload(struct sparx5 *sparx5, struct fdma *fdma)
-@@ -447,6 +445,11 @@ static u32 sparx5_fdma_port_ctrl(struct
+@@ -453,6 +451,11 @@
  	return spx5_rd(sparx5, FDMA_PORT_CTRL(0));
  }
  
@@ -78,7 +78,7 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
  int sparx5_fdma_start(struct sparx5 *sparx5)
  {
  	const struct sparx5_ops *ops = sparx5->data->ops;
-@@ -468,20 +471,39 @@ int sparx5_fdma_start(struct sparx5 *spa
+@@ -474,20 +477,39 @@
  
  int sparx5_fdma_stop(struct sparx5 *sparx5)
  {
@@ -125,7 +125,7 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
  }
 --- a/drivers/net/ethernet/microchip/sparx5/sparx5_main_regs.h
 +++ b/drivers/net/ethernet/microchip/sparx5/sparx5_main_regs.h
-@@ -4713,6 +4713,17 @@ extern const struct sparx5_regs *regs;
+@@ -4713,6 +4713,17 @@
  	__REG(TARGET_FDMA, 0, 1, 8, 0, 1, regs->gsize[GW_FDMA_FDMA], 148, r, 8,\
  	      4)
  
